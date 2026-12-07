@@ -545,6 +545,13 @@ function empty_appointment( int $appointment_id ) {
 	$appointment->confirmationToken=null;
 	$appointment->confirmationExpiration=0;
 	$appointment->confirmationWarningSentAt=0;
+	$appointment->cancelToken=null;
 	$appointment->save();
+	if ( flzest_waitlist_enabled() && $appointment->getTeacher() instanceof FlzEstTeacher ) {
+		$promoted = flzest_promote_waitlist_for_teacher( (int) $appointment->getTeacher()->id );
+		if ( $promoted instanceof FlzEstAppointment ) {
+			sendMails( $promoted );
+		}
+	}
 	echo "<script>alert('Termin erfolgreich geleert!');</script>";
 }

@@ -11,7 +11,7 @@ function flzest_mail_template_defaults(): array
 		'MailTeacherSubject' => 'Neue Buchung am {appointment_date}',
 		'MailTeacherBody' => "Hallo {teacher_salutation} {teacher_name},\n\nes gibt eine neue Buchung für den Elternsprechtag am {appointment_date}.\nBeginn: {start_time}\nEnde: {end_time}\n\nElternteil: {parent_salutation} {parent_name}\nSchüler*in: {student_name}\nKlasse: {student_class}",
 		'MailParentSubject' => 'Bitte Termin am {appointment_date} bestätigen',
-		'MailParentBody' => "Hallo {parent_salutation} {parent_name},\n\nSie haben am {appointment_date} einen Termin bei {teacher_salutation} {teacher_name} für {student_name} gebucht.\nBeginn: {start_time}\nEnde: {end_time}\n\nBitte bestätigen Sie den Termin. Falls eine Darstellung nicht funktioniert, nutzen Sie eine der weiteren Möglichkeiten:\n\n{confirmation_link}\n\n{confirmation_button}\n\n{confirmation_url_copy}\n\nBeste Grüße\n{site_name}",
+		'MailParentBody' => "Hallo {parent_salutation} {parent_name},\n\nSie haben am {appointment_date} einen Termin bei {teacher_salutation} {teacher_name} für {student_name} gebucht.\nBeginn: {start_time}\nEnde: {end_time}\n\nBitte bestätigen Sie den Termin. Falls eine Darstellung nicht funktioniert, nutzen Sie eine der weiteren Möglichkeiten:\n\n{confirmation_link}\n\n{confirmation_button}\n\n{confirmation_url_copy}\n\nTermin stornieren: {cancel_link}\n\nBeste Grüße\n{site_name}",
 		'MailUnconfirmedBookingWarningSubject' => 'Bitte Termin am {appointment_date} bestätigen',
 		'MailUnconfirmedBookingWarningBody' => "Hallo {parent_salutation} {parent_name},\n\nIhr Termin bei {teacher_salutation} {teacher_name} am {appointment_date} um {start_time} wurde noch nicht bestätigt. Bitte verwenden Sie den Bestätigungslink aus Ihrer Buchungsmail, damit der Termin erhalten bleibt.\n\nBeste Grüße\n{site_name}",
 		'MailUnconfirmedBookingReleasedSubject' => 'Ihr unbestätigter Termin wurde freigegeben',
@@ -38,6 +38,8 @@ function flzest_mail_template_placeholders(): array
 		'confirmation_link',
 		'confirmation_button',
 		'confirmation_url_copy',
+		'cancel_url',
+		'cancel_link',
 		'site_name',
 	);
 }

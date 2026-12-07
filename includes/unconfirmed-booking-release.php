@@ -132,6 +132,12 @@ function flzest_run_unconfirmed_booking_release(): array
 				if ( $released instanceof FlzEstAppointment ) {
 					flzest_send_unconfirmed_booking_lifecycle_mail( $released, 'MailUnconfirmedBookingReleasedSubject', 'MailUnconfirmedBookingReleasedBody' );
 					++$result['released'];
+					if ( flzest_waitlist_enabled() && $released->getTeacher() instanceof FlzEstTeacher ) {
+						$promoted = flzest_promote_waitlist_for_teacher( (int) $released->getTeacher()->id );
+						if ( $promoted instanceof FlzEstAppointment ) {
+							sendMails( $promoted );
+						}
+					}
 				}
 			}
 		} catch ( Throwable $error ) {

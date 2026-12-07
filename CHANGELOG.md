@@ -6,6 +6,17 @@ ergänzt.
 
 ## Unreleased
 
+- Warteliste (Einstellung `WaitlistEnabled`, Standard aus): Bei belegtem Termin kann
+  das Elternformular auf die Warteliste setzen; frei werdende Termine (Stornierung,
+  Admin-Leerung, automatische Freigabe) werden automatisch an den ältesten
+  Wartelisteneintrag vergeben und per Mail bestätigt.
+- Self-Service-Stornierung: Buchungsmails enthalten einen signierten Stornolink
+  (neuer Platzhalter `{cancel_link}` / `{cancel_url}`), der den Termin per Token
+  (`hash_equals`) freigibt und die Warteliste befördert.
+- Datenbankversion 2.7.0: additive Migration ergänzt `cancelToken` an
+  `flz_est_appointments` und die neue Tabelle `flz_est_waitlist`
+  (eindeutig pro Lehrkraft + Elterndatensatz).
+
 ## 1.2.0 (2026-12-07)
 
 - Eltern-Bestätigungsmails enthalten jetzt standardmäßig denselben

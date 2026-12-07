@@ -125,9 +125,9 @@ function flzest_validate_setting_value(string $name, string $value): string
 		}
 		return $value;
 	}
-	if ( 'UnconfirmedBookingReleaseEnabled' === $name ) {
+	if ( 'UnconfirmedBookingReleaseEnabled' === $name || 'WaitlistEnabled' === $name ) {
 		if ( ! in_array( $value, array( '0', '1' ), true ) ) {
-			throw new UnexpectedValueException( 'Die automatische Freigabe muss ein- oder ausgeschaltet sein.' );
+			throw new UnexpectedValueException( 'Die Einstellung muss ein- oder ausgeschaltet sein.' );
 		}
 
 		return $value;
@@ -270,6 +270,7 @@ function flzest_setting_input_args(string $name, string $value): array
 				'checked'        => '1' === $value,
 			);
 		case 'UnconfirmedBookingReleaseEnabled':
+		case 'WaitlistEnabled':
 			return array(
 				'type'           => 'checkbox',
 				'checkbox_value' => '1',
@@ -346,6 +347,7 @@ function flzest_setting_label( string $name ): string
 		'MailUnconfirmedBookingReleasedSubject' => 'Betreff: Terminfreigabe',
 		'MailUnconfirmedBookingReleasedBody' => 'Text: Terminfreigabe',
 		'UnconfirmedBookingReleaseEnabled' => 'Automatische Freigabe unbestätigter Buchungen',
+		'WaitlistEnabled' => 'Warteliste bei belegten Terminen anbieten',
 		'UnconfirmedBookingReleaseHours' => 'Freigabe nach Stunden',
 		'UnconfirmedBookingWarningHours' => 'Warnung vor Freigabe nach Stunden',
 		'BookingConfirmationNotice' => 'Hinweis zur Bestätigungsmail auf der Buchungsseite',

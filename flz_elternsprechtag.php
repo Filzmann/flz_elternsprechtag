@@ -15,7 +15,7 @@ namespace flz_est;
 defined( 'ABSPATH' ) || exit;
 
 const FLZ_EST_VERSION = '1.2.0';
-const FLZ_EST_DB_VERSION = '2.6.0';
+const FLZ_EST_DB_VERSION = '2.7.0';
 const FLZ_EST_MIN_WPDB_OBJECTS_VERSION = '2.1.0';
 const FLZ_EST_MIN_UI_COMPONENTS_VERSION = '0.2.1-rc.3';
 
@@ -51,6 +51,8 @@ function flz_est_bootstrap(): bool {
 	}
 
 	require_once plugin_dir_path( __FILE__ ) . 'error-handling.php';
+	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzEstWaitlist.php';
+	require_once plugin_dir_path( __FILE__ ) . 'includes/waitlist.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/admin-tables.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/csv-contract.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/mail-templates.php';

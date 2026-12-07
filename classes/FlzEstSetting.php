@@ -40,6 +40,7 @@ class FlzEstSetting extends FlzWpdbObject {
 			'UnconfirmedBookingReleaseEnabled' => '0',
 			'UnconfirmedBookingReleaseHours' => '48',
 			'UnconfirmedBookingWarningHours' => '24',
+			'WaitlistEnabled' => '0',
 		);
 
 		return array_merge( $defaults, flzest_mail_template_defaults() );

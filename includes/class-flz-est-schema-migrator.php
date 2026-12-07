@@ -35,7 +35,25 @@ final class FlzEstSchemaMigrator
 		if (version_compare($current_version, '2.6.0', '<')) {
 			self::add_record_uuids();
 		}
+		if (version_compare($current_version, '2.7.0', '<')) {
+			self::add_waitlist_support();
+		}
 		update_option('flzest_db_version', \flz_est\FLZ_EST_DB_VERSION, false);
+	}
+
+	/**
+	 * Ergänzt das Stornierungs-Token und die Wartelistentabelle (additiv, idempotent).
+	 */
+	private static function add_waitlist_support(): void
+	{
+		global $wpdb;
+		$table = self::identifier($wpdb->prefix . 'flz_est_appointments');
+		if (self::table_exists($table)
+			&& null === $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, 'cancelToken'))
+			&& false === $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD cancelToken varchar(255) NULL', $table))) {
+			throw new RuntimeException('Das Stornierungs-Token konnte nicht ergänzt werden.');
+		}
+		FlzEstWaitlist::create_table();
 	}
 
 	private static function add_record_uuids(): void

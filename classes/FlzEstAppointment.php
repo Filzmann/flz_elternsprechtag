@@ -22,6 +22,7 @@ class flzEstAppointment extends FlzWpdbObject
 	public bool $isConfirmed=false;
 	public int|null $confirmationExpiration = 0;
 	public string|null $confirmationToken=null   ;
+	public string|null $cancelToken = null;
 	public int $confirmationWarningSentAt = 0;
 	public ?string $record_uuid;
 
@@ -36,6 +37,7 @@ class flzEstAppointment extends FlzWpdbObject
 		$this->isConfirmed=$data['isConfirmed'] ?? false;
 		$this->confirmationExpiration=$data['confirmationExpiration'] ?? 0;
 		$this->confirmationToken=$data['confirmationToken'] ?? null;
+		$this->cancelToken=$data['cancelToken'] ?? null;
 		$this->confirmationWarningSentAt=(int) ($data['confirmationWarningSentAt'] ?? 0);
 	}
 
@@ -63,6 +65,7 @@ class flzEstAppointment extends FlzWpdbObject
             isConfirmed BOOL NOT NULL,
             confirmationExpiration INT(11) NOT NULL,
             confirmationToken VARCHAR(255) NULL,
+            cancelToken VARCHAR(255) NULL,
 				confirmationWarningSentAt INT(11) NOT NULL DEFAULT 0,
             teacher_id INT(11) NOT NULL,
             parent_id INT(11) NULL,
@@ -129,6 +132,7 @@ class flzEstAppointment extends FlzWpdbObject
 			'isConfirmed' => $this->isConfirmed,
 			'confirmationExpiration' => $this->confirmationExpiration,
 			'confirmationToken' => $this->confirmationToken,
+			'cancelToken' => $this->cancelToken,
 			'confirmationWarningSentAt' => $this->confirmationWarningSentAt,
 
 		];
@@ -310,6 +314,31 @@ class flzEstAppointment extends FlzWpdbObject
 	{
 		$this->confirmationWarningSentAt = max( 1, $timestamp );
 		$this->save();
+	}
+
+	public function issue_cancel_token(): string {
+		$this->cancelToken = wp_generate_password( 48, false, false );
+
+		return $this->cancelToken;
+	}
+
+	public function can_cancel( string $token ): bool {
+		return $this->parent instanceof FlzEstParent
+			&& null !== $this->cancelToken
+			&& '' !== $token
+			&& hash_equals( $this->cancelToken, $token );
+	}
+
+	/**
+	 * Gibt den Termin frei. Muss innerhalb einer Transaktion mit Zeilensperre aufgerufen werden.
+	 */
+	public function cancel_booking(): void {
+		$this->parent = null;
+		$this->isConfirmed = false;
+		$this->confirmationToken = null;
+		$this->confirmationExpiration = 0;
+		$this->confirmationWarningSentAt = 0;
+		$this->cancelToken = null;
 	}
 
 	public function can_activate( $token ): bool

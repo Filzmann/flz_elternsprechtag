@@ -12,6 +12,21 @@ function flzest_probeunterricht_form( $atts ): false|string {
 	$frontend_notice = '';
 	try {
 		$nextEST = FlzEstSetting::get_value_by_name( 'NextParentsDay' );
+		if ( isset( $_GET['flzest_cancel'], $_GET['appointment_id'], $_GET['token'] ) ) {
+			$cancel_result = flzest_cancel_appointment(
+				absint( wp_unslash( $_GET['appointment_id'] ) ),
+				sanitize_text_field( wp_unslash( $_GET['token'] ) )
+			);
+			if ( $cancel_result['cancelled'] && $cancel_result['promoted'] instanceof FlzEstAppointment ) {
+				try {
+					sendMails( $cancel_result['promoted'] );
+				} catch ( Throwable $mail_error ) {
+					flzest_log_error( $mail_error, 'Versenden der Mails nach Wartelisten-Beförderung' );
+				}
+			}
+
+			return flzest_render_cancellation_confirmation( $cancel_result['cancelled'] );
+		}
 		if ( isset( $_GET['appointment_id'] ) || isset( $_GET['token'] ) ) {
 			$activation_success = false;
 			if ( isset( $_GET['appointment_id'], $_GET['token'] ) ) {
@@ -69,6 +84,7 @@ function flzest_probeunterricht_form( $atts ): false|string {
 
 		if ( empty( $selected->errors() ) ) {
 			$selected->confirmationToken = wp_generate_password( 48, false, false );
+			$selected->issue_cancel_token();
 			$selected->confirmationExpiration = time() + flzest_unconfirmed_booking_release_hours() * HOUR_IN_SECONDS;
 			$selected->confirmationWarningSentAt = 0;
 			flzest_persist_booking( $selected );
@@ -83,6 +99,25 @@ function flzest_probeunterricht_form( $atts ): false|string {
 		}
 	} catch ( Throwable $error ) {
 		if ( flzest_has_appointment_unavailable_cause( $error ) ) {
+			if (
+				flzest_waitlist_enabled()
+				&& $selected->teacher instanceof FlzEstTeacher
+				&& $selected->parent instanceof FlzEstParent
+				&& empty( $selected->parent->errors() )
+			) {
+				try {
+					if ( flzest_join_waitlist( (int) $selected->teacher->id, $selected->parent ) ) {
+						flzest_send_waitlist_mail( $selected->teacher, $selected->parent );
+
+						return '<p class="flz-est-notice">' . esc_html__( 'Dieser Termin ist bereits belegt. Sie wurden auf die Warteliste gesetzt und erhalten automatisch eine Buchungsmail, sobald ein Termin frei wird.', 'flz-elternsprechtag' ) . '</p>';
+					}
+
+					return '<p class="flz-est-notice">' . esc_html__( 'Sie stehen bereits auf der Warteliste für diese Lehrkraft.', 'flz-elternsprechtag' ) . '</p>';
+				} catch ( Throwable $waitlist_error ) {
+					flzest_log_error( $waitlist_error, 'Anlegen eines Wartelisteneintrags' );
+				}
+			}
+
 			return '<p class="flz-est-error">Dieser Termin wurde zwischenzeitlich gebucht. Bitte wählen Sie einen anderen Termin.</p>';
 		}
 		flzest_log_error( $error, 'Verarbeiten der öffentlichen Elternsprechtagsseite' );
@@ -196,6 +231,7 @@ function sendMails( FlzEstAppointment $selected ): void {
 		throw new RuntimeException('Die URL der Elternsprechtagsseite konnte nicht bestimmt werden.');
 	}
 	$confirmation_url = esc_url_raw( add_query_arg( array( 'appointment_id' => (int) $selected->id, 'token' => (string) $selected->confirmationToken ), $permalink ) );
+	$cancel_url       = esc_url_raw( add_query_arg( array( 'flzest_cancel' => '1', 'appointment_id' => (int) $selected->id, 'token' => (string) $selected->cancelToken ), $permalink ) );
 	$site_name = sanitize_text_field( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
 	$context = array(
 		'teacher_salutation' => esc_html( (string) $selected->teacher->get_gender_as_anrede() ),
@@ -208,6 +244,8 @@ function sendMails( FlzEstAppointment $selected ): void {
 		'start_time'         => esc_html( wp_date( 'H:i', $selected->start ) ),
 		'end_time'           => esc_html( wp_date( 'H:i', $selected->end ) ),
 		...flzest_confirmation_mail_placeholder_context( $confirmation_url ),
+		'cancel_url'         => esc_url( $cancel_url ),
+		'cancel_link'        => '<a href="' . esc_url( $cancel_url ) . '">' . esc_html__( 'Termin stornieren', 'flz-elternsprechtag' ) . '</a>',
 		'site_name'          => esc_html( $site_name ),
 	);
 	$headers = array(
