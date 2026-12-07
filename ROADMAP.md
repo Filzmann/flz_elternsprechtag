@@ -67,3 +67,27 @@ wurden nachgewiesen. Das Protokoll liegt unter `docs/manual-acceptance.md`.
    Berechnung verwendet die WordPress-Zeitzone und ist strikt begrenzt.
 4. Öffentliche Mehrschrittbuchung in DDEV per Tastatur, mobil, mit sichtbaren
    Fehlern und abgelaufenen/manipulierten Links prüfen.
+
+## Veröffentlichungsreife (erstes Vertriebsprodukt)
+
+Marktanalyse: `docs/market-analysis/` im Parent-Workspace (weißer Raum auf
+wordpress.org, Vertriebsrang 1; Details in `07-swot-strategy-roadmap.md`).
+
+1. Release-Artefakt für den exakten Ziel-Commit bauen und doppelt bytegleich
+   verifizieren (aktuell 1.2.0-rc.16 @ `c39c573`); Zwischenstand 2026-12-06:
+   `build/pub-ready-20261206/flz_elternsprechtag/` im Workspace (verifiziert).
+2. `docs/manual-acceptance.md` auf den Ziel-Commit fortschreiben (EST-01…EST-10
+   gegen das exakte ZIP in DDEV: Installation, Upgrade, Deaktivierung, Rückbau,
+   Mail, sichtbare UI, Datenschutz); das Protokoll deckt derzeit rc.2/rc.14 ab.
+3. i18n: `load_plugin_textdomain()` + `.pot` für `flz-elternsprechtag` laden
+   (P2-Punkt 2: Texte vorbereitet, Übersetzungen werden nicht geladen).
+4. Screenreader-/Kontrastnachweis der öffentlichen Buchung schließen (P2-Punkt 4).
+5. wordpress.org-Packaging: `readme.txt` im Verzeichnisformat, Slug, Plugin-Assets,
+   Guideline-Selfcheck; neutrale Branding-Smokes sind vorhanden
+   (`tests/neutral-demo-smoke.php`).
+6. Abhängigkeiten (`flz_wpdb_objects`, `flz_ui_components`) müssen öffentlich
+   verfügbar sein — Verzeichnis-Einreichung oder Bundle-Download auf eigener Seite.
+7. Produktlücken gegen Wettbewerb bewerten (Warteliste, Eltern-Self-Service,
+   REST-API, Lehrkraft-Ansicht; Vergleich in
+   `docs/market-analysis/03-feature-matrices.md`).
+8. Tag, Push, SVN-Commit, Staging und Produktion nur mit ausdrücklicher Freigabe.
