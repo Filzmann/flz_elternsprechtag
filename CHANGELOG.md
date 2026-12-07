@@ -6,7 +6,7 @@ ergänzt.
 
 ## Unreleased
 
-## 1.2.0-rc.16
+## 1.2.0 (2026-12-07)
 
 - Eltern-Bestätigungsmails enthalten jetzt standardmäßig denselben
   Bestätigungsweg als Link, als deutlich beschrifteten Button und als
