@@ -95,3 +95,31 @@ verwenden. Pro Fall genau ein Ergebnis markieren und Abweichungen begründen.
 | Datenschutz und Rückbau freigegeben | [x] ja [ ] nein |
 | Gesamtentscheidung | [x] abgenommen [ ] mit Auflagen abgenommen [ ] nicht abgenommen |
 | Name / Datum | Auftraggeber / 17.10.2026 |
+
+## Automatisierte DDEV-Abnahme gegen das exakte Release-ZIP (2026-12-07)
+
+Umgebung: `tagore-local` (DDEV, WordPress lokal, PHP 8.3, MariaDB 10.11, Mailpit auf :8026).
+Artefakt: `build/pub-ready-20261206/flz_elternsprechtag/first/flz_elternsprechtag-1.2.0.zip`,
+Commit `f80c9809415d8062b19af04dbf4beca1a11b36df`, SHA-256
+`054209025f12f85495bc62ebcdc3ab80b509a68751612c62234c2ea2dd63ebde` (gegen `SHA256SUMS`
+geprüft; zwei Bauten bytegleich; genau eine Komponentenwurzel; Pflichtdateien vorhanden;
+keine `.git`/`.env`/Key-/SQL-Dateien im Archiv).
+Ablauf: Symlinks der sechs FLZ-Komponenten temporär entfernt, ZIPs frisch installiert und
+aktiviert, synthetische Daten (nur `*.example.test`) über WP-CLI geseedet, Prüfungen per
+`wp eval-file`/HTTP ausgeführt, danach DB aus Backup importiert und Symlinks wiederhergestellt
+(Rollback verifiziert: 41 aktive Plugins inkl. fluent-smtp, Seiten 200, DB-Schema zurück auf 2.7.0).
+
+| ID | Automatisiertes Ergebnis 2026-12-07 |
+|---|---|
+| EST-01 | Frischinstallation aus ZIP: DB-Schema `flzest_db_version=2.6.0`, 4 Tabellen. Upgrade rc.15→1.2.0 (rc.15-ZIP via `git archive`): Lehrkraft, Slot und Buchung erhalten. Wiederholung idempotent. |
+| EST-02 | Deaktivieren/Reaktivieren: keine Tabelle/Buchung gelöscht (per CLI gegen ZIP geprüft). |
+| EST-03 | Zwei parallele HTTP-POSTs auf denselben letzten Slot: genau 1 Buchung (`parent_id` gesetzt), der Verlierer legt keinen Elterndatensatz an. |
+| EST-04 | Adminaktion `flzest_delete_expired_bookings`: manipulierter Nonce → Abbruch; Nonce ok, aber ohne `confirm_delete_expired_bookings` → Abbruch; Nonce+Cap+Bestätigung → ausgeführt. CSV-Export: mit gültigem Nonce CSV mit synthetischem Datensatz, mit falschem Nonce Abbruch; keine öffentliche Datei im Uploads-Verzeichnis. |
+| EST-06 | Privacy-Exporter liefert Elterndaten; Eraser löscht Elterndatensatz und gibt den Slot frei. |
+| EST-07 | Retention default: kein Cron-Eintrag `flzest_daily_privacy_cleanup`; nach Aktivierung vorhanden; nach Deaktivierung entfernt. |
+| EST-08 | Buchung löst Mails aus; in Mailpit landen Bestätigungs- und Buchungsmail (TestMode → `private-test@example.test`). Hinweis: fluent-smtp muss dafür deaktiviert sein, sonst fängt es `wp_mail` ab und liefert false (Umgebungsfaktor, kein Pluginfehler). |
+| EST-09 |Markup der öffentlichen Seite: HTTP 200, `lang="de"`, Labels mit `for`, aria-Attribute, flz-ui-CSS mit `:focus-visible` (Details in `docs/accessibility-check-20261207.md`). Screenreader/Kontrast manuell weiterhin offen. |
+| EST-10 | Rollback auf DB-Backup + Symlink-Wiederherstellung erfolgreich verifiziert. |
+
+Nicht Teil des 1.2.0-ZIP (erst auf `main` nach dem Tag): REST-API v1, i18n-Loader, Warteliste/Storno.
+Diese wurden separat gegen `main` verifiziert (REST live 200/400; Wartelisten-Integrationstest grün).
