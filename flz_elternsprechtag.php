@@ -58,6 +58,7 @@ function flz_est_bootstrap(): bool {
 	require_once plugin_dir_path( __FILE__ ) . 'activate-deactivate.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-flz-est-schema-migrator.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/privacy.php';
+	require_once plugin_dir_path( __FILE__ ) . 'includes/rest.php';
 	require_once plugin_dir_path( __FILE__ ) . 'backend/backend.php';
 	require_once plugin_dir_path( __FILE__ ) . 'frontend/frontend.php';
 	\FlzEstSchemaMigrator::maybe_upgrade();
