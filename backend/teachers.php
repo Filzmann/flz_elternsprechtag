@@ -7,6 +7,7 @@
 // Funktion zur Anzeige der Lehrer-Seite im Backend
 
 
+defined( 'ABSPATH' ) || exit;
 function flzest_teachers_page(): void
 {
 	try {
@@ -101,7 +102,7 @@ function flzest_export_teachers_csv(): void
 		);
 	} catch ( Throwable $error ) {
 		flzest_log_error( $error, 'Exportieren der Lehrkräfte als CSV' );
-		wp_die( esc_html__( 'Die Lehrkräfte-CSV konnte nicht erstellt werden.', 'flz-elternsprechtag' ) );
+		wp_die( esc_html__( 'Die Lehrkräfte-CSV konnte nicht erstellt werden.', 'flz_elternsprechtag' ) );
 	}
 }
 /**

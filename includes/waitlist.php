@@ -40,10 +40,10 @@ function flzest_send_waitlist_mail( FlzEstTeacher $teacher, FlzEstParent $parent
 	if ( ! is_email( $from_email ) ) {
 		throw new UnexpectedValueException( 'Die konfigurierte Absenderadresse ist ungültig.' );
 	}
-	$subject = __( 'Sie stehen auf der Warteliste', 'flz-elternsprechtag' );
+	$subject = __( 'Sie stehen auf der Warteliste', 'flz_elternsprechtag' );
 	$body    = wpautop( esc_html( sprintf(
 		/* translators: 1: teacher name, 2: site name */
-		__( 'Hallo, Sie stehen auf der Warteliste für einen Termin bei %1$s. Sobald ein Termin frei wird, erhalten Sie automatisch eine Buchungsmail mit Bestätigungslink. Beste Grüße, %2$s', 'flz-elternsprechtag' ),
+		__( 'Hallo, Sie stehen auf der Warteliste für einen Termin bei %1$s. Sobald ein Termin frei wird, erhalten Sie automatisch eine Buchungsmail mit Bestätigungslink. Beste Grüße, %2$s', 'flz_elternsprechtag' ),
 		trim( (string) $teacher->firstName . ' ' . (string) $teacher->name ),
 		sanitize_text_field( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) )
 	) ) );
@@ -145,8 +145,8 @@ function flzest_cancel_appointment( int $appointment_id, string $token ): array 
 
 function flzest_render_cancellation_confirmation( bool $cancelled ): string {
 	$message = $cancelled
-		? __( 'Ihr Termin wurde storniert. Falls eine Warteliste geführt wird, wurde der Termin automatisch an die nächste wartende Person vergeben.', 'flz-elternsprechtag' )
-		: __( 'Der Stornierungslink ist ungültig oder wurde bereits verwendet.', 'flz-elternsprechtag' );
+		? __( 'Ihr Termin wurde storniert. Falls eine Warteliste geführt wird, wurde der Termin automatisch an die nächste wartende Person vergeben.', 'flz_elternsprechtag' )
+		: __( 'Der Stornierungslink ist ungültig oder wurde bereits verwendet.', 'flz_elternsprechtag' );
 	$class   = $cancelled ? 'flz-est-notice' : 'flz-est-error';
 
 	return '<p class="' . esc_attr( $class ) . '">' . esc_html( $message ) . '</p>';

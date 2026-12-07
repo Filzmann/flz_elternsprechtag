@@ -3,6 +3,7 @@
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
+defined( 'ABSPATH' ) || exit;
 use JetBrains\PhpStorm\NoReturn;
 
 /**
@@ -109,10 +110,10 @@ function flzest_probeunterricht_form( $atts ): false|string {
 					if ( flzest_join_waitlist( (int) $selected->teacher->id, $selected->parent ) ) {
 						flzest_send_waitlist_mail( $selected->teacher, $selected->parent );
 
-						return '<p class="flz-est-notice">' . esc_html__( 'Dieser Termin ist bereits belegt. Sie wurden auf die Warteliste gesetzt und erhalten automatisch eine Buchungsmail, sobald ein Termin frei wird.', 'flz-elternsprechtag' ) . '</p>';
+						return '<p class="flz-est-notice">' . esc_html__( 'Dieser Termin ist bereits belegt. Sie wurden auf die Warteliste gesetzt und erhalten automatisch eine Buchungsmail, sobald ein Termin frei wird.', 'flz_elternsprechtag' ) . '</p>';
 					}
 
-					return '<p class="flz-est-notice">' . esc_html__( 'Sie stehen bereits auf der Warteliste für diese Lehrkraft.', 'flz-elternsprechtag' ) . '</p>';
+					return '<p class="flz-est-notice">' . esc_html__( 'Sie stehen bereits auf der Warteliste für diese Lehrkraft.', 'flz_elternsprechtag' ) . '</p>';
 				} catch ( Throwable $waitlist_error ) {
 					flzest_log_error( $waitlist_error, 'Anlegen eines Wartelisteneintrags' );
 				}
@@ -177,8 +178,8 @@ function flzest_render_activation_confirmation( bool $activation_success ): stri
 			'activation_message' => $activation_message,
 			'redirect_url'       => $redirect_url,
 			'redirect_label'     => 'home' === $target
-				? __( 'Zur Startseite', 'flz-elternsprechtag' )
-				: __( 'Zum Elternsprechtag', 'flz-elternsprechtag' ),
+				? __( 'Zur Startseite', 'flz_elternsprechtag' )
+				: __( 'Zum Elternsprechtag', 'flz_elternsprechtag' ),
 		)
 	);
 }
@@ -245,7 +246,7 @@ function sendMails( FlzEstAppointment $selected ): void {
 		'end_time'           => esc_html( wp_date( 'H:i', $selected->end ) ),
 		...flzest_confirmation_mail_placeholder_context( $confirmation_url ),
 		'cancel_url'         => esc_url( $cancel_url ),
-		'cancel_link'        => '<a href="' . esc_url( $cancel_url ) . '">' . esc_html__( 'Termin stornieren', 'flz-elternsprechtag' ) . '</a>',
+		'cancel_link'        => '<a href="' . esc_url( $cancel_url ) . '">' . esc_html__( 'Termin stornieren', 'flz_elternsprechtag' ) . '</a>',
 		'site_name'          => esc_html( $site_name ),
 	);
 	$headers = array(

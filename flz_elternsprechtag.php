@@ -6,7 +6,7 @@ Version: 1.2.0
 Author: Filzmann
 License: GPLv2 or later
 Requires Plugins: flz_wpdb_objects, flz_ui_components
-Text Domain: flz-elternsprechtag
+Text Domain: flz_elternsprechtag
 Requires at least: 6.5
 Requires PHP: 8.1
 */
@@ -30,12 +30,12 @@ function flz_est_dependencies_available(): bool {
 
 function flz_est_dependency_notice(): void {
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__( 'flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_wpdb_objects und flz_ui_components.', 'flz-elternsprechtag' )
+		. esc_html__( 'flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_wpdb_objects und flz_ui_components.', 'flz_elternsprechtag' )
 		. '</p></div>';
 }
 
 function flz_est_load_textdomain(): void {
-	load_plugin_textdomain( 'flz-elternsprechtag', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	load_plugin_textdomain( 'flz_elternsprechtag', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }
 add_action( 'init', __NAMESPACE__ . '\\flz_est_load_textdomain', 1 );
 
@@ -71,7 +71,7 @@ function flz_est_bootstrap(): bool {
 
 function flz_est_activate(): void {
 	if ( ! flz_est_bootstrap() ) {
-		wp_die( esc_html__( 'Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt.', 'flz-elternsprechtag' ) );
+		wp_die( esc_html__( 'Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt.', 'flz_elternsprechtag' ) );
 	}
 	\flz_est_elternsprechtag_activate();
 }

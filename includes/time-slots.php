@@ -5,6 +5,7 @@
  * Unix timestamp. The timestamp is always derived in the WordPress timezone,
  * rather than from the PHP process timezone.
  */
+defined( 'ABSPATH' ) || exit;
 function flzest_local_appointment_timestamp(
 	string $date_value,
 	string $time_value,

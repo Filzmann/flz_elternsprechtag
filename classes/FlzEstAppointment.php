@@ -2,6 +2,7 @@
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
+defined( 'ABSPATH' ) || exit;
 use flz_wpdb_objects\FlzWpdbObject;
 use flz_wpdb_objects\FlzWpdbObjectsException;
 

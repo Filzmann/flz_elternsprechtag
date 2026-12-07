@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 class FlzEstParent extends FlzPerson
 {
 	public String|null $studentName;

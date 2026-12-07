@@ -1,6 +1,7 @@
 <?php
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+defined( 'ABSPATH' ) || exit;
 require_once( "classes/FlzEstEstParent.php" );
 require_once( "classes/FlzEstTeacher.php" );
 require_once( "classes/FlzEstAppointment.php" );

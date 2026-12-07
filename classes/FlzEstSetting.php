@@ -1,5 +1,6 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
 use flz_wpdb_objects\FlzWpdbObject;
 
 class FlzEstSetting extends FlzWpdbObject {

@@ -1,6 +1,6 @@
 === FLZ Elternsprechtag ===
 Contributors: filzmann
-Tags: elternsprechtag, terminbuchung, schule, warteliste, Elternsprechtag
+Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 8.1
@@ -9,65 +9,55 @@ Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Schulunabhängige Terminverwaltung für Elternsprechtage: Buchung, Warteliste, Eltern-Storno per Token, Benachrichtigungsmails.
+Organization-independent parent-teacher conference scheduling for WordPress: public booking, confirmation mails, back office — no school-specific logic in code.
 
 == Description ==
 
-FLZ Elternsprechtag ist eine eigenständige Fachanwendung zur Organisation von
-Elternsprechtagen — ohne Schulbezug im Code, übertragbar auf andere
-Organisationen (Vereine, Bildungsträger, Beratungseinrichtungen).
+FLZ Elternsprechtag is a self-contained application for organizing parent-teacher conferences — without any school-specific code, so it can be reused by other organizations (clubs, educational providers, counseling centers).
 
-Funktionen:
+Features:
 
-* Terminraster pro Lehrkraft mit konfigurierbaren Slot-Längen
-* Öffentliche Buchung durch Eltern (Shortcode `[flzest]` und Block), ohne Login
-* Bestätigungs- und Erinnerungsmails mit Platzhaltern
-* Rollenbasierte Backoffice-Ansicht für Verwaltung und Lehrkräfte
-* Übersetzbar (Textdomain `flz-elternsprechtag`)
-* Datensparsam: nur Name und E-Mail der buchenden Person, keine Konten
+* Configurable appointment grid per teacher with slot lengths
+* Public booking by parents (shortcode `[flzest]` and block), no login required
+* Confirmation and reminder emails with placeholders
+* Role-based back office for administration and teachers
+* Privacy exporter/eraser (WordPress privacy tools)
+* Data-minimal: only name and email of the booking person, no accounts
 
-In Vorbereitung für 1.3.0 (noch nicht veröffentlicht): Warteliste mit
-automatischer Nachrückung, Self-Service-Storno der Eltern per signiertem Link,
-read-only REST-API v1.
+In preparation for 1.3.0 (not yet released): waitlist with automatic promotion, parent self-service cancellation via signed link, read-only REST API v1.
 
-Abhängigkeiten: `flz_wpdb_objects` (Datenbankzugriff) und `flz_ui_components`
-(Frontend-Komponenten) müssen aktiv sein. Für eine Einreichung im offiziellen
-WordPress-Verzeichnis müssen diese gemeinsamen Komponenten ebenfalls im
-Verzeichnis verfügbar sein oder über einen eigenen Download bereitgestellt
-werden (siehe Roadmap, Punkt 6).
+Dependencies: `flz_wpdb_objects` (database access) and `flz_ui_components` (frontend components) must be installed and active. For submission to the official WordPress.org directory these shared components must also be available in the directory or via a bundle download on your own site.
 
 == Installation ==
 
-1. `flz_wpdb_objects` und `flz_ui_components` installieren und aktivieren.
-2. FLZ Elternsprechtag installieren und aktivieren.
-3. Im Admin unter „FLZ Elternsprechtag“ Lehrkräfte, Zeitfenster und Mailtexte
-   konfigurieren.
-4. Seite mit Shortcode `[flzest]` oder dem Block „FLZ Elternsprechtag“ anlegen.
+1. Install and activate `flz_wpdb_objects` and `flz_ui_components`.
+2. Install and activate FLZ Elternsprechtag.
+3. In the admin under "FLZ Elternsprechtag" configure teachers, time windows and mail texts.
+4. Create a page with the shortcode `[flzest]` or the "FLZ Elternsprechtag" block.
 
 == Frequently Asked Questions ==
 
-= Werden personenbezogene Daten gespeichert? =
-Nur Name und E-Mail-Adresse der buchenden Person sowie Termindaten. Keine
-Konten, keine Tracking-Daten.
+= Is personal data stored? =
+Only the name and email address of the booking person plus appointment data. No accounts, no tracking.
 
-= Funktioniert das Plugin ohne Schulbezug? =
-Ja. Alle Texte und Datenmodelle sind schulneutral formuliert.
+= Does the plugin work without a school context? =
+Yes. All texts and data models are organization-neutral.
 
 == Changelog ==
 
-= 1.3.0 (in Vorbereitung auf main, noch nicht getaggt) =
-* Warteliste mit automatischer Nachrückung
-* Eltern-Storno per signiertem Link (Self-Service)
-* Read-only REST-API v1 (`flz/v1/elternsprechtag`)
-* Textdomain wird auf `init` geladen, POT-Katalog beigelegt
+= 1.3.0 (in preparation on main, not yet tagged) =
+* Waitlist with automatic promotion
+* Parent self-service cancellation via signed link
+* Read-only REST API v1 (`flz/v1/elternsprechtag`)
+* Text domain loaded on `init`, POT catalog included
 
 = 1.2.0 =
-* Stabile Release-Freigabe nach 1.2.0-rc.15
+* Stable release after 1.2.0-rc.15
 
 = 1.1.0 =
-* Öffentliche Buchung, Backoffice, Mailversand
+* Public booking, back office, mail delivery
 
 == Upgrade Notice ==
 
 = 1.2.0 =
-Datenbankschema 2.6.0 wird beim Upgrade automatisch und idempotent angelegt.
+Database schema 2.6.0 is created automatically and idempotently on upgrade.

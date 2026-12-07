@@ -1,4 +1,5 @@
 <?php
+defined( 'ABSPATH' ) || exit;
 $flzest_ui = flz_ui();
 $flzest_gender_options = array(
 	'm' => 'Herr',

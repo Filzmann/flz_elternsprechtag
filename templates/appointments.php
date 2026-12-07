@@ -1,4 +1,5 @@
 <?php
+defined( 'ABSPATH' ) || exit;
 $flzest_ui = flz_ui();
 $flzest_parent_gender_options = array(
 	'm' => 'Herr',
@@ -36,7 +37,7 @@ $flzest_appointment_row = static function ( FlzEstAppointment $appointment, int 
 		$selection_id = 'flzest-appointment-select-' . (int) $appointment->id;
 		$bulk_selection = '<label class="flzest-appointment-bulk-select" for="' . esc_attr( $selection_id ) . '">'
 			. '<input id="' . esc_attr( $selection_id ) . '" type="checkbox" name="appointment_bulk_ids[]" value="' . esc_attr( (string) $appointment->id ) . '" form="flzest-appointment-bulk-form" /> '
-			. esc_html__( 'Markieren', 'flz-elternsprechtag' )
+			. esc_html__( 'Markieren', 'flz_elternsprechtag' )
 			. '</label>';
 		$confirmation_action = $flzest_ui->action_form_button(
 			array(

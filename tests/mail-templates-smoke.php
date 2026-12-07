@@ -13,6 +13,12 @@ if ( ! function_exists( 'esc_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_strip_all_tags' ) ) {
+	function wp_strip_all_tags( string $text ): string {
+		return trim( preg_replace( '/<[^>]*>/', ' ', $text ) );
+	}
+}
+
 require dirname( __DIR__ ) . '/includes/mail-templates.php';
 
 $assert = static function ( bool $condition, string $message ): void {

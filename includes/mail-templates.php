@@ -105,7 +105,7 @@ function flzest_mail_plaintext_fallback( string $html ): string
 {
 	$text = preg_replace( '/<\s*br\s*\/?>/i', "\n", $html );
 	$text = preg_replace( '/<\/p\s*>/i', "\n\n", (string) $text );
-	$text = html_entity_decode( strip_tags( (string) $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$text = preg_replace( "/\r\n?|[ \t]+\n/", "\n", $text );
 
 	return trim( (string) $text );

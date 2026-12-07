@@ -6,6 +6,7 @@
 // phpcs:disable WordPress.Security.NonceVerification.Missing
 
 // Funktion zur Anzeige der appointments-Seite im Backend
+defined( 'ABSPATH' ) || exit;
 const SECONDS_IN_MINUTE = 60;
 
 function resetAppointments(): void {
@@ -531,7 +532,7 @@ function flzest_export_appointments_csv(): void
 		);
 	} catch ( Throwable $error ) {
 		flzest_log_error( $error, 'Exportieren der Buchungen und Termine als CSV' );
-		wp_die( esc_html__( 'Die Buchungs-CSV konnte nicht erstellt werden.', 'flz-elternsprechtag' ) );
+		wp_die( esc_html__( 'Die Buchungs-CSV konnte nicht erstellt werden.', 'flz_elternsprechtag' ) );
 	}
 }
 

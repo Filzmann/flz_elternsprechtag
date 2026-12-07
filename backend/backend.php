@@ -1,6 +1,7 @@
 <?php
 
 
+defined( 'ABSPATH' ) || exit;
 require_once(plugin_dir_path(__FILE__) .'../classes/FlzEstAppointment.php');
 require_once( plugin_dir_path(__FILE__) .'../classes/FlzEstTeacher.php' );
 require_once( plugin_dir_path( __FILE__ ) . '../classes/FlzEstEstParent.php' );

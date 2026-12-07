@@ -79,7 +79,7 @@ if ( '' === $booking_confirmation_notice ) {
 
 	<p>
 		Ich stimme zu, dass meine Angaben und Daten zur Beantwortung meiner Anfrage elektronisch gespeichert werden.
-		<?php echo esc_html__( 'Die Einwilligung kann jederzeit über die Kontaktangaben in der Datenschutzerklärung dieser Website widerrufen werden.', 'flz-elternsprechtag' ); ?>
+		<?php echo esc_html__( 'Die Einwilligung kann jederzeit über die Kontaktangaben in der Datenschutzerklärung dieser Website widerrufen werden.', 'flz_elternsprechtag' ); ?>
 		Von einer Übersendung sensibler Daten (zum Beispiel Gesundheitsdaten) bitten wir abzusehen.
 	</p>
 </div>

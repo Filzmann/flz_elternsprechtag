@@ -9,8 +9,8 @@ add_action('admin_post_flzest_delete_expired_bookings', 'flzest_handle_manual_pr
 
 function flzest_register_privacy_exporter(array $exporters): array
 {
-	$exporters['flz-elternsprechtag'] = array(
-		'exporter_friendly_name' => __('FLZ Elternsprechtag', 'flz-elternsprechtag'),
+	$exporters['flz_elternsprechtag'] = array(
+		'exporter_friendly_name' => __('FLZ Elternsprechtag', 'flz_elternsprechtag'),
 		'callback' => 'flzest_privacy_exporter',
 	);
 
@@ -19,8 +19,8 @@ function flzest_register_privacy_exporter(array $exporters): array
 
 function flzest_register_privacy_eraser(array $erasers): array
 {
-	$erasers['flz-elternsprechtag'] = array(
-		'eraser_friendly_name' => __('FLZ Elternsprechtag', 'flz-elternsprechtag'),
+	$erasers['flz_elternsprechtag'] = array(
+		'eraser_friendly_name' => __('FLZ Elternsprechtag', 'flz_elternsprechtag'),
 		'callback' => 'flzest_privacy_eraser',
 	);
 
@@ -43,16 +43,16 @@ function flzest_privacy_exporter(string $email_address, int $page = 1): array
 				continue;
 			}
 			$data[] = array(
-				'group_id' => 'flz-elternsprechtag',
-				'group_label' => __('Elternsprechtagsbuchungen', 'flz-elternsprechtag'),
+				'group_id' => 'flz_elternsprechtag',
+				'group_label' => __('Elternsprechtagsbuchungen', 'flz_elternsprechtag'),
 				'item_id' => 'flzest-booking-' . (int) $appointment->id,
 				'data' => array(
-					array('name' => __('Name', 'flz-elternsprechtag'), 'value' => trim((string) $parent->firstName . ' ' . (string) $parent->name)),
-					array('name' => __('E-Mail', 'flz-elternsprechtag'), 'value' => (string) $parent->email),
-					array('name' => __('Kind', 'flz-elternsprechtag'), 'value' => (string) $parent->studentName),
-					array('name' => __('Klasse', 'flz-elternsprechtag'), 'value' => (string) $parent->studentClass),
-					array('name' => __('Termin', 'flz-elternsprechtag'), 'value' => wp_date('d.m.Y H:i', (int) $appointment->start)),
-					array('name' => __('Bestätigt', 'flz-elternsprechtag'), 'value' => $appointment->isConfirmed ? __('Ja', 'flz-elternsprechtag') : __('Nein', 'flz-elternsprechtag')),
+					array('name' => __('Name', 'flz_elternsprechtag'), 'value' => trim((string) $parent->firstName . ' ' . (string) $parent->name)),
+					array('name' => __('E-Mail', 'flz_elternsprechtag'), 'value' => (string) $parent->email),
+					array('name' => __('Kind', 'flz_elternsprechtag'), 'value' => (string) $parent->studentName),
+					array('name' => __('Klasse', 'flz_elternsprechtag'), 'value' => (string) $parent->studentClass),
+					array('name' => __('Termin', 'flz_elternsprechtag'), 'value' => wp_date('d.m.Y H:i', (int) $appointment->start)),
+					array('name' => __('Bestätigt', 'flz_elternsprechtag'), 'value' => $appointment->isConfirmed ? __('Ja', 'flz_elternsprechtag') : __('Nein', 'flz_elternsprechtag')),
 				),
 			);
 		}
@@ -63,12 +63,12 @@ function flzest_privacy_exporter(string $email_address, int $page = 1): array
 			continue;
 		}
 		$data[] = array(
-			'group_id' => 'flz-elternsprechtag-teachers',
-			'group_label' => __('Elternsprechtag-Lehrkräfte', 'flz-elternsprechtag'),
+			'group_id' => 'flz_elternsprechtag-teachers',
+			'group_label' => __('Elternsprechtag-Lehrkräfte', 'flz_elternsprechtag'),
 			'item_id' => 'flzest-teacher-' . (int) $teacher->id,
 			'data' => array(
-				array('name' => __('Name', 'flz-elternsprechtag'), 'value' => trim((string) $teacher->firstName . ' ' . (string) $teacher->name)),
-				array('name' => __('E-Mail', 'flz-elternsprechtag'), 'value' => (string) $teacher->email),
+				array('name' => __('Name', 'flz_elternsprechtag'), 'value' => trim((string) $teacher->firstName . ' ' . (string) $teacher->name)),
+				array('name' => __('E-Mail', 'flz_elternsprechtag'), 'value' => (string) $teacher->email),
 			),
 		);
 	}
@@ -104,7 +104,7 @@ function flzest_privacy_eraser(string $email_address, int $page = 1): array
 	} catch (Throwable $error) {
 		flzest_log_error($error, 'Löschen oder Anonymisieren eines Elternsprechtag-Datensatzes über den WordPress-Privacy-Eraser');
 		$result['items_retained'] = true;
-		$result['messages'][] = __('Ein Elternsprechtag-Datensatz konnte nicht sicher entfernt werden.', 'flz-elternsprechtag');
+		$result['messages'][] = __('Ein Elternsprechtag-Datensatz konnte nicht sicher entfernt werden.', 'flz_elternsprechtag');
 	}
 
 	return $result;
@@ -215,11 +215,11 @@ function flzest_delete_expired_bookings(): int
 function flzest_handle_manual_privacy_cleanup(): void
 {
 	if (!current_user_can('flz_est')) {
-		wp_die(esc_html__('Keine Berechtigung.', 'flz-elternsprechtag'));
+		wp_die(esc_html__('Keine Berechtigung.', 'flz_elternsprechtag'));
 	}
 	check_admin_referer('flzest_delete_expired_bookings');
 	if (!isset($_POST['confirm_delete_expired_bookings'])) {
-		wp_die(esc_html__('Die ausdrückliche Löschbestätigung fehlt.', 'flz-elternsprechtag'));
+		wp_die(esc_html__('Die ausdrückliche Löschbestätigung fehlt.', 'flz_elternsprechtag'));
 	}
 
 	try {
@@ -229,7 +229,7 @@ function flzest_handle_manual_privacy_cleanup(): void
 		exit;
 	} catch (Throwable $error) {
 		flzest_log_error($error, 'Manuelles Löschen abgelaufener Elternsprechtagsbuchungen');
-		wp_die(esc_html__('Die abgelaufenen Buchungen konnten nicht vollständig gelöscht werden.', 'flz-elternsprechtag'));
+		wp_die(esc_html__('Die abgelaufenen Buchungen konnten nicht vollständig gelöscht werden.', 'flz_elternsprechtag'));
 	}
 }
 

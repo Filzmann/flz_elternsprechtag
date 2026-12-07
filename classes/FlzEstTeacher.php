@@ -3,6 +3,7 @@
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
+defined( 'ABSPATH' ) || exit;
 class FlzEstTeacher extends FlzPerson
 {
 	public ?string $registration_note;
