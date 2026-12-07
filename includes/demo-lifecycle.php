@@ -61,7 +61,7 @@ function flzest_remove_demo_content(): array {
 function flzest_demo_lifecycle(bool $remove): array {
 	global $wpdb;
 	try {
-		return flz_wpdb_objects\FlzWpdbTransaction::run(
+		return flz_db_objects\FlzDbTransaction::run(
 			static function () use ($remove, $wpdb): array {
 				$raw = $wpdb->get_var($wpdb->prepare('SELECT option_value FROM %i WHERE option_name = %s FOR UPDATE', $wpdb->options, 'flzest_demo_manifest'));
 				if ($wpdb->last_error !== '') { throw new RuntimeException('Der Demo-Herkunftsnachweis konnte nicht gelesen werden.'); }

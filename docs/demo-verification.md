@@ -3,7 +3,7 @@
 Geprüft wurde der uncommittete Arbeitsstand auf `feature/neutral-demo-seeds`,
 ausgehend von `0aa3b1aa7edc3ea78b927020662eb94f4b302125`.
 Die UI-Abhängigkeit basiert auf `53d85dc772bfe814a057205ec4c587f74c255ac3`
-mit neutralisierten Anzeigetexten; `flz_wpdb_objects` ist unverändert bei
+mit neutralisierten Anzeigetexten; `flz_db_objects` ist unverändert bei
 `47fd02ed900dd2df5039a0e60ac795c0dfd6372d`.
 Dies ist ein Quellstandnachweis, keine Abnahme eines Release-Artefakts.
 

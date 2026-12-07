@@ -25,7 +25,7 @@ foreach (
 		"get_option('flzest_retention_months', 24)" => $privacy,
 		'wp_privacy_personal_data_exporters' => $privacy,
 		'wp_privacy_personal_data_erasers' => $privacy,
-		'FlzWpdbTransaction::run' => $privacy,
+		'FlzDbTransaction::run' => $privacy,
 		'check_admin_referer' => $privacy,
 		'current_user_can' => $privacy,
 		"add_option('flzest_retention_enabled', 0)" => $activation,

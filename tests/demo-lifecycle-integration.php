@@ -28,14 +28,14 @@ $demo_teacher->name = 'Edited-Demo';
 $demo_teacher->save();
 $changed = flzest_lifecycle_state();
 try { flzest_remove_demo_content(); throw new LogicException('Removal accepted edited seed'); }
-catch (flz_wpdb_objects\FlzWpdbObjectsException $error) {}
+catch (flz_db_objects\FlzDbObjectsException $error) {}
 flzest_lifecycle_assert($changed === flzest_lifecycle_state(), 'Edited seed blocks removal without side effects');
 $demo_teacher->name = 'Demo-Beispiel'; $demo_teacher->save();
 $foreign_slot = new FlzEstAppointment(array('teacher' => $demo_teacher, 'start' => time() + 60, 'end' => time() + 1260));
 $foreign_slot->save();
 $changed = flzest_lifecycle_state();
 try { flzest_remove_demo_content(); throw new LogicException('Removal accepted foreign reference'); }
-catch (flz_wpdb_objects\FlzWpdbObjectsException $error) {}
+catch (flz_db_objects\FlzDbObjectsException $error) {}
 flzest_lifecycle_assert($changed === flzest_lifecycle_state(), 'Additional appointment blocks removal without side effects');
 $foreign_slot->delete();
 $before_failure = flzest_lifecycle_state();
@@ -47,7 +47,7 @@ global $wpdb;
 $previous_suppression = $wpdb->suppress_errors(true);
 add_filter('query', $inject_failure);
 try { flzest_remove_demo_content(); throw new LogicException('Injected database failure was ignored'); }
-catch (flz_wpdb_objects\FlzWpdbObjectsException $error) {}
+catch (flz_db_objects\FlzDbObjectsException $error) {}
 finally { remove_filter('query', $inject_failure); $wpdb->suppress_errors($previous_suppression); }
 flzest_lifecycle_assert($before_failure === flzest_lifecycle_state() && $manifest_before_failure === get_option('flzest_demo_manifest'), 'Database failure rolls back deleted slots and retains ownership');
 $removed = flzest_remove_demo_content();
@@ -63,7 +63,7 @@ $collision = new FlzEstTeacher(array('name' => 'Synthetic-Collision', 'firstName
 $collision->save();
 $before_collision = flzest_lifecycle_state();
 try { flzest_install_demo_content(); throw new LogicException('Reserved email collision accepted'); }
-catch (flz_wpdb_objects\FlzWpdbObjectsException $error) {}
+catch (flz_db_objects\FlzDbObjectsException $error) {}
 flzest_lifecycle_assert($before_collision === flzest_lifecycle_state(), 'Unowned email collision rolls back installation completely');
 $collision->delete();
 $other->delete();

@@ -26,22 +26,22 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: flz_elternsprechtag
-      - name: flz_wpdb_objects-Referenz bestimmen
+      - name: flz_db_objects-Referenz bestimmen
         id: wpdb-ref
         env:
           CANDIDATE_REF: ${{ github.head_ref || github.ref_name }}
         run: |
-          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_wpdb_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
+          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_db_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
             echo "ref=$CANDIDATE_REF" >> "$GITHUB_OUTPUT"
           else
             echo "ref=main" >> "$GITHUB_OUTPUT"
           fi
-      - name: flz_wpdb_objects auschecken
+      - name: flz_db_objects auschecken
         uses: actions/checkout@v7
         with:
-          repository: Filzmann/flz_wpdb_objects
+          repository: Filzmann/flz_db_objects
           ref: ${{ steps.wpdb-ref.outputs.ref }}
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: flz_ui_components-Referenz bestimmen
         id: ui-ref
         env:
@@ -79,22 +79,22 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: flz_elternsprechtag
-      - name: flz_wpdb_objects-Referenz bestimmen
+      - name: flz_db_objects-Referenz bestimmen
         id: coverage-wpdb-ref
         env:
           CANDIDATE_REF: ${{ github.head_ref || github.ref_name }}
         run: |
-          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_wpdb_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
+          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_db_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
             echo "ref=$CANDIDATE_REF" >> "$GITHUB_OUTPUT"
           else
             echo "ref=main" >> "$GITHUB_OUTPUT"
           fi
-      - name: flz_wpdb_objects auschecken
+      - name: flz_db_objects auschecken
         uses: actions/checkout@v7
         with:
-          repository: Filzmann/flz_wpdb_objects
+          repository: Filzmann/flz_db_objects
           ref: ${{ steps.coverage-wpdb-ref.outputs.ref }}
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: Quality-Workspace-Referenz bestimmen
         id: quality-ref
         env:

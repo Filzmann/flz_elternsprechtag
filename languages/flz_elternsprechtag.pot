@@ -71,7 +71,7 @@ msgid "Keine Berechtigung."
 msgstr ""
 
 #: flz_elternsprechtag.php:33
-msgid "flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_wpdb_objects und flz_ui_components."
+msgid "flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components."
 msgstr ""
 
 #: flz_elternsprechtag.php:71

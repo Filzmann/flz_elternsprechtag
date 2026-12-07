@@ -82,17 +82,17 @@ foreach ( $sources as $source_file => $nonce_action ) {
 		throw new RuntimeException( 'Quelldatei konnte nicht gelesen werden: ' . $source_file );
 	}
 	$assert_position = strpos( $source, "flzest_assert_csv_export_request( '" . $nonce_action . "' )" );
-	$send_position = strpos( $source, 'flz_wpdb_objects_send_csv_download', $assert_position ?: 0 );
+	$send_position = strpos( $source, 'flz_db_objects_send_csv_download', $assert_position ?: 0 );
 	if ( false === $assert_position || false === $send_position || $assert_position > $send_position ) {
 		throw new RuntimeException( 'Ein CSV-Handler streamt ohne vorgelagerte Zugriffskontrolle: ' . $source_file );
 	}
 	$combined_source .= $source;
 }
 
-if ( str_contains( $combined_source, 'flz_wpdb_objects_create_csv_file' ) ) {
+if ( str_contains( $combined_source, 'flz_db_objects_create_csv_file' ) ) {
 	throw new RuntimeException( 'Der Elternsprechtag erzeugt weiterhin öffentliche CSV-Dateien.' );
 }
-if ( substr_count( $combined_source, 'flz_wpdb_objects_send_csv_download' ) < 2 ) {
+if ( substr_count( $combined_source, 'flz_db_objects_send_csv_download' ) < 2 ) {
 	throw new RuntimeException( 'Beide CSV-Exporte müssen direkte Downloads verwenden.' );
 }
 

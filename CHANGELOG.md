@@ -80,7 +80,7 @@ ergänzt.
 ## 1.2.0-rc.7
 
 - Alle EST-CSV-Importe verwenden den gemeinsamen, einmalig konsumierbaren
-  Prüfstand aus `flz_wpdb_objects`.
+  Prüfstand aus `flz_db_objects`.
 
 ## 1.2.0-rc.6
 

@@ -86,7 +86,7 @@ function flzest_export_teachers_csv(): void
 
 	try {
 		$teachers = FlzEstTeacher::get_all_by( order_by: 'name' );
-		flz_wpdb_objects_send_csv_download(
+		flz_db_objects_send_csv_download(
 			flzest_teacher_csv_header(),
 			array_map(
 				static fn( FlzEstTeacher $teacher ): array => array(
@@ -129,7 +129,7 @@ function processTeacherForm(): void
 	if ( null !== $registration_note ) {
 		$teacher->registration_note = $registration_note;
 	}
-	flz_wpdb_objects\FlzWpdbTransaction::run(
+	flz_db_objects\FlzDbTransaction::run(
 		static fn() => $teacher->save(),
 		'Speichern einer Lehrkraft mit ihren Elternsprechtagsterminen'
 	);
@@ -147,7 +147,7 @@ function processTeacherCsvFile(): array|null
 			return null;
 		}
 		if ( $is_submission ) {
-			$teacher_rows = flzest_parse_teacher_csv( flz_wpdb_objects_read_uploaded_csv( 'teacher-csv', 'Importieren der Lehrkräfte-CSV-Datei', false ) );
+			$teacher_rows = flzest_parse_teacher_csv( flz_db_objects_read_uploaded_csv( 'teacher-csv', 'Importieren der Lehrkräfte-CSV-Datei', false ) );
 			$plan = flzest_plan_teacher_csv_import( $teacher_rows );
 			$proof_hash = flzest_teacher_csv_proof_hash( $teacher_rows );
 			FlzCsvImportStage::store( 'flzest:teachers', get_current_user_id(), $teacher_rows, $proof_hash, 15 * MINUTE_IN_SECONDS );
@@ -189,7 +189,7 @@ function processTeacherCsvFile(): array|null
 		$delete_missing_teachers = isset( $_POST['delete_missing_teachers'] );
 		$delete_protected_missing_teacher_ids = flzest_requested_protected_teacher_csv_deletions( $plan );
 
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ( $plan, $proof_hash, $teacher_rows, $delete_missing_teachers, $delete_protected_missing_teacher_ids ): void {
 				if ( ! hash_equals( $proof_hash, flzest_teacher_csv_proof_hash( $teacher_rows ) ) ) {
 					throw new UnexpectedValueException( 'Der Lehrkräftebestand hat sich seit dem Dry-Run verändert.' );

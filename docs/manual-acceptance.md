@@ -128,10 +128,10 @@ Diese wurden separat gegen `main` verifiziert (REST live 200/400; Wartelisten-In
 
 Offizieller Plugin Check (https://wordpress.org/plugins/plugin-check/) in DDEV (WP 7.1)
 gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_elternsprechtag/second/flz_elternsprechtag-1.2.0.zip`
-ausgeführt: `ddev wp plugin check flz_elternsprechtag --format=json`. Ergebnis: **2 (plugin_header_invalid_requires_plugins x2 — erwartet bis flz_wpdb_objects + flz_ui_components im wordpress.org-Verzeichnis freigegeben sind) ERROR(s)**.
+ausgeführt: `ddev wp plugin check flz_elternsprechtag --format=json`. Ergebnis: **2 (plugin_header_invalid_requires_plugins x2 — erwartet bis flz_db_objects + flz_ui_components im wordpress.org-Verzeichnis freigegeben sind) ERROR(s)**.
 Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
 $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
 (Header `flz-elternsprechtag`, Code `flz_elternsprechtag`), ggf. trademarked_term („wp“ im Slug
-von flz_wpdb_objects ist laut PCP erlaubt, nur Warning). Details:
+von flz_db_objects ist laut PCP erlaubt, nur Warning). Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 

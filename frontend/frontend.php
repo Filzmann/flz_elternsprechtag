@@ -136,7 +136,7 @@ function flzest_probeunterricht_form( $atts ): false|string {
  * Speichert Elternangaben und reserviert den Termin in derselben Transaktion.
  */
 function flzest_persist_booking( FlzEstAppointment $selected ): void {
-	flz_wpdb_objects\FlzWpdbTransaction::run(
+	flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $selected ): void {
 			$selected->parent->save();
 			$selected->claim_for_parent_if_available();

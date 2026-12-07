@@ -5,7 +5,7 @@ Description: Schulunabhängige Terminverwaltung für Elternsprechtage mit synthe
 Version: 1.2.0
 Author: Filzmann
 License: GPLv2 or later
-Requires Plugins: flz_wpdb_objects, flz_ui_components
+Requires Plugins: flz_db_objects, flz_ui_components
 Text Domain: flz-elternsprechtag
 Requires at least: 6.5
 Requires PHP: 8.1
@@ -16,13 +16,13 @@ defined( 'ABSPATH' ) || exit;
 
 const FLZ_EST_VERSION = '1.2.0';
 const FLZ_EST_DB_VERSION = '2.7.0';
-const FLZ_EST_MIN_WPDB_OBJECTS_VERSION = '2.1.0';
+const FLZ_EST_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZ_EST_MIN_UI_COMPONENTS_VERSION = '0.2.1-rc.3';
 
 function flz_est_dependencies_available(): bool {
-	return defined( 'FLZ_WPDB_OBJECTS_VERSION' )
-		&& version_compare( FLZ_WPDB_OBJECTS_VERSION, FLZ_EST_MIN_WPDB_OBJECTS_VERSION, '>=' )
-		&& class_exists( 'flz_wpdb_objects\\FlzWpdbObject' )
+	return defined( 'FLZ_DB_OBJECTS_VERSION' )
+		&& version_compare( FLZ_DB_OBJECTS_VERSION, FLZ_EST_MIN_DB_OBJECTS_VERSION, '>=' )
+		&& class_exists( 'flz_db_objects\\FlzDbObject' )
 		&& defined( 'FLZ_UI_COMPONENTS_VERSION' )
 		&& version_compare( FLZ_UI_COMPONENTS_VERSION, FLZ_EST_MIN_UI_COMPONENTS_VERSION, '>=' )
 		&& function_exists( 'flz_ui' );
@@ -30,7 +30,7 @@ function flz_est_dependencies_available(): bool {
 
 function flz_est_dependency_notice(): void {
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__( 'flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_wpdb_objects und flz_ui_components.', 'flz_elternsprechtag' )
+		. esc_html__( 'flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components.', 'flz_elternsprechtag' )
 		. '</p></div>';
 }
 

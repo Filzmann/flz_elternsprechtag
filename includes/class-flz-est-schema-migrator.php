@@ -116,7 +116,7 @@ final class FlzEstSchemaMigrator
 			'settings' => self::identifier($wpdb->prefix . 'flz_est_settings'),
 		);
 
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ($legacy, $current): void {
 				self::migrate_settings($legacy['settings'], $current['settings']);
 				$teacher_map = self::migrate_people(

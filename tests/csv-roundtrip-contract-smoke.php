@@ -141,7 +141,7 @@ if ( false === $teacher_backend || false === $teacher_template ) {
 foreach (
 	array(
 		'flzest_teacher_csv_header()',
-		"flz_wpdb_objects_read_uploaded_csv( 'teacher-csv', 'Importieren der Lehrkräfte-CSV-Datei', false )",
+		"flz_db_objects_read_uploaded_csv( 'teacher-csv', 'Importieren der Lehrkräfte-CSV-Datei', false )",
 		"isset( \$_POST['submit_csv'] )",
 		"isset( \$_POST['confirm_teacher_csv_import'] )",
 		"FlzCsvImportStage::store( 'flzest:teachers'",
@@ -155,7 +155,7 @@ foreach (
 		'flzest_requested_protected_teacher_csv_deletions',
 		'flzest_delete_teacher_csv_candidates',
 		'FlzEstAppointment::get_all_by()',
-		'FlzWpdbTransaction::run',
+		'FlzDbTransaction::run',
 	) as $required_contract
 ) {
 	if ( ! str_contains( $teacher_backend, $required_contract ) ) {
@@ -198,13 +198,13 @@ if ( false === $appointment_backend || false === $appointment_template ) {
 foreach (
 	array(
 		'flzest_appointment_csv_header()',
-		"flz_wpdb_objects_read_uploaded_csv( 'appointments-csv', 'Importieren der Elternsprechtagstermine aus CSV', false )",
+		"flz_db_objects_read_uploaded_csv( 'appointments-csv', 'Importieren der Elternsprechtagstermine aus CSV', false )",
 		"isset( \$_POST['submit_csv'] )",
 		"isset( \$_POST['confirm_csv_import'] )",
 		"FlzCsvImportStage::store( 'flzest:appointments'",
 		"FlzCsvImportStage::consume( 'flzest:appointments'",
 		'flzest_appointment_csv_proof_hash',
-		'FlzWpdbTransaction::run',
+		'FlzDbTransaction::run',
 		'$appointment->confirmationToken = null',
 	) as $required_contract
 ) {

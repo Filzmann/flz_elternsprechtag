@@ -56,7 +56,7 @@ mit `FLZ_EST_DEMO_TEST=true` markierte, entbehrliche WordPress-Installation.
 Sie benötigen jeweils einen frischen Plugin-Datenbestand und verwenden
 ausschließlich synthetische Testdaten. Browsernachweise bleiben separat.
 
-Erforderliche Plugins: `flz_wpdb_objects` und `flz_ui_components`. Der aktuelle
+Erforderliche Plugins: `flz_db_objects` und `flz_ui_components`. Der aktuelle
 Härtungs- und Migrationsstand steht in `ROADMAP.md`.
 
 Prüfung: `./scripts/check-fast`. WordPress-, Datenbank-, Mail- und UI-Verhalten

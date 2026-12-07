@@ -64,7 +64,7 @@ function flzest_unschedule_unconfirmed_booking_release(): void
  */
 function flzest_mark_unconfirmed_booking_warning( int $appointment_id, int $now ): ?FlzEstAppointment
 {
-	return flz_wpdb_objects\FlzWpdbTransaction::run(
+	return flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $appointment_id, $now ): ?FlzEstAppointment {
 			$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
 			if ( ! $appointment instanceof FlzEstAppointment || ! flzest_unconfirmed_booking_should_warn( $appointment, $now ) ) {
@@ -84,7 +84,7 @@ function flzest_mark_unconfirmed_booking_warning( int $appointment_id, int $now 
  */
 function flzest_release_expired_unconfirmed_booking( int $appointment_id, int $now ): ?FlzEstAppointment
 {
-	return flz_wpdb_objects\FlzWpdbTransaction::run(
+	return flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $appointment_id, $now ): ?FlzEstAppointment {
 			$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
 			if ( ! $appointment instanceof FlzEstAppointment || ! flzest_unconfirmed_booking_should_release( $appointment, $now ) ) {

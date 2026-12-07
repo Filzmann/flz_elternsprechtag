@@ -3,8 +3,8 @@
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 defined( 'ABSPATH' ) || exit;
-use flz_wpdb_objects\FlzWpdbObject;
-use flz_wpdb_objects\FlzWpdbObjectsException;
+use flz_db_objects\FlzDbObject;
+use flz_db_objects\FlzDbObjectsException;
 
 require_once( "FlzEstTeacher.php" );
 require_once( "FlzEstEstParent.php" );
@@ -14,7 +14,7 @@ class FlzEstAppointmentUnavailableException extends RuntimeException
 {
 }
 
-class flzEstAppointment extends FlzWpdbObject
+class flzEstAppointment extends FlzDbObject
 {
 	public int|null $start;
 	public int|null $end;
@@ -95,7 +95,7 @@ class flzEstAppointment extends FlzWpdbObject
 				function_exists( 'wp_timezone' ) ? wp_timezone() : null
 			);
 		} catch ( UnexpectedValueException $error ) {
-			throw FlzWpdbObjectsException::invalid_model_state(
+			throw FlzDbObjectsException::invalid_model_state(
 				static::class,
 				'Datum und Startzeit konnten nicht in einen Zeitstempel umgewandelt werden.'
 			);
@@ -119,7 +119,7 @@ class flzEstAppointment extends FlzWpdbObject
 	protected function prepareDataForSaving(): array {
 		$this->record_uuid ??= wp_generate_uuid4();
 		if ( $this->teacher === null || $this->teacher->id === null || $this->start === null || $this->end === null ) {
-			throw FlzWpdbObjectsException::invalid_model_state(
+			throw FlzDbObjectsException::invalid_model_state(
 				static::class,
 				'Lehrkraft, Beginn und Ende müssen vor dem Speichern gesetzt sein.'
 			);
@@ -146,7 +146,7 @@ class flzEstAppointment extends FlzWpdbObject
 		global $wpdb;
 
 		if ( empty( $this->id ) || empty( $this->parent?->id ) ) {
-			throw FlzWpdbObjectsException::invalid_model_state(
+			throw FlzDbObjectsException::invalid_model_state(
 				static::class,
 				'Termin und Elterndatensatz müssen vor der Reservierung gespeichert sein.'
 			);
@@ -163,7 +163,7 @@ class flzEstAppointment extends FlzWpdbObject
 				)
 			);
 		} catch ( Throwable $error ) {
-			throw FlzWpdbObjectsException::operation(
+			throw FlzDbObjectsException::operation(
 				'Atomares Reservieren eines Elternsprechtagstermins',
 				$table,
 				$error
@@ -171,7 +171,7 @@ class flzEstAppointment extends FlzWpdbObject
 		}
 
 		if ( false === $result ) {
-			throw FlzWpdbObjectsException::database(
+			throw FlzDbObjectsException::database(
 				'Atomares Reservieren eines Elternsprechtagstermins',
 				$table,
 				(string) $wpdb->last_error
@@ -181,7 +181,7 @@ class flzEstAppointment extends FlzWpdbObject
 			throw new FlzEstAppointmentUnavailableException( 'Der Termin ist nicht mehr frei.' );
 		}
 		if ( 1 !== $result ) {
-			throw FlzWpdbObjectsException::invalid_model_state(
+			throw FlzDbObjectsException::invalid_model_state(
 				static::class,
 				'Die Reservierung hat unerwartet mehr als einen Termin verändert.'
 			);
@@ -195,7 +195,7 @@ class flzEstAppointment extends FlzWpdbObject
 		global $wpdb;
 
 		if ( empty( $this->id ) ) {
-			throw FlzWpdbObjectsException::invalid_model_state(
+			throw FlzDbObjectsException::invalid_model_state(
 				static::class,
 				'Ein ungespeicherter Termin kann nicht gesperrt werden.'
 			);
@@ -208,7 +208,7 @@ class flzEstAppointment extends FlzWpdbObject
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query wurde unmittelbar zuvor mit fester interner Tabelle vorbereitet.
 			$locked_id = $wpdb->get_var( $query );
 		} catch ( Throwable $error ) {
-			throw FlzWpdbObjectsException::operation(
+			throw FlzDbObjectsException::operation(
 				'Sperren eines Elternsprechtagstermins für den CSV-Import',
 				$table,
 				$error
@@ -216,7 +216,7 @@ class flzEstAppointment extends FlzWpdbObject
 		}
 
 		if ( (int) $locked_id !== $this->id ) {
-			throw FlzWpdbObjectsException::invalid_model_state(
+			throw FlzDbObjectsException::invalid_model_state(
 				static::class,
 				'Der zu importierende Termin existiert nicht mehr.'
 			);

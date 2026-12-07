@@ -4,7 +4,7 @@ Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Requires Plugins: flz_wpdb_objects, flz_ui_components
+Requires Plugins: flz_db_objects, flz_ui_components
 Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -26,11 +26,11 @@ Features:
 
 In preparation for 1.3.0 (not yet released): waitlist with automatic promotion, parent self-service cancellation via signed link, read-only REST API v1.
 
-Dependencies: `flz_wpdb_objects` (database access) and `flz_ui_components` (frontend components) must be installed and active. For submission to the official WordPress.org directory these shared components must also be available in the directory or via a bundle download on your own site.
+Dependencies: `flz_db_objects` (database access) and `flz_ui_components` (frontend components) must be installed and active. For submission to the official WordPress.org directory these shared components must also be available in the directory or via a bundle download on your own site.
 
 == Installation ==
 
-1. Install and activate `flz_wpdb_objects` and `flz_ui_components`.
+1. Install and activate `flz_db_objects` and `flz_ui_components`.
 2. Install and activate FLZ Elternsprechtag.
 3. In the admin under "FLZ Elternsprechtag" configure teachers, time windows and mail texts.
 4. Create a page with the shortcode `[flzest]` or the "FLZ Elternsprechtag" block.

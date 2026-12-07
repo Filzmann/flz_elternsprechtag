@@ -116,7 +116,7 @@ function flzest_erase_parent(FlzEstParent $parent): void
 		throw new UnexpectedValueException('Der zu löschende Elterndatensatz wurde nicht gefunden.');
 	}
 
-	flz_wpdb_objects\FlzWpdbTransaction::run(
+	flz_db_objects\FlzDbTransaction::run(
 		static function () use ($parent): void {
 			foreach (FlzEstAppointment::get_all_by(array('parent_id' => (int) $parent->id)) as $appointment) {
 				if (!$appointment instanceof FlzEstAppointment) {

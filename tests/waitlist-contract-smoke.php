@@ -52,7 +52,7 @@ if (!str_contains($src['appointment'], 'hash_equals( $this->cancelToken, $token 
 	throw new RuntimeException('can_cancel() vergleicht das Token nicht per hash_equals.');
 }
 foreach (array('flzest_join_waitlist', 'flzest_promote_waitlist_for_teacher', 'flzest_cancel_appointment') as $fn) {
-	if (!preg_match('/function ' . $fn . '\b.*FlzWpdbTransaction::run/s', $src['waitlist'])) {
+	if (!preg_match('/function ' . $fn . '\b.*FlzDbTransaction::run/s', $src['waitlist'])) {
 		throw new RuntimeException($fn . ' läuft nicht in einer Transaktion.');
 	}
 }

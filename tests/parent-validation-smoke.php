@@ -20,8 +20,8 @@ function is_email($value): bool
 	return false !== filter_var((string) $value, FILTER_VALIDATE_EMAIL);
 }
 
-require_once dirname(__DIR__, 2) . '/flz_wpdb_objects/FlzWpdbObject.php';
-require_once dirname(__DIR__, 2) . '/flz_wpdb_objects/FlzPerson.php';
+require_once dirname(__DIR__, 2) . '/flz_db_objects/FlzDbObject.php';
+require_once dirname(__DIR__, 2) . '/flz_db_objects/FlzPerson.php';
 require_once dirname(__DIR__) . '/classes/FlzEstEstParent.php';
 
 $valid = new FlzEstParent(array(

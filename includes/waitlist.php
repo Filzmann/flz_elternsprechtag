@@ -18,7 +18,7 @@ function flzest_waitlist_enabled(): bool {
  * @return bool true bei Neuanlage, false bei bereits vorhandenem Eintrag.
  */
 function flzest_join_waitlist( int $teacher_id, FlzEstParent $parent ): bool {
-	return flz_wpdb_objects\FlzWpdbTransaction::run(
+	return flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $teacher_id, $parent ): bool {
 			$parent->save();
 
@@ -67,7 +67,7 @@ function flzest_send_waitlist_mail( FlzEstTeacher $teacher, FlzEstParent $parent
  * des beförderten Termins oder null.
  */
 function flzest_promote_waitlist_for_teacher( int $teacher_id ): ?FlzEstAppointment {
-	return flz_wpdb_objects\FlzWpdbTransaction::run(
+	return flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $teacher_id ): ?FlzEstAppointment {
 			$entry = FlzEstWaitlist::first_for_teacher( $teacher_id );
 			if ( ! $entry instanceof FlzEstWaitlist ) {
@@ -115,7 +115,7 @@ function flzest_promote_waitlist_for_teacher( int $teacher_id ): ?FlzEstAppointm
  */
 function flzest_cancel_appointment( int $appointment_id, string $token ): array {
 	$promoted = null;
-	$cancelled = flz_wpdb_objects\FlzWpdbTransaction::run(
+	$cancelled = flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $appointment_id, $token, &$promoted ): bool {
 			$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
 			if ( ! $appointment instanceof FlzEstAppointment || ! $appointment->can_cancel( $token ) ) {

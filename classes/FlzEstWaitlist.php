@@ -2,13 +2,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-use flz_wpdb_objects\FlzWpdbObject;
-use flz_wpdb_objects\FlzWpdbObjectsException;
+use flz_db_objects\FlzDbObject;
+use flz_db_objects\FlzDbObjectsException;
 
 /**
  * Wartelisteneintrag: ein Elterndatensatz wartet auf einen freien Termin einer Lehrkraft.
  */
-class FlzEstWaitlist extends FlzWpdbObject
+class FlzEstWaitlist extends FlzDbObject
 {
 	public int|null $teacher_id;
 	public int|null $parent_id;
@@ -36,7 +36,7 @@ class FlzEstWaitlist extends FlzWpdbObject
 	protected function prepareDataForSaving(): array {
 		$this->record_uuid ??= wp_generate_uuid4();
 		if ( null === $this->teacher_id || null === $this->parent_id ) {
-			throw FlzWpdbObjectsException::invalid_model_state(
+			throw FlzDbObjectsException::invalid_model_state(
 				static::class,
 				'Lehrkraft und Elterndatensatz müssen vor dem Speichern gesetzt sein.'
 			);

@@ -88,7 +88,7 @@ wordpress.org, Vertriebsrang 1; Details in `07-swot-strategy-roadmap.md`).
    stehen noch aus; neutrale Branding-Smokes sind vorhanden
    (`tests/neutral-demo-smoke.php`). SVN-Commit selbst erfordert das
    wordpress.org-Konto des Betreibers.
-6. Abhängigkeiten (`flz_wpdb_objects`, `flz_ui_components`) müssen öffentlich
+6. Abhängigkeiten (`flz_db_objects`, `flz_ui_components`) müssen öffentlich
    verfügbar sein — Verzeichnis-Einreichung oder Bundle-Download auf eigener Seite.
 7. **Teilweise erledigt 2026-12-07:** Warteliste, Eltern-Self-Service-Storno
    und read-only REST-API v1 (`flz/v1/elternsprechtag`) sind implementiert und

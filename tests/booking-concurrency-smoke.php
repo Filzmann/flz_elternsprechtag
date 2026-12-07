@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-namespace flz_wpdb_objects {
-	class FlzWpdbObject {
+namespace flz_db_objects {
+	class FlzDbObject {
 		public int|null $id;
 		public int $save_calls = 0;
 		public int $delete_calls = 0;
@@ -34,7 +34,7 @@ namespace flz_wpdb_objects {
 		}
 	}
 
-	class FlzWpdbObjectsException extends \RuntimeException {
+	class FlzDbObjectsException extends \RuntimeException {
 		public static function invalid_model_state( string $model, string $details ): self {
 			return new self( $model . ': ' . $details );
 		}
@@ -50,7 +50,7 @@ namespace {
 	// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 	function wp_generate_uuid4(): string { return '550e8400-e29b-41d4-a716-446655440000'; }
 
-	class FlzPerson extends flz_wpdb_objects\FlzWpdbObject {
+	class FlzPerson extends flz_db_objects\FlzDbObject {
 		public function __construct( array $data = array() ) {
 			parent::__construct( $data['id'] ?? null );
 		}
@@ -135,7 +135,7 @@ namespace {
 	if ( false === $frontend_source ) {
 		throw new RuntimeException( 'Der Buchungscontroller konnte nicht gelesen werden.' );
 	}
-	$transaction_position = strpos( $frontend_source, 'FlzWpdbTransaction::run' );
+	$transaction_position = strpos( $frontend_source, 'FlzDbTransaction::run' );
 	$parent_save_position = strpos( $frontend_source, '$selected->parent->save()', $transaction_position ?: 0 );
 	$claim_position = strpos( $frontend_source, '$selected->claim_for_parent_if_available()', $parent_save_position ?: 0 );
 	if (

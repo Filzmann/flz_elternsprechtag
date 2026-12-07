@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
  */
 function flzest_log_error(Throwable $error, string $context): void
 {
-	flz_wpdb_objects\FlzWpdbObjectsException::log_error($error, 'flz_elternsprechtag', $context);
+	flz_db_objects\FlzDbObjectsException::log_error($error, 'flz_elternsprechtag', $context);
 }
 
 /**
@@ -69,9 +69,9 @@ function flzest_render_admin_error(Throwable $error, string $context): void
 /**
  * Ergänzt eine technische Ursache um den fachlichen Elternsprechtags-Kontext.
  */
-function flzest_operation_error(Throwable $error, string $operation): flz_wpdb_objects\FlzWpdbObjectsException
+function flzest_operation_error(Throwable $error, string $operation): flz_db_objects\FlzDbObjectsException
 {
-	return flz_wpdb_objects\FlzWpdbObjectsException::operation(
+	return flz_db_objects\FlzDbObjectsException::operation(
 		$operation,
 		'Plugin flz_elternsprechtag',
 		$error

@@ -2,8 +2,8 @@
 
 // In-memory contract test; no WordPress database or mail transport is used.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
-namespace flz_wpdb_objects {
-	class FlzWpdbTransaction {
+namespace flz_db_objects {
+	class FlzDbTransaction {
 		public static function run(callable $callback, string $context): void { $callback(); }
 	}
 }

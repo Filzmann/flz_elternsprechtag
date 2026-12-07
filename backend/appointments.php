@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 const SECONDS_IN_MINUTE = 60;
 
 function resetAppointments(): void {
-	flz_wpdb_objects\FlzWpdbTransaction::run(
+	flz_db_objects\FlzDbTransaction::run(
 		static function (): void {
 			foreach ( flzEstAppointment::get_all_by() as $appointment ) {
 				$appointment->delete();
@@ -39,7 +39,7 @@ function processAppointmentForm(): void
 	$parent_data = isset( $_POST['parent'] )
 		? map_deep( wp_unslash( $_POST['parent'] ), 'sanitize_text_field' )
 		: array();
-	flz_wpdb_objects\FlzWpdbTransaction::run(
+	flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $appointment, $parent_data ): void {
 			if ( countFilledFieldsInArray( $parent_data ) > 0 ) {
 				$appointment->parent->assignPostData(
@@ -76,7 +76,7 @@ function flzest_confirm_appointment_manually(): void
 		throw new UnexpectedValueException( 'Der zu bestätigende Termin wurde nicht gefunden.' );
 	}
 
-	flz_wpdb_objects\FlzWpdbTransaction::run(
+	flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $appointment_id ): void {
 			$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
 			if ( ! $appointment instanceof FlzEstAppointment ) {
@@ -119,7 +119,7 @@ function flzest_process_bulk_unconfirmed_appointments(): ?array
 	sort( $appointment_ids, SORT_NUMERIC );
 	$changed = 0;
 	$parents = array();
-	flz_wpdb_objects\FlzWpdbTransaction::run(
+	flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $action, $appointment_ids, &$changed, &$parents ): void {
 			foreach ( $appointment_ids as $appointment_id ) {
 				$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
@@ -185,7 +185,7 @@ function processAppointmentsCsvFile(): array|null {
 
 		if ( $is_submission ) {
 			$appointment_rows = flzest_parse_appointment_csv(
-				flz_wpdb_objects_read_uploaded_csv( 'appointments-csv', 'Importieren der Elternsprechtagstermine aus CSV', false )
+				flz_db_objects_read_uploaded_csv( 'appointments-csv', 'Importieren der Elternsprechtagstermine aus CSV', false )
 			);
 			$plan = flzest_plan_appointment_csv_import( $appointment_rows );
 			$proof_hash = flzest_appointment_csv_proof_hash( $appointment_rows );
@@ -212,7 +212,7 @@ function processAppointmentsCsvFile(): array|null {
 			throw new UnexpectedValueException( 'Der geprüfte CSV-Stand passt nicht mehr zum aktuellen Terminbestand. Bitte führen Sie den Dry-Run erneut aus.' );
 		}
 
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ( $plan, $proof_hash, $appointment_rows ): void {
 				$appointments = array_column( $plan['appointments'], 'appointment' );
 				usort(
@@ -509,7 +509,7 @@ function flzest_export_appointments_csv(): void
 
 	try {
 		$appointments = flzEstAppointment::get_all_by();
-		flz_wpdb_objects_send_csv_download(
+		flz_db_objects_send_csv_download(
 			flzest_appointment_csv_header(),
 			array_map(
 				static fn( FlzEstAppointment $appointment ): array => array(
