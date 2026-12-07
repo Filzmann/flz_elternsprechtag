@@ -34,6 +34,11 @@ function flz_est_dependency_notice(): void {
 		. '</p></div>';
 }
 
+function flz_est_load_textdomain(): void {
+	load_plugin_textdomain( 'flz-elternsprechtag', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+add_action( 'init', __NAMESPACE__ . '\\flz_est_load_textdomain', 1 );
+
 function flz_est_bootstrap(): bool {
 	static $loaded = false;
 

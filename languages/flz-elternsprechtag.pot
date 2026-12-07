@@ -1,0 +1,181 @@
+# Copyright (C) 2026 Filzmann
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: FLZ Elternsprechtag 1.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/flz_elternsprechtag\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-07T08:20:04+01:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: flz-elternsprechtag\n"
+
+#. Plugin Name of the plugin
+#: flz_elternsprechtag.php
+#: includes/privacy.php:13
+#: includes/privacy.php:23
+msgid "FLZ Elternsprechtag"
+msgstr ""
+
+#. Description of the plugin
+#: flz_elternsprechtag.php
+msgid "Schulunabhängige Terminverwaltung für Elternsprechtage mit synthetischen Demodaten"
+msgstr ""
+
+#. Author of the plugin
+#: flz_elternsprechtag.php
+msgid "Filzmann"
+msgstr ""
+
+#: backend/appointments.php:534
+msgid "Die Buchungs-CSV konnte nicht erstellt werden."
+msgstr ""
+
+#: backend/settings.php:34
+msgid "Bitte führen Sie jeweils nur eine Demo-Aktion aus."
+msgstr ""
+
+#: backend/settings.php:38
+msgid "Bitte bestätigen Sie die Entfernung der Demo-Daten."
+msgstr ""
+
+#: backend/settings.php:42
+#, php-format
+msgid "Demo-Daten entfernt: %1$d Lehrkräfte, %2$d Elternteile, %3$d Termine."
+msgstr ""
+
+#: backend/settings.php:420
+msgid "Eine Demo-Lehrkraftadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation."
+msgstr ""
+
+#: backend/settings.php:479
+msgid "Eine Demo-Elternadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation."
+msgstr ""
+
+#: backend/teachers.php:104
+msgid "Die Lehrkräfte-CSV konnte nicht erstellt werden."
+msgstr ""
+
+#: error-handling.php:65
+msgid "Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll."
+msgstr ""
+
+#: error-handling.php:87
+#: error-handling.php:104
+#: includes/privacy.php:218
+msgid "Keine Berechtigung."
+msgstr ""
+
+#: flz_elternsprechtag.php:33
+msgid "flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_wpdb_objects und flz_ui_components."
+msgstr ""
+
+#: flz_elternsprechtag.php:71
+msgid "Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt."
+msgstr ""
+
+#: frontend/frontend.php:145
+msgid "Zur Startseite"
+msgstr ""
+
+#: frontend/frontend.php:146
+msgid "Zum Elternsprechtag"
+msgstr ""
+
+#: includes/demo-lifecycle.php:106
+msgid "Demo-Daten wurden nachträglich verändert oder gebucht. Es wurde nichts entfernt. Bitte prüfen Sie die betroffenen Daten vor einem erneuten Versuch."
+msgstr ""
+
+#: includes/demo-lifecycle.php:113
+msgid "Zusätzliche Termine verwenden Demo-Personen. Es wurde nichts entfernt. Bitte prüfen Sie diese Termine vor einem erneuten Versuch."
+msgstr ""
+
+#: includes/privacy.php:47
+msgid "Elternsprechtagsbuchungen"
+msgstr ""
+
+#: includes/privacy.php:50
+#: includes/privacy.php:70
+msgid "Name"
+msgstr ""
+
+#: includes/privacy.php:51
+#: includes/privacy.php:71
+msgid "E-Mail"
+msgstr ""
+
+#: includes/privacy.php:52
+msgid "Kind"
+msgstr ""
+
+#: includes/privacy.php:53
+msgid "Klasse"
+msgstr ""
+
+#: includes/privacy.php:54
+msgid "Termin"
+msgstr ""
+
+#: includes/privacy.php:55
+msgid "Bestätigt"
+msgstr ""
+
+#: includes/privacy.php:55
+msgid "Ja"
+msgstr ""
+
+#: includes/privacy.php:55
+msgid "Nein"
+msgstr ""
+
+#: includes/privacy.php:67
+msgid "Elternsprechtag-Lehrkräfte"
+msgstr ""
+
+#: includes/privacy.php:107
+msgid "Ein Elternsprechtag-Datensatz konnte nicht sicher entfernt werden."
+msgstr ""
+
+#: includes/privacy.php:222
+msgid "Die ausdrückliche Löschbestätigung fehlt."
+msgstr ""
+
+#: includes/privacy.php:232
+msgid "Die abgelaufenen Buchungen konnten nicht vollständig gelöscht werden."
+msgstr ""
+
+#: templates/appointments.php:39
+msgid "Markieren"
+msgstr ""
+
+#: templates/frontend-confirmation.php:9
+msgid "Aktivierung erledigt"
+msgstr ""
+
+#: templates/frontend-confirmation.php:13
+msgid "Der Bestätigungslink ist ungültig oder abgelaufen. Bitte registrieren Sie den Termin erneut."
+msgstr ""
+
+#: templates/frontend-step3.php:82
+msgid "Die Einwilligung kann jederzeit über die Kontaktangaben in der Datenschutzerklärung dieser Website widerrufen werden."
+msgstr ""
+
+#: templates/settings.php:95
+msgid "Demo-Daten anlegen"
+msgstr ""
+
+#: templates/settings.php:97
+msgid "Wiederholtes Anlegen lässt vorhandene Demo-Daten unverändert. Entfernen löscht nur nachweislich durch diesen Seed angelegte, unveränderte Datensätze. Nachträgliche Buchungen oder Bearbeitungen verhindern die Entfernung. Frühere Einstellungen werden wiederhergestellt, manuelle Änderungen bleiben erhalten. Ältere Demo-Daten ohne Herkunftsnachweis werden nicht automatisch übernommen oder gelöscht."
+msgstr ""
+
+#: templates/settings.php:99
+msgid "Ich bestätige das Entfernen der unveränderten Demo-Daten."
+msgstr ""
+
+#: templates/settings.php:100
+msgid "Demo-Daten entfernen"
+msgstr ""
