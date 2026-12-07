@@ -5,7 +5,7 @@ Description: Schulunabhängige Terminverwaltung für Elternsprechtage mit synthe
 Version: 1.2.0
 Author: Filzmann
 License: GPLv2 or later
-Requires Plugins: flz_db_objects, flz_ui_components
+Requires Plugins: flz-db-objects, flz-ui-components
 Text Domain: flz-elternsprechtag
 Requires at least: 6.5
 Requires PHP: 8.1

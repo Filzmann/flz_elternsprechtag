@@ -4,7 +4,7 @@ Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Requires Plugins: flz_db_objects, flz_ui_components
+Requires Plugins: flz-db-objects, flz-ui-components
 Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
