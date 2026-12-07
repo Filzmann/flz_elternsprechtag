@@ -9,7 +9,7 @@ Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Organization-independent parent-teacher conference scheduling for WordPress: public booking, confirmation mails, back office — no school-specific logic in code.
+Organization-independent scheduling of parent-teacher conferences: public booking, confirmation mails and a role-based back office.
 
 == Description ==
 
