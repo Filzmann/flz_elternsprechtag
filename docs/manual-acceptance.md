@@ -123,3 +123,15 @@ aktiviert, synthetische Daten (nur `*.example.test`) über WP-CLI geseedet, Prü
 
 Nicht Teil des 1.2.0-ZIP (erst auf `main` nach dem Tag): REST-API v1, i18n-Loader, Warteliste/Storno.
 Diese wurden separat gegen `main` verifiziert (REST live 200/400; Wartelisten-Integrationstest grün).
+
+## Plugin Check (PCP) — 2026-12-07
+
+Offizieller Plugin Check (https://wordpress.org/plugins/plugin-check/) in DDEV (WP 7.1)
+gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_elternsprechtag/second/flz_elternsprechtag-1.2.0.zip`
+ausgeführt: `ddev wp plugin check flz_elternsprechtag --format=json`. Ergebnis: **2 (plugin_header_invalid_requires_plugins x2 — erwartet bis flz_wpdb_objects + flz_ui_components im wordpress.org-Verzeichnis freigegeben sind) ERROR(s)**.
+Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
+$wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
+(Header `flz-elternsprechtag`, Code `flz_elternsprechtag`), ggf. trademarked_term („wp“ im Slug
+von flz_wpdb_objects ist laut PCP erlaubt, nur Warning). Details:
+`docs/wordpress-org-veroeffentlichung.md` im Workspace.
+
