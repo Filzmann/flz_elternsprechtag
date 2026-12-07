@@ -1,6 +1,6 @@
 <?php
 
-defined( 'ABSPATH' ) || defined( 'PHPUNIT_COMPOSER_INSTALL' ) || PHP_SAPI === 'cli' || exit;
+defined( 'ABSPATH' ) || exit;
 
 // Validierungsfehler sind interne/fachliche Exception-Texte; Escaping erfolgt in der UI-Notice.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped

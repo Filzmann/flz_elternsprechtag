@@ -6,7 +6,7 @@ Version: 1.2.0
 Author: Filzmann
 License: GPLv2 or later
 Requires Plugins: flz_wpdb_objects, flz_ui_components
-Text Domain: flz_elternsprechtag
+Text Domain: flz-elternsprechtag
 Requires at least: 6.5
 Requires PHP: 8.1
 */

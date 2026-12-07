@@ -2,7 +2,7 @@
 Contributors: filzmann
 Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: flz_wpdb_objects, flz_ui_components
 Stable tag: 1.2.0

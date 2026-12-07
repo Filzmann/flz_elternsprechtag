@@ -39,8 +39,8 @@ function flzest_settings_page_content(): void
 			throw new FlzEstDemoConflict(__('Bitte bestätigen Sie die Entfernung der Demo-Daten.', 'flz_elternsprechtag'));
 		}
 		$removed = flzest_remove_demo_content();
-		// translators: %1$d: number of teachers, %2$d: number of parents, %3$d: number of appointments.
 		$settings_notice = sprintf(
+			// translators: %1$d: number of teachers, %2$d: number of parents, %3$d: number of appointments.
 			__('Demo-Daten entfernt: %1$d Lehrkräfte, %2$d Elternteile, %3$d Termine.', 'flz_elternsprechtag'),
 			$removed['teachers'], $removed['parents'], $removed['appointments']
 		);

@@ -16,7 +16,9 @@ if (false === $main) {
 
 preg_match('/^Text Domain:\s*(\S+)/m', $main, $header);
 $domain = $header[1] ?? '';
-if ('flz_elternsprechtag' !== $domain) {
+// Header-Domain: Slug-Format mit Bindestrichen (PCP textdomain_invalid_format);
+// Code-Domain: Verzeichnisname mit Underscore (PCP TextDomainMismatch).
+if ('flz-elternsprechtag' !== $domain) {
 	throw new RuntimeException('Textdomain im Plugin-Header stimmt nicht: ' . $domain);
 }
 
