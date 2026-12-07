@@ -79,15 +79,19 @@ wordpress.org, Vertriebsrang 1; Details in `07-swot-strategy-roadmap.md`).
 2. `docs/manual-acceptance.md` auf den Ziel-Commit fortschreiben (EST-01…EST-10
    gegen das exakte ZIP in DDEV: Installation, Upgrade, Deaktivierung, Rückbau,
    Mail, sichtbare UI, Datenschutz); das Protokoll deckt derzeit rc.2/rc.14 ab.
-3. i18n: `load_plugin_textdomain()` + `.pot` für `flz-elternsprechtag` laden
-   (P2-Punkt 2: Texte vorbereitet, Übersetzungen werden nicht geladen).
-4. Screenreader-/Kontrastnachweis der öffentlichen Buchung schließen (P2-Punkt 4).
-5. wordpress.org-Packaging: `readme.txt` im Verzeichnisformat, Slug, Plugin-Assets,
-   Guideline-Selfcheck; neutrale Branding-Smokes sind vorhanden
-   (`tests/neutral-demo-smoke.php`).
+3. **Erledigt 2026-12-07:** i18n — `load_plugin_textdomain()` auf `init` +
+   POT-Katalog unter `languages/` (`tests/i18n-contract-smoke.php`).
+4. Screenreader-/Kontrastnachweis der öffentlichen Buchung schließen (P2-Punkt 4);
+   technischer Runtime-Nachweis siehe `docs/accessibility-check-20261207.md`.
+5. **Teilweise erledigt 2026-12-07:** `readme.txt` im Verzeichnisformat liegt
+   vor (Stable tag 1.2.0); Slug-, Plugin-Assets- und Guideline-Selfcheck
+   stehen noch aus; neutrale Branding-Smokes sind vorhanden
+   (`tests/neutral-demo-smoke.php`). SVN-Commit selbst erfordert das
+   wordpress.org-Konto des Betreibers.
 6. Abhängigkeiten (`flz_wpdb_objects`, `flz_ui_components`) müssen öffentlich
    verfügbar sein — Verzeichnis-Einreichung oder Bundle-Download auf eigener Seite.
-7. Produktlücken gegen Wettbewerb bewerten (Warteliste, Eltern-Self-Service,
-   REST-API, Lehrkraft-Ansicht; Vergleich in
+7. **Teilweise erledigt 2026-12-07:** Warteliste, Eltern-Self-Service-Storno
+   und read-only REST-API v1 (`flz/v1/elternsprechtag`) sind implementiert und
+   getestet; Lehrkraft-Ansicht bleibt offen (Vergleich in
    `docs/market-analysis/03-feature-matrices.md`).
 8. Tag, Push, SVN-Commit, Staging und Produktion nur mit ausdrücklicher Freigabe.
