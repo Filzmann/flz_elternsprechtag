@@ -16,6 +16,9 @@ ergänzt.
 - Datenbankversion 2.7.0: additive Migration ergänzt `cancelToken` an
   `flz_est_appointments` und die neue Tabelle `flz_est_waitlist`
   (eindeutig pro Lehrkraft + Elterndatensatz).
+- Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
+  unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
+  das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
 
 ## 1.2.0 (2026-12-07)
 
