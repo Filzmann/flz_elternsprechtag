@@ -134,3 +134,34 @@ $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mis
 (Header `flz-elternsprechtag`, Code `flz_elternsprechtag`), nach dem Rename flz_wpdb_objects → flz_db_objects (2026-12-07) auch ohne trademarked_term. Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 
+## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08)
+
+Umgebung: `tagore-local` (DDEV, WordPress 7.1, PHP 8.3, MariaDB 10.11, Mailpit) im sauberen
+Ausgangszustand: DB-Backup als Rückbaupunkt, alle sechs FLZ-Symlinks temporär entfernt,
+die drei Fachplugin-ZIPs frisch nach `wp-content/plugins/` entpackt und aktiviert.
+Artefakt: `build/pub-ready-20261208/flz_elternsprechtag/first/flz_elternsprechtag-1.2.0.zip`, Commit `0442298d6dc7bb70a1a8e2caf8ec5fc83d7f16bc`,
+SHA-256 `1749055956b80fccfbb174a575661b49b626796f58b65216d4111daa9356e755` (gegen `SHA256SUMS` geprüft; zwei Bauten bytegleich; genau eine Wurzel;
+38 vendored `lib/`-Dateien gepackt; kein `Requires Plugins`; nur das Hauptfile mit `Plugin Name:`).
+
+Vendoring-Nachweise (neu gegenüber 2026-12-07): `*_dependencies_available()` true ohne
+aktive Infra-Plugins; `FLZ_DB_OBJECTS_VERSION` 2.1.0 / `FLZ_UI_COMPONENTS_VERSION`
+0.2.1-rc.3 aus der vendored Kopie (`FLZ_DB_OBJECTS_EMBEDDED` true); `FLZ_UI_COMPONENTS_URL`
+zeigt auf die erstgeladene Kopie (`…/wp-content/plugins/flz_ags/lib/flz_ui_components/`),
+CSS/JS-Assets darunter HTTP 200. PCP 2026-12-08 (plugin-check 2.2.0, aus den exakten ZIPs):
+**0 ERRORs**. Alle drei Fachplugins gemeinsam aktiv: kein Fatal; alle sechs Plugins
+(ZIP-Consumer + symlinked Standalone-Infra) gleichzeitig aktiv: kein Fatal, Seiten 200.
+
+| ID | Automatisiertes Ergebnis 2026-12-08 |
+|---|---|
+| EST-01 | Frischinstallation aus ZIP: `flzest_db_version=2.7.0`, Tabellen vorhanden; Wiederholung idempotent. |
+| EST-02 | Deaktivieren/Reaktivieren: synthetischer Datensatz `uuid-est-appt-20261208` bleibt erhalten (vorher=1, deaktiviert=1, danach=1); keine Tabelle gelöscht. |
+| EST-06 | Privacy-Exporter registriert und funktional: `eva.eltern@example.test` → Datengruppe geliefert, `done=true`; Eraser registriert. |
+| EST-07 | Retention default: kein `flz*`-Cron-Event vorhanden. |
+| EST-08 | Mail-Pipeline bestätigt: `wp_mail` (fluent-smtp deaktiviert) landet in Mailpit; Plugin-Mailfluss siehe 2026-12-07. |
+| EST-09 | Seite `/elternsprechtag/` HTTP 200, `lang="de"`, 6 Labels, flz-ui-Assets aus vendored `lib/` geladen. |
+| EST-10 | Rollback verifiziert: DB-Backup importiert, Symlinks wiederhergestellt, alle sechs FLZ-Plugins aktiv, Seiten 200. |
+
+EST-03/EST-04/EST-05 (Race, Nonce, CSV) sind unveränderte Plugin-Codepfade und
+wurden am 2026-12-07 gegen das damalige ZIP sowie per Komponenten-Smokes abgedeckt; das
+Vendoring ändert nur das Laden der Shared-Libraries.
+
