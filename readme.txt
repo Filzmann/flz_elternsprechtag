@@ -25,14 +25,13 @@ Features:
 
 In preparation for 1.3.0 (not yet released): waitlist with automatic promotion, parent self-service cancellation via signed link, read-only REST API v1.
 
-Dependencies: `flz_db_objects` (database access) and `flz_ui_components` (frontend components) must be installed and active. For submission to the official WordPress.org directory these shared components must also be available in the directory or via a bundle download on your own site.
+Dependencies: none — the plugin is self-contained. The shared libraries it uses (`flz_db_objects`, `flz_ui_components`) are bundled as vendored copies under `lib/` and load automatically; no other plugin needs to be installed or active.
 
 == Installation ==
 
-1. Install and activate `flz_db_objects` and `flz_ui_components`.
-2. Install and activate FLZ Elternsprechtag.
-3. In the admin under "FLZ Elternsprechtag" configure teachers, time windows and mail texts.
-4. Create a page with the shortcode `[flzest]` or the "FLZ Elternsprechtag" block.
+1. Install and activate FLZ Elternsprechtag.
+2. In the admin under "FLZ Elternsprechtag" configure teachers, time windows and mail texts.
+3. Create a page with the shortcode `[flzest]` or the "FLZ Elternsprechtag" block.
 
 == Frequently Asked Questions ==
 
