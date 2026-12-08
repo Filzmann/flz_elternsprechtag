@@ -1,7 +1,7 @@
 # Regeln für flz_elternsprechtag
 
 Dieses Repository enthält ausschließlich das Fachplugin
-`flz_elternsprechtag`. Es verwaltet Lehrkräfte, Eltern, Kinder und Termine.
+`flz-elternsprechtag`. Es verwaltet Lehrkräfte, Eltern, Kinder und Termine.
 Personenbezogene Daten, Terminvergabe, CSV, E-Mail, Tokens, Rollen,
 Capabilities und Schemaänderungen sind Risikogrenzen.
 
@@ -24,7 +24,7 @@ Dateien anderer Repositories werden nie direkt eingebunden.
   -Export mit Dry-Run; Exporte werden geschützt direkt gestreamt.
 - Aufbewahrung, Auskunft, Anonymisierung und Löschung sind dokumentiert und
   testbar. Logs enthalten keine Personen- oder Tokenwerte.
-- Übersetzbare Texte verwenden `flz_elternsprechtag`.
+- Übersetzbare Texte verwenden `flz-elternsprechtag`.
 
 Beobachtbare Änderungen testgetrieben umsetzen. Sicherheitsgrenzen brauchen
 Allow-/Deny-Fälle und das Ausbleiben verbotener Nebenwirkungen. Den vorhandenen

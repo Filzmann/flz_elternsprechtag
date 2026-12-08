@@ -57,7 +57,7 @@ function flz_est_rest_availability( WP_REST_Request $request ): WP_REST_Response
 	if ( ! $teacher ) {
 		return new WP_Error(
 			'flz_est_teacher_not_found',
-			__( 'Lehrkraft nicht gefunden.', 'flz_elternsprechtag' ),
+			__( 'Lehrkraft nicht gefunden.', 'flz-elternsprechtag' ),
 			array( 'status' => 404 )
 		);
 	}

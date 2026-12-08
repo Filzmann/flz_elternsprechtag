@@ -62,7 +62,7 @@ function flzest_render_admin_error(Throwable $error, string $context): void
 {
 	flzest_log_error($error, $context);
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__('Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll.', 'flz_elternsprechtag')
+		. esc_html__('Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll.', 'flz-elternsprechtag')
 		. '</p></div>';
 }
 
@@ -84,7 +84,7 @@ function flzest_operation_error(Throwable $error, string $operation): flz_db_obj
 function flzest_assert_admin_request(): void
 {
 	if ( ! current_user_can( 'flz_est' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'flz_elternsprechtag' ) );
+		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-elternsprechtag' ) );
 	}
 
 	$request_method = isset( $_SERVER['REQUEST_METHOD'] )
@@ -101,7 +101,7 @@ function flzest_assert_admin_request(): void
 function flzest_assert_csv_export_request( string $nonce_action ): void
 {
 	if ( ! current_user_can( 'flz_est' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'flz_elternsprechtag' ) );
+		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-elternsprechtag' ) );
 	}
 
 	check_admin_referer( $nonce_action );

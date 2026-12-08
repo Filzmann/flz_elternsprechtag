@@ -28,8 +28,8 @@ if (!preg_match('/function\s+flz_est_load_textdomain\s*\(/', $main)) {
 if (!preg_match("/add_action\(\s*'init'[^;]*flz_est_load_textdomain/s", $main)) {
 	throw new RuntimeException('Der Textdomain-Loader ist nicht an init registriert (JIT-Loading ab WP 6.7).');
 }
-if (!preg_match("/load_plugin_textdomain\(\s*'flz_elternsprechtag'.*languages/s", $main)) {
-	throw new RuntimeException('load_plugin_textdomain() lädt nicht die Domain flz_elternsprechtag aus /languages.');
+if (!preg_match("/load_plugin_textdomain\(\s*'flz-elternsprechtag'.*languages/s", $main)) {
+	throw new RuntimeException('load_plugin_textdomain() lädt nicht die Domain flz-elternsprechtag aus /languages.');
 }
 
 echo "OK: flz_elternsprechtag i18n contract smoke\n";

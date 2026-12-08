@@ -32,16 +32,16 @@ function flzest_settings_page_content(): void
 	$settings_notice = '';
 	if ((isset($_POST['flzest_install_demo']) || isset($_POST['flzest_remove_demo'])) &&
 		(isset($_POST['settings']) || isset($_POST['flzest_privacy_settings']) || (isset($_POST['flzest_install_demo']) && isset($_POST['flzest_remove_demo'])))) {
-		throw new FlzEstDemoConflict(__('Bitte führen Sie jeweils nur eine Demo-Aktion aus.', 'flz_elternsprechtag'));
+		throw new FlzEstDemoConflict(__('Bitte führen Sie jeweils nur eine Demo-Aktion aus.', 'flz-elternsprechtag'));
 	}
 	if (isset($_POST['flzest_remove_demo'])) {
 		if (!isset($_POST['flzest_confirm_remove_demo']) || sanitize_text_field(wp_unslash($_POST['flzest_confirm_remove_demo'])) !== '1') {
-			throw new FlzEstDemoConflict(__('Bitte bestätigen Sie die Entfernung der Demo-Daten.', 'flz_elternsprechtag'));
+			throw new FlzEstDemoConflict(__('Bitte bestätigen Sie die Entfernung der Demo-Daten.', 'flz-elternsprechtag'));
 		}
 		$removed = flzest_remove_demo_content();
 		$settings_notice = sprintf(
 			// translators: %1$d: number of teachers, %2$d: number of parents, %3$d: number of appointments.
-			__('Demo-Daten entfernt: %1$d Lehrkräfte, %2$d Elternteile, %3$d Termine.', 'flz_elternsprechtag'),
+			__('Demo-Daten entfernt: %1$d Lehrkräfte, %2$d Elternteile, %3$d Termine.', 'flz-elternsprechtag'),
 			$removed['teachers'], $removed['parents'], $removed['appointments']
 		);
 	}
@@ -421,7 +421,7 @@ function flzest_ensure_demo_teacher( array &$teacher_data ): FlzEstTeacher
 {
 	$teacher = FlzEstTeacher::get_by_email( $teacher_data['email'] );
 	if ( $teacher instanceof FlzEstTeacher ) {
-		throw new FlzEstDemoConflict(__('Eine Demo-Lehrkraftadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation.', 'flz_elternsprechtag'));
+		throw new FlzEstDemoConflict(__('Eine Demo-Lehrkraftadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation.', 'flz-elternsprechtag'));
 	}
 
 	$teacher_data['created'] = true;
@@ -480,7 +480,7 @@ function flzest_ensure_demo_parent( int $index ): FlzEstParent
 	$data = $parents[ $index % count( $parents ) ];
 	$parent = FlzEstParent::get_by_email( $data['email'] );
 	if ( $parent instanceof FlzEstParent ) {
-		throw new FlzEstDemoConflict(__('Eine Demo-Elternadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation.', 'flz_elternsprechtag'));
+		throw new FlzEstDemoConflict(__('Eine Demo-Elternadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation.', 'flz-elternsprechtag'));
 	}
 
 	$parent = new FlzEstParent( $data );
