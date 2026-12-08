@@ -134,13 +134,13 @@ $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mis
 (Header `flz-elternsprechtag`, Code `flz_elternsprechtag`), nach dem Rename flz_wpdb_objects → flz_db_objects (2026-12-07) auch ohne trademarked_term. Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 
-## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08; readme.txt-Korrektur nachgezogen, ZIP neu gebaut und erneut PCP-geprueft: 0 ERRORs, Seiten 200)
+## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08; readme.txt-Korrektur nachgezogen, ZIP neu gebaut und erneut PCP-geprueft: 0 ERRORs / 0 WARNINGs (Textdomain vereinheitlicht), Seiten 200)
 
 Umgebung: `tagore-local` (DDEV, WordPress 7.1, PHP 8.3, MariaDB 10.11, Mailpit) im sauberen
 Ausgangszustand: DB-Backup als Rückbaupunkt, alle sechs FLZ-Symlinks temporär entfernt,
 die drei Fachplugin-ZIPs frisch nach `wp-content/plugins/` entpackt und aktiviert.
-Artefakt: `build/pub-ready-20261208/flz_elternsprechtag/first/flz_elternsprechtag-1.2.0.zip`, Commit `da80e9ea19a6c705326667c8337bdbb31231e5f3`,
-SHA-256 `33c14fc462cf9d61268df230b5b3cf7a515c8e82a200727b4b668c33a3c10cfd` (gegen `SHA256SUMS` geprüft; zwei Bauten bytegleich; genau eine Wurzel;
+Artefakt: `build/pub-ready-20261208/flz_elternsprechtag/first/flz_elternsprechtag-1.2.0.zip`, Commit `7bdb2a9e99f2f9410bfc8398d950d7e9dc53c351`,
+SHA-256 `09d99cf424beaa37239f742a25ac2dfb4b22fff261b3cd02422957a4137199e1` (gegen `SHA256SUMS` geprüft; zwei Bauten bytegleich; genau eine Wurzel;
 38 vendored `lib/`-Dateien gepackt; kein `Requires Plugins`; nur das Hauptfile mit `Plugin Name:`).
 
 Vendoring-Nachweise (neu gegenüber 2026-12-07): `*_dependencies_available()` true ohne
