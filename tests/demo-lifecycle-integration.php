@@ -2,8 +2,8 @@
 
 // Destructive test: only an explicitly opted-in disposable WordPress database.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
-if (!defined('WP_CLI') || !WP_CLI || !defined('FLZ_EST_DEMO_TEST') || !FLZ_EST_DEMO_TEST) {
-	throw new RuntimeException('Requires FLZ_EST_DEMO_TEST in a disposable test site.');
+if (!defined('WP_CLI') || !WP_CLI || !defined('FLZEST_DEMO_TEST') || !FLZEST_DEMO_TEST) {
+	throw new RuntimeException('Requires FLZEST_DEMO_TEST in a disposable test site.');
 }
 function flzest_lifecycle_assert(bool $ok, string $message): void {
 	if (!$ok) { throw new RuntimeException($message); }

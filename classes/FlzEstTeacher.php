@@ -46,8 +46,8 @@ class FlzEstTeacher extends FlzPerson
 	public function createTeachersAppointments($slots=array()): void {
 		$slots=empty($slots)?
 			(
-				function_exists( "flz_est_get_appointments_slots" ) ?
-					flz_est_get_appointments_slots()
+				function_exists( "flzest_get_appointments_slots" ) ?
+					flzest_get_appointments_slots()
 					: $slots
 			):$slots;
 		foreach ( $slots as $slot ) {

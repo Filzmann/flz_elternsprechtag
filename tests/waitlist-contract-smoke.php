@@ -26,7 +26,7 @@ foreach ($files as $key => $path) {
 }
 
 // Schema: DB 2.7.0 mit Wartelisten-Migration und cancelToken-Spalte.
-if (!str_contains($src['bootstrap'], "const FLZ_EST_DB_VERSION = '2.7.0'")) {
+if (!str_contains($src['bootstrap'], "const FLZEST_DB_VERSION = '2.7.0'")) {
 	throw new RuntimeException('DB-Version 2.7.0 fehlt in der Hauptdatei.');
 }
 if (!str_contains($src['migrator'], "'2.7.0'") || !str_contains($src['migrator'], 'add_waitlist_support')) {

@@ -1,7 +1,7 @@
 <?php
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
-if (!defined('WP_CLI') || !WP_CLI || !defined('FLZ_EST_DEMO_TEST') || !FLZ_EST_DEMO_TEST) {
+if (!defined('WP_CLI') || !WP_CLI || !defined('FLZEST_DEMO_TEST') || !FLZEST_DEMO_TEST) {
 	throw new RuntimeException('Requires an opted-in disposable WordPress site.');
 }
 function flzest_admin_test_state(): string {

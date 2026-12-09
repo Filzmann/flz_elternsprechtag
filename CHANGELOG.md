@@ -6,6 +6,13 @@ ergänzt.
 
 ## Unreleased
 
+- Review-Runde 2 (wordpress.org): Deklarationen auf den einheitlichen Präfix
+  `flzest_`/`FLZEST_` vereinheitlicht (Namespace `flzest`; Tabellen- und
+  Capability-Namen bleiben aus Bestandsgründen `flz_est*`), Template-Variablen
+  präfixiert, `load_plugin_textdomain()` entfernt (Directory-Plugins laden
+  Übersetzungen seit WP 4.6 automatisch), vendored `flz_db_objects` protokolliert
+  via `wp_trigger_error()` statt direktem PHP-Logging.
+
 - Warteliste (Einstellung `WaitlistEnabled`, Standard aus): Bei belegtem Termin kann
   das Elternformular auf die Warteliste setzen; frei werdende Termine (Stornierung,
   Admin-Leerung, automatische Freigabe) werden automatisch an den ältesten

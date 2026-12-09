@@ -4,7 +4,7 @@ Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,11 +43,14 @@ Yes. All texts and data models are organization-neutral.
 
 == Changelog ==
 
+= 1.2.4 =
+* Review round 2: declarations unified on the `flzest_`/`FLZEST_` prefix (namespace `flzest`; table and capability names stay `flz_est*` for existing installs), template variables prefixed, `load_plugin_textdomain()` removed (directory plugins auto-load translations since WP 4.6), vendored `flz_db_objects` 2.1.1 logs via `wp_trigger_error()`.
+
 = 1.3.0 (in preparation on main, not yet tagged) =
 * Waitlist with automatic promotion
 * Parent self-service cancellation via signed link
 * Read-only REST API v1 (`flz/v1/elternsprechtag`)
-* Text domain loaded on `init`, POT catalog included
+* POT catalog included; translations auto-load via the plugin slug (directory-hosted since WP 4.6)
 
 = 1.2.3 =
 * Review fixes: SQL identifiers (tables, columns, schema) are backtick-quoted centrally, so reserved MySQL keywords (`start`, `end`) work as column names; inline `<script>` alert replaced by `wp_admin_notice()`; vendored loader anchors asset URLs via `plugins_url(..., main plugin file)`.

@@ -1,17 +1,17 @@
 <?php
 // Prefix-Contract: Jedes globale PHP-Symbol (Funktion/Konstante) des Plugins
 // trägt ein aus dem Slug flz_elternsprechtag abgeleitetes Präfix
-// (flz_est_ / flzest_ bzw. FLZ_EST_ / FLZEST_), damit es zu keinem
+// (flzest_ bzw. FLZEST_), damit es zu keinem
 // "Cannot redeclare" mit anderen Plugins oder Themes kommen kann.
-// Namespaced Deklarationen (namespace flz_est) und Klassen-Methoden sind
+// Namespaced Deklarationen (namespace flzest) und Klassen-Methoden sind
 // vom globalen Namensraum ausgeschlossen und daher nicht betroffen.
 
 // Test-Exceptions werden ausschließlich von der CLI ausgewertet.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 $root = dirname( __DIR__ );
 $excluded_dirs = array( '/.git/', '/vendor/', '/lib/', '/tests/' );
-$allowed_function_prefixes = array( 'flz_est_', 'flzest_' );
-$allowed_constant_prefixes = array( 'FLZ_EST_', 'FLZEST_' );
+$allowed_function_prefixes = array( 'flzest_' );
+$allowed_constant_prefixes = array( 'FLZEST_' );
 
 $skip_tokens = array( T_WHITESPACE, T_COMMENT, T_DOC_COMMENT );
 $violations = array();
@@ -129,7 +129,7 @@ foreach ( $iterator as $file ) {
 
 if ( $violations ) {
 	throw new RuntimeException(
-		"Globale PHP-Symbole ohne abgeleitetes Präfix (flz_est_/flzest_ bzw. FLZ_EST_/FLZEST_):\n - "
+		"Globale PHP-Symbole ohne abgeleitetes Präfix (flzest_ bzw. FLZEST_):\n - "
 		. implode( "\n - ", $violations )
 	);
 }

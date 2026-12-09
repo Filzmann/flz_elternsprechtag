@@ -1,7 +1,7 @@
 <?php
 
 /** Run with wp eval-file only in an empty, disposable WordPress test site. */
-if (!defined('WP_CLI') || !WP_CLI || !defined('FLZ_EST_DEMO_TEST') || !FLZ_EST_DEMO_TEST || get_option('blogname') !== 'Elternsprechtag Demo') {
+if (!defined('WP_CLI') || !WP_CLI || !defined('FLZEST_DEMO_TEST') || !FLZEST_DEMO_TEST || get_option('blogname') !== 'Elternsprechtag Demo') {
 	throw new RuntimeException('Requires the isolated Elternsprechtag Demo test site.');
 }
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
@@ -18,7 +18,7 @@ flzest_demo_check(count($teachers) === 3 && count($parents) === 2 && count($appo
 foreach (array_merge($teachers, $parents) as $person) {
 	flzest_demo_check(str_ends_with($person->email, '@example.test'), 'Non-synthetic address.');
 }
-$slots = flz_est_get_appointments_slots();
+$slots = flzest_get_appointments_slots();
 $expected = array_column($slots, 'start');
 foreach ($appointments as $appointment) {
 	flzest_demo_check(in_array($appointment->start, $expected, true), 'Slot timezone mismatch.');

@@ -7,9 +7,9 @@
 
 // Funktion zur Anzeige der appointments-Seite im Backend
 defined( 'ABSPATH' ) || exit;
-const FLZ_EST_SECONDS_IN_MINUTE = 60;
+const FLZEST_SECONDS_IN_MINUTE = 60;
 
-function flz_est_reset_appointments(): void {
+function flzest_reset_appointments(): void {
 	flz_db_objects\FlzDbTransaction::run(
 		static function (): void {
 			foreach ( flzEstAppointment::get_all_by() as $appointment ) {
@@ -18,12 +18,12 @@ function flz_est_reset_appointments(): void {
 			foreach ( FlzEstParent::get_all_by() as $parent ) {
 				$parent->delete();
 			}
-			flz_est_create_appointments();
+			flzest_create_appointments();
 		},
 		'Zurücksetzen aller Elternsprechtagstermine'
 	);
 }
-function flz_est_process_appointment_form(): void
+function flzest_process_appointment_form(): void
 {
 	$isFormSubmitted = isset($_POST['submit']);
 	if (!$isFormSubmitted) {
@@ -41,7 +41,7 @@ function flz_est_process_appointment_form(): void
 		: array();
 	flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $appointment, $parent_data ): void {
-			if ( flz_est_count_filled_fields_in_array( $parent_data ) > 0 ) {
+			if ( flzest_count_filled_fields_in_array( $parent_data ) > 0 ) {
 				$appointment->parent->assignPostData(
 					$parent_data,
 					array( 'name', 'firstName', 'gender', 'email', 'studentName', 'studentClass', 'gdprChecked' )
@@ -163,7 +163,7 @@ function flzest_process_bulk_unconfirmed_appointments(): ?array
 	);
 }
 
-function flz_est_count_filled_fields_in_array($array): int {
+function flzest_count_filled_fields_in_array($array): int {
 	$count=0;
 	foreach ( $array as $value ) {
 		if ( !empty(trim($value)) ) {
@@ -175,7 +175,7 @@ function flz_est_count_filled_fields_in_array($array): int {
 /**
  * @return array{type:string,message:string}|null
  */
-function flz_est_process_appointments_csv_file(): array|null {
+function flzest_process_appointments_csv_file(): array|null {
 	try {
 		$is_submission = isset( $_POST['submit_csv'] );
 		$is_confirmation = isset( $_POST['confirm_csv_import'] );
@@ -373,8 +373,8 @@ function flzest_appointment_csv_proof_key(): string {
 }
 
 
-function flz_est_create_appointments(): void {
-	$slots = flz_est_get_appointments_slots();
+function flzest_create_appointments(): void {
+	$slots = flzest_get_appointments_slots();
 	$teachers = FlzEstTeacher::get_all_by();
 	foreach ( $teachers as $teacher ) {
 		$teacher->createTeachersAppointments($slots);
@@ -394,68 +394,68 @@ function flzest_appointments_page(): void {
 function flzest_appointments_page_content(): void {
 	flzest_assert_admin_request();
 	if ( isset( $_POST['newEST'] ) ) {
-		flz_est_reset_appointments();
+		flzest_reset_appointments();
 	}
 	if ( isset( $_POST['appointment_empty'] ) ) {
 		$empty_data = map_deep( wp_unslash( $_POST['appointment_empty'] ), 'sanitize_text_field' );
 		$appointment_id = is_array( $empty_data ) && isset( $empty_data['id'] ) ? absint( $empty_data['id'] ) : 0;
-		flz_est_empty_appointment( $appointment_id );
+		flzest_empty_appointment( $appointment_id );
 
 	}
 	flzest_confirm_appointment_manually();
-	$appointment_bulk_notice = flzest_process_bulk_unconfirmed_appointments();
-	$appointment_csv_notice = flz_est_process_appointments_csv_file();
-	$appointment_csv_stage_ready = FlzCsvImportStage::exists( 'flzest:appointments', get_current_user_id() );
-	flz_est_process_appointment_form();
+	$flzest_appointment_bulk_notice = flzest_process_bulk_unconfirmed_appointments();
+	$flzest_appointment_csv_notice = flzest_process_appointments_csv_file();
+	$flzest_appointment_csv_stage_ready = FlzCsvImportStage::exists( 'flzest:appointments', get_current_user_id() );
+	flzest_process_appointment_form();
 	// show appointment table
-	$appointments = flzEstAppointment::get_all_by();
-	$appointment_table_search = flz_ui_admin_filter_text( 'table_search' );
-	$appointment_booking_filter = isset( $_GET['booking_filter'] ) ? sanitize_key( wp_unslash( $_GET['booking_filter'] ) ) : 'all';
-	if ( ! in_array( $appointment_booking_filter, array( 'all', 'booked', 'free' ), true ) ) {
-		$appointment_booking_filter = 'all';
+	$flzest_appointments = flzEstAppointment::get_all_by();
+	$flzest_appointment_table_search = flz_ui_admin_filter_text( 'table_search' );
+	$flzest_appointment_booking_filter = isset( $_GET['booking_filter'] ) ? sanitize_key( wp_unslash( $_GET['booking_filter'] ) ) : 'all';
+	if ( ! in_array( $flzest_appointment_booking_filter, array( 'all', 'booked', 'free' ), true ) ) {
+		$flzest_appointment_booking_filter = 'all';
 	}
-	$appointment_confirmation_filter = flzest_admin_table_confirmation_filter(
+	$flzest_appointment_confirmation_filter = flzest_admin_table_confirmation_filter(
 		isset( $_GET['confirmation_filter'] ) ? sanitize_key( wp_unslash( $_GET['confirmation_filter'] ) ) : 'all'
 	);
-	$appointment_orderby = flz_ui_admin_orderby( array( 'start', 'end', 'teacher', 'parent', 'status' ), 'teacher' );
-	$appointment_order   = flz_ui_admin_order();
-	$appointment_base_args = array(
+	$flzest_appointment_orderby = flz_ui_admin_orderby( array( 'start', 'end', 'teacher', 'parent', 'status' ), 'teacher' );
+	$flzest_appointment_order   = flz_ui_admin_order();
+	$flzest_appointment_base_args = array(
 		'page' => 'flzest_appointments',
 	);
-	if ( '' !== $appointment_table_search ) {
-		$appointment_base_args['table_search'] = $appointment_table_search;
+	if ( '' !== $flzest_appointment_table_search ) {
+		$flzest_appointment_base_args['table_search'] = $flzest_appointment_table_search;
 	}
-	if ( 'all' !== $appointment_booking_filter ) {
-		$appointment_base_args['booking_filter'] = $appointment_booking_filter;
+	if ( 'all' !== $flzest_appointment_booking_filter ) {
+		$flzest_appointment_base_args['booking_filter'] = $flzest_appointment_booking_filter;
 	}
-	if ( 'all' !== $appointment_confirmation_filter ) {
-		$appointment_base_args['confirmation_filter'] = $appointment_confirmation_filter;
+	if ( 'all' !== $flzest_appointment_confirmation_filter ) {
+		$flzest_appointment_base_args['confirmation_filter'] = $flzest_appointment_confirmation_filter;
 	}
 
-	$appointments = array_values( array_filter(
-		$appointments,
-		static function ( $appointment ) use ( $appointment_table_search, $appointment_booking_filter, $appointment_confirmation_filter ): bool {
-			$teacher_label = $appointment->teacher
-				? trim( (string) $appointment->teacher->name . ', ' . (string) $appointment->teacher->firstName )
+	$flzest_appointments = array_values( array_filter(
+		$flzest_appointments,
+		static function ( $flzest_appointment ) use ( $flzest_appointment_table_search, $flzest_appointment_booking_filter, $flzest_appointment_confirmation_filter ): bool {
+			$flzest_teacher_label = $flzest_appointment->teacher
+				? trim( (string) $flzest_appointment->teacher->name . ', ' . (string) $flzest_appointment->teacher->firstName )
 				: '';
-			$parent_label = $appointment->parent
-				? trim( (string) $appointment->parent->name . ', ' . (string) $appointment->parent->firstName . ' (' . (string) $appointment->parent->studentName . ' – ' . (string) $appointment->parent->studentClass . ')' )
+			$parent_label = $flzest_appointment->parent
+				? trim( (string) $flzest_appointment->parent->name . ', ' . (string) $flzest_appointment->parent->firstName . ' (' . (string) $flzest_appointment->parent->studentName . ' – ' . (string) $flzest_appointment->parent->studentClass . ')' )
 				: 'Freier Slot';
-			$is_booked = ! empty( $appointment->parent );
+			$is_booked = ! empty( $flzest_appointment->parent );
 
-			if ( ! flzest_admin_table_matches_search( $appointment_table_search, array( wp_date( 'H:i', $appointment->start ), wp_date( 'H:i', $appointment->end ), $teacher_label, $parent_label ) ) ) {
+			if ( ! flzest_admin_table_matches_search( $flzest_appointment_table_search, array( wp_date( 'H:i', $flzest_appointment->start ), wp_date( 'H:i', $flzest_appointment->end ), $flzest_teacher_label, $parent_label ) ) ) {
 				return false;
 			}
 
-			if ( 'booked' === $appointment_booking_filter && ! $is_booked ) {
+			if ( 'booked' === $flzest_appointment_booking_filter && ! $is_booked ) {
 				return false;
 			}
 
-			if ( 'free' === $appointment_booking_filter && $is_booked ) {
+			if ( 'free' === $flzest_appointment_booking_filter && $is_booked ) {
 				return false;
 			}
 
-			if ( ! flzest_admin_table_matches_confirmation_filter( $appointment_confirmation_filter, $is_booked, (bool) $appointment->isConfirmed ) ) {
+			if ( ! flzest_admin_table_matches_confirmation_filter( $flzest_appointment_confirmation_filter, $is_booked, (bool) $flzest_appointment->isConfirmed ) ) {
 				return false;
 			}
 
@@ -464,8 +464,8 @@ function flzest_appointments_page_content(): void {
 	) );
 
 	usort(
-		$appointments,
-		static function ( $left, $right ) use ( $appointment_orderby, $appointment_order ): int {
+		$flzest_appointments,
+		static function ( $left, $right ) use ( $flzest_appointment_orderby, $flzest_appointment_order ): int {
 			$left_teacher = $left->teacher ? (string) $left->teacher->name : '';
 			$right_teacher = $right->teacher ? (string) $right->teacher->name : '';
 			$left_teacher_first_name = $left->teacher ? (string) $left->teacher->firstName : '';
@@ -481,9 +481,9 @@ function flzest_appointments_page_content(): void {
 				'status'  => array( empty( $left->parent ) ? 'frei' : 'belegt', empty( $right->parent ) ? 'frei' : 'belegt' ),
 			);
 
-			$result = flz_ui_admin_compare( $values[ $appointment_orderby ][0], $values[ $appointment_orderby ][1], $appointment_order );
-			if ( 0 === $result && 'teacher' === $appointment_orderby ) {
-				$result = flz_ui_admin_compare( $left_teacher_first_name, $right_teacher_first_name, $appointment_order );
+			$result = flz_ui_admin_compare( $values[ $flzest_appointment_orderby ][0], $values[ $flzest_appointment_orderby ][1], $flzest_appointment_order );
+			if ( 0 === $result && 'teacher' === $flzest_appointment_orderby ) {
+				$result = flz_ui_admin_compare( $left_teacher_first_name, $right_teacher_first_name, $flzest_appointment_order );
 			}
 			if ( 0 === $result ) {
 				return flz_ui_admin_compare( $left->start, $right->start, 'asc' );
@@ -493,7 +493,7 @@ function flzest_appointments_page_content(): void {
 		}
 	);
 
-	$appointment_csv_export_url = wp_nonce_url(
+	$flzest_appointment_csv_export_url = wp_nonce_url(
 		admin_url( 'admin-post.php?action=flzest_export_appointments_csv' ),
 		'flzest_export_appointments_csv'
 	);
@@ -536,7 +536,7 @@ function flzest_export_appointments_csv(): void
 	}
 }
 
-function flz_est_empty_appointment( int $appointment_id ) {
+function flzest_empty_appointment( int $appointment_id ) {
 	$appointment = FlzEstAppointment::get_by_id( $appointment_id );
 	if ( ! $appointment instanceof FlzEstAppointment ) {
 		throw new UnexpectedValueException( 'Der zu leerende Termin wurde nicht gefunden.' );
@@ -551,7 +551,7 @@ function flz_est_empty_appointment( int $appointment_id ) {
 	if ( flzest_waitlist_enabled() && $appointment->getTeacher() instanceof FlzEstTeacher ) {
 		$promoted = flzest_promote_waitlist_for_teacher( (int) $appointment->getTeacher()->id );
 		if ( $promoted instanceof FlzEstAppointment ) {
-			flz_est_send_mails( $promoted );
+			flzest_send_mails( $promoted );
 		}
 	}
 	wp_admin_notice( esc_html__( 'Termin erfolgreich geleert!', 'flz-elternsprechtag' ), array( 'type' => 'success' ) );

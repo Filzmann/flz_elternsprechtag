@@ -2,14 +2,14 @@
 /*
 Plugin Name: FLZ Elternsprechtag
 Description: Schulunabhängige Terminverwaltung für Elternsprechtage mit synthetischen Demodaten
-Version: 1.2.3
+Version: 1.2.4
 Author: Filzmann
 License: GPLv2 or later
 Text Domain: flz-elternsprechtag
 Requires at least: 6.5
 Requires PHP: 8.1
 */
-namespace flz_est;
+namespace flzest;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,39 +18,38 @@ defined( 'ABSPATH' ) || exit;
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
 
-const FLZ_EST_VERSION = '1.2.3';
-const FLZ_EST_DB_VERSION = '2.7.0';
-const FLZ_EST_MIN_DB_OBJECTS_VERSION = '2.1.0';
-const FLZ_EST_MIN_UI_COMPONENTS_VERSION = '0.2.1-rc.3';
+const FLZEST_VERSION = '1.2.4';
+const FLZEST_DB_VERSION = '2.7.0';
+const FLZEST_MIN_DB_OBJECTS_VERSION = '2.1.0';
+const FLZEST_MIN_UI_COMPONENTS_VERSION = '0.2.1-rc.3';
 
-function flz_est_dependencies_available(): bool {
+function flzest_dependencies_available(): bool {
 	return defined( 'FLZ_DB_OBJECTS_VERSION' )
-		&& version_compare( FLZ_DB_OBJECTS_VERSION, FLZ_EST_MIN_DB_OBJECTS_VERSION, '>=' )
+		&& version_compare( FLZ_DB_OBJECTS_VERSION, FLZEST_MIN_DB_OBJECTS_VERSION, '>=' )
 		&& class_exists( 'flz_db_objects\\FlzDbObject' )
 		&& defined( 'FLZ_UI_COMPONENTS_VERSION' )
-		&& version_compare( FLZ_UI_COMPONENTS_VERSION, FLZ_EST_MIN_UI_COMPONENTS_VERSION, '>=' )
+		&& version_compare( FLZ_UI_COMPONENTS_VERSION, FLZEST_MIN_UI_COMPONENTS_VERSION, '>=' )
 		&& function_exists( 'flz_ui' );
 }
 
-function flz_est_dependency_notice(): void {
+function flzest_dependency_notice(): void {
 	echo '<div class="notice notice-error"><p>'
 		. esc_html__( 'flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components.', 'flz-elternsprechtag' )
 		. '</p></div>';
 }
 
-function flz_est_load_textdomain(): void {
-	load_plugin_textdomain( 'flz-elternsprechtag', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-}
-add_action( 'init', __NAMESPACE__ . '\\flz_est_load_textdomain', 1 );
+// Hinweis: Die Übersetzungsfunktion aus WP 4.6 wird bewusst nicht aufgerufen —
+// für im wordpress.org-Directory gehostete Plugins lädt WordPress die
+// Übersetzungen automatisch über den Plugin-Slug (Text Domain: flz-elternsprechtag).
 
-function flz_est_bootstrap(): bool {
+function flzest_bootstrap(): bool {
 	static $loaded = false;
 
 	if ( $loaded ) {
 		return true;
 	}
-	if ( ! flz_est_dependencies_available() ) {
-		add_action( 'admin_notices', __NAMESPACE__ . '\\flz_est_dependency_notice' );
+	if ( ! flzest_dependencies_available() ) {
+		add_action( 'admin_notices', __NAMESPACE__ . '\\flzest_dependency_notice' );
 		return false;
 	}
 
@@ -73,23 +72,23 @@ function flz_est_bootstrap(): bool {
 	return true;
 }
 
-function flz_est_activate(): void {
-	if ( ! flz_est_bootstrap() ) {
+function flzest_activate(): void {
+	if ( ! flzest_bootstrap() ) {
 		wp_die( esc_html__( 'Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt.', 'flz-elternsprechtag' ) );
 	}
-	\flz_est_elternsprechtag_activate();
+	\flzest_elternsprechtag_activate();
 }
 
-function flz_est_deactivate(): void {
-	if ( flz_est_bootstrap() ) {
-		\flz_est_elternsprechtag_deactivate();
+function flzest_deactivate(): void {
+	if ( flzest_bootstrap() ) {
+		\flzest_elternsprechtag_deactivate();
 	}
 }
 
-register_activation_hook( __FILE__, __NAMESPACE__ . '\\flz_est_activate' );
-register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\flz_est_deactivate' );
-add_action( 'plugins_loaded', __NAMESPACE__ . '\\flz_est_bootstrap', 20 );
+register_activation_hook( __FILE__, __NAMESPACE__ . '\\flzest_activate' );
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\flzest_deactivate' );
+add_action( 'plugins_loaded', __NAMESPACE__ . '\\flzest_bootstrap', 20 );
 
 if ( did_action( 'plugins_loaded' ) ) {
-	flz_est_bootstrap();
+	flzest_bootstrap();
 }

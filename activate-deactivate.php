@@ -10,7 +10,7 @@ require_once( "classes/FlzEstSetting.php" );
 
 
 // Funktion zur Erstellung der Tabellen beim Aktivieren des Plugins
-function flz_est_elternsprechtag_activate(): void
+function flzest_elternsprechtag_activate(): void
 {
 	try {
 		FlzEstSchemaMigrator::maybe_upgrade();
@@ -42,7 +42,7 @@ function flz_est_elternsprechtag_activate(): void
 
 // Deaktivierung trennt nur die WordPress-Hooks des Plugins. Persistente Daten,
 // Rollen und Capabilities bleiben für eine spätere Reaktivierung erhalten.
-function flz_est_elternsprechtag_deactivate(): void
+function flzest_elternsprechtag_deactivate(): void
 {
 	try {
 		flzest_unschedule_privacy_cleanup();

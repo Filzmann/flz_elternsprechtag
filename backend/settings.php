@@ -29,7 +29,7 @@ function flzest_settings_page(): void
 function flzest_settings_page_content(): void
 {
 	flzest_assert_admin_request();
-	$settings_notice = '';
+	$flzest_settings_notice = '';
 	if ((isset($_POST['flzest_install_demo']) || isset($_POST['flzest_remove_demo'])) &&
 		(isset($_POST['settings']) || isset($_POST['flzest_privacy_settings']) || (isset($_POST['flzest_install_demo']) && isset($_POST['flzest_remove_demo'])))) {
 		throw new FlzEstDemoConflict(__('Bitte führen Sie jeweils nur eine Demo-Aktion aus.', 'flz-elternsprechtag'));
@@ -39,7 +39,7 @@ function flzest_settings_page_content(): void
 			throw new FlzEstDemoConflict(__('Bitte bestätigen Sie die Entfernung der Demo-Daten.', 'flz-elternsprechtag'));
 		}
 		$removed = flzest_remove_demo_content();
-		$settings_notice = sprintf(
+		$flzest_settings_notice = sprintf(
 			// translators: %1$d: number of teachers, %2$d: number of parents, %3$d: number of appointments.
 			__('Demo-Daten entfernt: %1$d Lehrkräfte, %2$d Elternteile, %3$d Termine.', 'flz-elternsprechtag'),
 			$removed['teachers'], $removed['parents'], $removed['appointments']
@@ -56,12 +56,12 @@ function flzest_settings_page_content(): void
 			flz_db_objects\FlzDbTransaction::run(
 			static function () use ( $posted_settings ): void {
 					foreach ( $posted_settings as $id => $value ) {
-						$setting = FlzEstSetting::get_by_id( absint( $id ) );
-						if ( ! $setting instanceof FlzEstSetting ) {
+						$flzest_setting = FlzEstSetting::get_by_id( absint( $id ) );
+						if ( ! $flzest_setting instanceof FlzEstSetting ) {
 							throw new UnexpectedValueException( 'Eine zu speichernde Einstellung wurde nicht gefunden.' );
 						}
-						$setting->value = flzest_validate_setting_value($setting->name, is_scalar( $value ) ? (string) $value : '');
-						$setting->save();
+						$flzest_setting->value = flzest_validate_setting_value($flzest_setting->name, is_scalar( $value ) ? (string) $value : '');
+						$flzest_setting->save();
 					}
 				},
 				'Speichern der Elternsprechtags-Einstellungen'
@@ -69,30 +69,30 @@ function flzest_settings_page_content(): void
 			flzest_unconfirmed_booking_release_enabled()
 				? flzest_schedule_unconfirmed_booking_release()
 				: flzest_unschedule_unconfirmed_booking_release();
-			$settings_notice = 'Einstellungen gespeichert.';
+			$flzest_settings_notice = 'Einstellungen gespeichert.';
 	}
 	if (isset($_POST['flzest_privacy_settings'])) {
-		$retention_enabled = isset($_POST['flzest_retention_enabled']) ? 1 : 0;
-		$retention_months = isset($_POST['flzest_retention_months'])
+		$flzest_retention_enabled = isset($_POST['flzest_retention_enabled']) ? 1 : 0;
+		$flzest_retention_months = isset($_POST['flzest_retention_months'])
 			? max(1, min(120, absint(wp_unslash($_POST['flzest_retention_months']))))
 			: 24;
-		$retention_enabled ? flzest_schedule_privacy_cleanup() : flzest_unschedule_privacy_cleanup();
-		update_option('flzest_retention_enabled', $retention_enabled, false);
-		update_option('flzest_retention_months', $retention_months, false);
-		$settings_notice = 'Datenschutz- und Aufbewahrungseinstellungen gespeichert.';
+		$flzest_retention_enabled ? flzest_schedule_privacy_cleanup() : flzest_unschedule_privacy_cleanup();
+		update_option('flzest_retention_enabled', $flzest_retention_enabled, false);
+		update_option('flzest_retention_months', $flzest_retention_months, false);
+		$flzest_settings_notice = 'Datenschutz- und Aufbewahrungseinstellungen gespeichert.';
 	}
 	if ( isset( $_POST['flzest_install_demo'] ) ) {
 		$created = flzest_install_demo_content();
-		$settings_notice = sprintf(
+		$flzest_settings_notice = sprintf(
 			'Demo-Daten angelegt/aktualisiert: %d Lehrkräfte, %d Beispielbuchungen.',
 			$created['teachers'],
 			$created['appointments']
 		);
 	}
-	$settings = FlzEstSetting::get_all_by();
-	$retention_enabled = (bool) get_option('flzest_retention_enabled', 0);
-	$retention_months = flzest_retention_months();
-	$privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null;
+	$flzest_settings = FlzEstSetting::get_all_by();
+	$flzest_retention_enabled = (bool) get_option('flzest_retention_enabled', 0);
+	$flzest_retention_months = flzest_retention_months();
+	$flzest_privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null;
 	include( plugin_dir_path( __FILE__ ) . '../templates/settings.php' );
 }
 
@@ -433,7 +433,7 @@ function flzest_ensure_demo_teacher( array &$teacher_data ): FlzEstTeacher
 
 function flzest_ensure_teacher_slots( FlzEstTeacher $teacher ): void
 {
-	foreach ( flz_est_get_appointments_slots() as $slot ) {
+	foreach ( flzest_get_appointments_slots() as $slot ) {
 		if ( flzEstAppointment::get_by_fields( array( 'teacher_id' => (int) $teacher->id, 'start' => (int) $slot['start'] ) ) instanceof flzEstAppointment ) {
 			continue;
 		}
@@ -451,7 +451,7 @@ function flzest_ensure_teacher_slots( FlzEstTeacher $teacher ): void
 
 function flzest_book_first_free_demo_slot( FlzEstTeacher $teacher, int $index ): bool
 {
-	$slots = flz_est_get_appointments_slots();
+	$slots = flzest_get_appointments_slots();
 	if ( empty( $slots ) ) {
 		return false;
 	}

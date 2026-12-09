@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 $flzest_ui = flz_ui();
 $flzest_settings_by_name = array();
-foreach ( $settings as $flzest_setting ) {
+foreach ( $flzest_settings as $flzest_setting ) {
 	$flzest_settings_by_name[ (string) $flzest_setting->name ] = $flzest_setting;
 }
 $flzest_mail_template_groups = array(
@@ -14,8 +14,8 @@ $flzest_mail_template_groups = array(
 ?>
 <div class="wrap">
     <h1>Elternsprechtag – Einstellungen</h1>
-	<?php if ( ! empty( $settings_notice ) ) : ?>
-		<?php echo $flzest_ui->notice( $settings_notice, 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+	<?php if ( ! empty( $flzest_settings_notice ) ) : ?>
+		<?php echo $flzest_ui->notice( $flzest_settings_notice, 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
 	<?php endif; ?>
     <div class="flz-ui-panel">
         <h2>Grundeinstellungen</h2>
@@ -23,19 +23,19 @@ $flzest_mail_template_groups = array(
 		<p class="description">Die automatische Freigabe unbestätigter Buchungen ist standardmäßig ausgeschaltet. Nach Aktivierung prüft WordPress stündlich, warnt einmalig vor dem eingestellten Ablauf und gibt den Termin danach wieder frei.</p>
 		<?php echo $flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
 		<div class="flz-ui-card-grid flzest-settings-grid">
-            <?php foreach ( $settings as $setting ) : ?>
-				<?php if ( flzest_is_mail_template_setting( (string) $setting->name ) ) { continue; } ?>
+            <?php foreach ( $flzest_settings as $flzest_setting ) : ?>
+				<?php if ( flzest_is_mail_template_setting( (string) $flzest_setting->name ) ) { continue; } ?>
 				<?php
-				$flzest_setting_args          = flzest_setting_input_args( (string) $setting->name, (string) $setting->value );
-				$flzest_setting_args['name']  = 'settings[' . $setting->id . ']';
-				$flzest_setting_args['label'] = flzest_setting_label( (string) $setting->name );
+				$flzest_setting_args          = flzest_setting_input_args( (string) $flzest_setting->name, (string) $flzest_setting->value );
+				$flzest_setting_args['name']  = 'settings[' . $flzest_setting->id . ']';
+				$flzest_setting_args['label'] = flzest_setting_label( (string) $flzest_setting->name );
 				$flzest_setting_args['required'] = 'checkbox' !== $flzest_setting_args['type'];
 				?>
 				<?php if ( 'checkbox' === $flzest_setting_args['type'] ) : ?>
-					<?php echo $flzest_ui->hidden( 'settings[' . $setting->id . ']', '0' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Hidden Field. ?>
+					<?php echo $flzest_ui->hidden( 'settings[' . $flzest_setting->id . ']', '0' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Hidden Field. ?>
 				<?php endif; ?>
-				<?php if ( in_array( $setting->name, array( 'BookingConfirmationNotice', 'ActivationConfirmationMessage' ), true ) ) : ?>
-					<?php wp_editor( (string) $setting->value, 'flzest-setting-' . (int) $setting->id, array( 'textarea_name' => $flzest_setting_args['name'], 'textarea_rows' => 4, 'media_buttons' => false, 'teeny' => true, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link,unlink' ), 'quicktags' => true ) ); ?>
+				<?php if ( in_array( $flzest_setting->name, array( 'BookingConfirmationNotice', 'ActivationConfirmationMessage' ), true ) ) : ?>
+					<?php wp_editor( (string) $flzest_setting->value, 'flzest-setting-' . (int) $flzest_setting->id, array( 'textarea_name' => $flzest_setting_args['name'], 'textarea_rows' => 4, 'media_buttons' => false, 'teeny' => true, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link,unlink' ), 'quicktags' => true ) ); ?>
 				<?php else : ?>
 					<?php echo $flzest_ui->field( $flzest_setting_args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
 				<?php endif; ?>
@@ -49,15 +49,15 @@ $flzest_mail_template_groups = array(
 					<h4>Mail an <?php echo esc_html( $flzest_mail_recipient ); ?></h4>
 					<?php foreach ( $flzest_mail_fields as $flzest_mail_field ) : ?>
 						<?php if ( ! isset( $flzest_settings_by_name[ $flzest_mail_field ] ) ) { continue; } ?>
-						<?php $setting = $flzest_settings_by_name[ $flzest_mail_field ]; ?>
+						<?php $flzest_setting = $flzest_settings_by_name[ $flzest_mail_field ]; ?>
 						<?php
-						$flzest_setting_args = flzest_setting_input_args( (string) $setting->name, (string) $setting->value );
-						$flzest_setting_args['name'] = 'settings[' . $setting->id . ']';
-						$flzest_setting_args['label'] = flzest_setting_label( (string) $setting->name );
+						$flzest_setting_args = flzest_setting_input_args( (string) $flzest_setting->name, (string) $flzest_setting->value );
+						$flzest_setting_args['name'] = 'settings[' . $flzest_setting->id . ']';
+						$flzest_setting_args['label'] = flzest_setting_label( (string) $flzest_setting->name );
 						$flzest_setting_args['required'] = true;
 						?>
 						<?php if ( str_ends_with( $flzest_mail_field, 'Body' ) ) : ?>
-							<?php wp_editor( (string) $setting->value, 'flzest-setting-' . (int) $setting->id, array( 'textarea_name' => $flzest_setting_args['name'], 'textarea_rows' => 10, 'media_buttons' => false, 'teeny' => true, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link,unlink' ), 'quicktags' => true ) ); ?>
+							<?php wp_editor( (string) $flzest_setting->value, 'flzest-setting-' . (int) $flzest_setting->id, array( 'textarea_name' => $flzest_setting_args['name'], 'textarea_rows' => 10, 'media_buttons' => false, 'teeny' => true, 'tinymce' => array( 'toolbar1' => 'bold,italic,bullist,numlist,link,unlink' ), 'quicktags' => true ) ); ?>
 						<?php else : ?>
 							<?php echo $flzest_ui->field( $flzest_setting_args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
 						<?php endif; ?>
@@ -74,13 +74,13 @@ $flzest_mail_template_groups = array(
 		<p>Automatische Löschung ist standardmäßig ausgeschaltet. Empfohlen sind 24 Monate nach dem Termin; der Zeitraum ist zwischen 1 und 120 Monaten einstellbar.</p>
 		<p>Der WordPress-Datenexport liefert Eltern-/Kindbuchungen und Lehrkräftedaten. Der Eraser gibt gebuchte Termine frei, löscht Eltern-/Kinddaten und anonymisiert Lehrkräfte bei erhaltenem Terminplan.</p>
 		<?php echo $flzest_ui->form_start(array('method' => 'post', 'nonce' => 'flzest_admin_action')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
-			<?php echo $flzest_ui->field(array('type' => 'checkbox', 'name' => 'flzest_retention_enabled', 'label' => 'Automatische tägliche Löschung aktivieren', 'checked' => $retention_enabled)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-			<?php echo $flzest_ui->input('number', array('name' => 'flzest_retention_months', 'label' => 'Aufbewahrung in Monaten', 'value' => (string) $retention_months, 'min' => 1, 'max' => 120, 'required' => true)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+			<?php echo $flzest_ui->field(array('type' => 'checkbox', 'name' => 'flzest_retention_enabled', 'label' => 'Automatische tägliche Löschung aktivieren', 'checked' => $flzest_retention_enabled)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+			<?php echo $flzest_ui->input('number', array('name' => 'flzest_retention_months', 'label' => 'Aufbewahrung in Monaten', 'value' => (string) $flzest_retention_months, 'min' => 1, 'max' => 120, 'required' => true)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
 			<?php echo $flzest_ui->button_save(array('label' => 'Datenschutzeinstellungen speichern', 'attrs' => array('name' => 'flzest_privacy_settings', 'value' => '1'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
 		<?php echo $flzest_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
 
-		<?php if (null !== $privacy_deleted) : ?>
-			<?php echo $flzest_ui->notice(sprintf('%d abgelaufene Elterndatensätze wurden gelöscht und ihre Termine freigegeben.', $privacy_deleted), 'success'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+		<?php if (null !== $flzest_privacy_deleted) : ?>
+			<?php echo $flzest_ui->notice(sprintf('%d abgelaufene Elterndatensätze wurden gelöscht und ihre Termine freigegeben.', $flzest_privacy_deleted), 'success'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
 		<?php endif; ?>
 		<?php echo $flzest_ui->form_start( array( 'method' => 'post', 'action' => admin_url( 'admin-post.php' ), 'nonce' => 'flzest_delete_expired_bookings', 'hidden' => array( 'action' => 'flzest_delete_expired_bookings' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
 			<?php echo $flzest_ui->field( array( 'type' => 'checkbox', 'name' => 'confirm_delete_expired_bookings', 'checkbox_value' => '1', 'label' => 'Ich bestätige die Löschung aller Eltern-/Kinddaten zu Terminen außerhalb der Aufbewahrungsfrist.', 'required' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>

@@ -13,7 +13,7 @@ if ( false === $source ) {
 	throw new RuntimeException( 'Der Aktivierungsvertrag konnte nicht gelesen werden.' );
 }
 
-$start = strpos( $source, 'function flz_est_elternsprechtag_deactivate' );
+$start = strpos( $source, 'function flzest_elternsprechtag_deactivate' );
 if ( false === $start ) {
 	throw new RuntimeException( 'Der Deaktivierungs-Handler fehlt.' );
 }

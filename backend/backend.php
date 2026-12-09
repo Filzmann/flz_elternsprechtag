@@ -37,7 +37,7 @@ function flzest_elternsprechtag_menu(): void
     );
 }
 
-function flz_est_get_appointments_slots(): array {
+function flzest_get_appointments_slots(): array {
 	return flzest_build_appointment_slots(
 		(string) FlzEstSetting::get_value_by_name( 'NextParentsDay' ),
 		(string) FlzEstSetting::get_value_by_name( 'ParentsDayBegin' ),

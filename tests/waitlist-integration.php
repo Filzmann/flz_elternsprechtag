@@ -2,7 +2,7 @@
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped, WordPress.Security.EscapeOutput.OutputNotEscaped
 
 /** Run with wp eval-file only in an empty, disposable WordPress test site. */
-if (!defined('WP_CLI') || !WP_CLI || !defined('FLZ_EST_DEMO_TEST') || !FLZ_EST_DEMO_TEST || get_option('blogname') !== 'Elternsprechtag Demo') {
+if (!defined('WP_CLI') || !WP_CLI || !defined('FLZEST_DEMO_TEST') || !FLZEST_DEMO_TEST || get_option('blogname') !== 'Elternsprechtag Demo') {
 	throw new RuntimeException('Requires the isolated Elternsprechtag Demo test site.');
 }
 function wl_check(bool $c, string $m): void { if (!$c) { throw new RuntimeException('FAIL: ' . $m); } echo "ok: $m\n"; }
@@ -12,10 +12,10 @@ $old = $setting ? $setting->value : null;
 if ($setting) { $setting->value = '1'; $setting->save(); }
 $cleanup = function () use ($setting, $old) {
 	global $wpdb;
-	$wpdb->query("DELETE FROM {$wpdb->prefix}flz_est_waitlist WHERE parent_id IN (SELECT id FROM {$wpdb->prefix}flz_est_parents WHERE email IN ('p1@example.test','p2@example.test'))");
-	$wpdb->query("DELETE FROM {$wpdb->prefix}flz_est_appointments WHERE teacher_id IN (SELECT id FROM {$wpdb->prefix}flz_est_teachers WHERE email = 'wl-test@example.test')");
-	$wpdb->query("DELETE FROM {$wpdb->prefix}flz_est_parents WHERE email IN ('p1@example.test','p2@example.test')");
-	$wpdb->query("DELETE FROM {$wpdb->prefix}flz_est_teachers WHERE email = 'wl-test@example.test'");
+	$wpdb->query("DELETE FROM {$wpdb->prefix}flzest_waitlist WHERE parent_id IN (SELECT id FROM {$wpdb->prefix}flzest_parents WHERE email IN ('p1@example.test','p2@example.test'))");
+	$wpdb->query("DELETE FROM {$wpdb->prefix}flzest_appointments WHERE teacher_id IN (SELECT id FROM {$wpdb->prefix}flzest_teachers WHERE email = 'wl-test@example.test')");
+	$wpdb->query("DELETE FROM {$wpdb->prefix}flzest_parents WHERE email IN ('p1@example.test','p2@example.test')");
+	$wpdb->query("DELETE FROM {$wpdb->prefix}flzest_teachers WHERE email = 'wl-test@example.test'");
 	if ($setting) { $setting->value = (string) $old; $setting->save(); }
 };
 register_shutdown_function($cleanup);
@@ -34,7 +34,7 @@ $slot->issue_cancel_token();
 $slot->claim_for_parent_if_available();
 $cancelToken = $slot->cancelToken;
 global $wpdb;
-$raw_pid = (int) $wpdb->get_var($wpdb->prepare('SELECT parent_id FROM ' . $wpdb->prefix . 'flz_est_appointments WHERE id = %d', $slot->id));
+$raw_pid = (int) $wpdb->get_var($wpdb->prepare('SELECT parent_id FROM ' . $wpdb->prefix . 'flzest_appointments WHERE id = %d', $slot->id));
 wl_check($raw_pid === (int) $p1->id, 'p1 hat den Slot gebucht');
 
 // p2 will denselben Slot -> Konflikt
@@ -51,7 +51,7 @@ wl_check(FlzEstWaitlist::first_for_teacher((int) $teacher->id) instanceof FlzEst
 
 // Storno mit falschem Token -> abgelehnt, keine Nebenwirkung
 $r = flzest_cancel_appointment((int) $slot->id, 'wrong-token');
-$raw_pid = (int) $wpdb->get_var($wpdb->prepare('SELECT parent_id FROM ' . $wpdb->prefix . 'flz_est_appointments WHERE id = %d', $slot->id));
+$raw_pid = (int) $wpdb->get_var($wpdb->prepare('SELECT parent_id FROM ' . $wpdb->prefix . 'flzest_appointments WHERE id = %d', $slot->id));
 wl_check($r['cancelled'] === false && $raw_pid === (int) $p1->id, 'falsches Storno-Token abgelehnt, Termin unverändert');
 
 // Storno mit richtigem Token -> Slot frei, p2 nachgerückt
@@ -59,9 +59,9 @@ $r = flzest_cancel_appointment((int) $slot->id, $cancelToken);
 wl_check($r['cancelled'] === true, 'Storno mit gültigem Token');
 wl_check($r['promoted'] instanceof FlzEstAppointment, 'Warteliste wurde befördert');
 $promoted_id = (int) $r['promoted']->id;
-$raw_pid = (int) $wpdb->get_var($wpdb->prepare('SELECT parent_id FROM ' . $wpdb->prefix . 'flz_est_appointments WHERE id = %d', $promoted_id));
+$raw_pid = (int) $wpdb->get_var($wpdb->prepare('SELECT parent_id FROM ' . $wpdb->prefix . 'flzest_appointments WHERE id = %d', $promoted_id));
 wl_check($raw_pid === (int) $p2->id, 'p2 belegt den nachgerückten Slot (id=' . $promoted_id . ')');
-$raw_cancelled = (int) $wpdb->get_var($wpdb->prepare('SELECT parent_id FROM ' . $wpdb->prefix . 'flz_est_appointments WHERE id = %d', $slot->id));
+$raw_cancelled = (int) $wpdb->get_var($wpdb->prepare('SELECT parent_id FROM ' . $wpdb->prefix . 'flzest_appointments WHERE id = %d', $slot->id));
 $cancelled_free = (0 === $raw_cancelled) || ($raw_cancelled === $raw_pid && $promoted_id === (int) $slot->id);
 wl_check($cancelled_free, 'gestornoter Slot ist frei oder wurde p2 gegeben');
 $after = flzEstAppointment::get_by_id($promoted_id);

@@ -5,14 +5,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-function flz_est_register_rest_routes(): void {
+function flzest_register_rest_routes(): void {
 	register_rest_route(
 		'flz/v1',
 		'/elternsprechtag/teachers',
 		array(
 			'methods'             => 'GET',
 			'permission_callback' => '__return_true',
-			'callback'            => 'flz_est_rest_teachers',
+			'callback'            => 'flzest_rest_teachers',
 		)
 	);
 	register_rest_route(
@@ -21,7 +21,7 @@ function flz_est_register_rest_routes(): void {
 		array(
 			'methods'             => 'GET',
 			'permission_callback' => '__return_true',
-			'callback'            => 'flz_est_rest_availability',
+			'callback'            => 'flzest_rest_availability',
 			'args'                => array(
 				'teacher_id' => array(
 					'required'            => true,
@@ -35,9 +35,9 @@ function flz_est_register_rest_routes(): void {
 		)
 	);
 }
-add_action( 'rest_api_init', 'flz_est_register_rest_routes' );
+add_action( 'rest_api_init', 'flzest_register_rest_routes' );
 
-function flz_est_rest_teachers( WP_REST_Request $request ): WP_REST_Response {
+function flzest_rest_teachers( WP_REST_Request $request ): WP_REST_Response {
 	$teachers = FlzEstTeacher::get_all_by( array(), 'name', 'ASC' );
 	$out      = array();
 	foreach ( $teachers as $teacher ) {
@@ -51,12 +51,12 @@ function flz_est_rest_teachers( WP_REST_Request $request ): WP_REST_Response {
 	return rest_ensure_response( $out );
 }
 
-function flz_est_rest_availability( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+function flzest_rest_availability( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 	$teacher_id = (int) $request->get_param( 'teacher_id' );
 	$teacher    = FlzEstTeacher::get_by_id( $teacher_id );
 	if ( ! $teacher ) {
 		return new WP_Error(
-			'flz_est_teacher_not_found',
+			'flzest_teacher_not_found',
 			__( 'Lehrkraft nicht gefunden.', 'flz-elternsprechtag' ),
 			array( 'status' => 404 )
 		);

@@ -20,31 +20,31 @@ function flzest_teachers_page(): void
 function flzest_teachers_page_content(): void
 {
 	flzest_assert_admin_request();
-	flz_est_process_teacher_form();
-	$teacher_csv_notice = flz_est_process_teacher_csv_file();
-	$teacher_csv_stage_ready = FlzCsvImportStage::exists( 'flzest:teachers', get_current_user_id() );
-	flz_est_handle_teacher_deletion();
+	flzest_process_teacher_form();
+	$flzest_teacher_csv_notice = flzest_process_teacher_csv_file();
+	$flzest_teacher_csv_stage_ready = FlzCsvImportStage::exists( 'flzest:teachers', get_current_user_id() );
+	flzest_handle_teacher_deletion();
 
-	$teachers = FlzEstTeacher::get_all_by( order_by: 'name' );
-	$teacher_search = flz_ui_admin_filter_text( 'table_search' );
-	$teacher_orderby = flz_ui_admin_orderby( array( 'gender', 'name', 'firstName', 'email' ), 'name' );
-	$teacher_order = flz_ui_admin_order();
-	$teacher_base_args = array( 'page' => 'flzest_teachers' );
-	if ( '' !== $teacher_search ) {
-		$teacher_base_args['table_search'] = $teacher_search;
+	$flzest_teachers = FlzEstTeacher::get_all_by( order_by: 'name' );
+	$flzest_teacher_search = flz_ui_admin_filter_text( 'table_search' );
+	$flzest_teacher_orderby = flz_ui_admin_orderby( array( 'gender', 'name', 'firstName', 'email' ), 'name' );
+	$flzest_teacher_order = flz_ui_admin_order();
+	$flzest_teacher_base_args = array( 'page' => 'flzest_teachers' );
+	if ( '' !== $flzest_teacher_search ) {
+		$flzest_teacher_base_args['table_search'] = $flzest_teacher_search;
 	}
 
-	if ( '' !== $teacher_search ) {
-		$teachers = array_values( array_filter(
-			$teachers,
-			static function ( FlzEstTeacher $teacher ) use ( $teacher_search ): bool {
+	if ( '' !== $flzest_teacher_search ) {
+		$flzest_teachers = array_values( array_filter(
+			$flzest_teachers,
+			static function ( FlzEstTeacher $flzest_teacher ) use ( $flzest_teacher_search ): bool {
 				return flzest_admin_table_matches_search(
-					$teacher_search,
+					$flzest_teacher_search,
 					array(
-						$teacher->get_gender_as_anrede(),
-						(string) $teacher->name,
-						(string) $teacher->firstName,
-						(string) $teacher->email,
+						$flzest_teacher->get_gender_as_anrede(),
+						(string) $flzest_teacher->name,
+						(string) $flzest_teacher->firstName,
+						(string) $flzest_teacher->email,
 					)
 				);
 			}
@@ -52,8 +52,8 @@ function flzest_teachers_page_content(): void
 	}
 
 	usort(
-		$teachers,
-		static function ( FlzEstTeacher $left, FlzEstTeacher $right ) use ( $teacher_orderby, $teacher_order ): int {
+		$flzest_teachers,
+		static function ( FlzEstTeacher $left, FlzEstTeacher $right ) use ( $flzest_teacher_orderby, $flzest_teacher_order ): int {
 			$values = array(
 				'gender'    => array( $left->get_gender_as_anrede(), $right->get_gender_as_anrede() ),
 				'name'      => array( (string) $left->name, (string) $right->name ),
@@ -61,7 +61,7 @@ function flzest_teachers_page_content(): void
 				'email'     => array( (string) $left->email, (string) $right->email ),
 			);
 
-			$result = flz_ui_admin_compare( $values[ $teacher_orderby ][0], $values[ $teacher_orderby ][1], $teacher_order );
+			$result = flz_ui_admin_compare( $values[ $flzest_teacher_orderby ][0], $values[ $flzest_teacher_orderby ][1], $flzest_teacher_order );
 			if ( 0 === $result ) {
 				return flz_ui_admin_compare( (string) $left->name, (string) $right->name, 'asc' );
 			}
@@ -69,7 +69,7 @@ function flzest_teachers_page_content(): void
 			return $result;
 		}
 	);
-	$teacher_csv_export_url = wp_nonce_url(
+	$flzest_teacher_csv_export_url = wp_nonce_url(
 		admin_url( 'admin-post.php?action=flzest_export_teachers_csv' ),
 		'flzest_export_teachers_csv'
 	);
@@ -111,7 +111,7 @@ function flzest_export_teachers_csv(): void
  * Die ID kommt nicht über assignPostData(), sondern wird vorher explizit
  * ausgewertet. So bleibt Mass Assignment für Datenbank-IDs weiterhin gesperrt.
  */
-function flz_est_process_teacher_form(): void
+function flzest_process_teacher_form(): void
 {
 	$isFormSubmitted = isset($_POST['submit']);
 	if (!$isFormSubmitted) {
@@ -138,7 +138,7 @@ function flz_est_process_teacher_form(): void
 /**
  * @return array{type:string,message:string}|null
  */
-function flz_est_process_teacher_csv_file(): array|null
+function flzest_process_teacher_csv_file(): array|null
 {
 	try {
 		$is_submission = isset( $_POST['submit_csv'] );
@@ -418,7 +418,7 @@ function flzest_teacher_csv_proof_key(): string {
 }
 
 
-function flz_est_handle_teacher_deletion(): void
+function flzest_handle_teacher_deletion(): void
 {
 	if ( ! isset( $_POST[ 'teacher_delete' ] ) ) return;
 

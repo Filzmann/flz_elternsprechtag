@@ -13,7 +13,7 @@ final class FlzEstSchemaMigrator
 	public static function maybe_upgrade(): void
 	{
 		$current_version = (string) get_option('flzest_db_version', '0');
-		if (version_compare($current_version, \flz_est\FLZ_EST_DB_VERSION, '>=')) {
+		if (version_compare($current_version, \flzest\FLZEST_DB_VERSION, '>=')) {
 			return;
 		}
 
@@ -38,7 +38,7 @@ final class FlzEstSchemaMigrator
 		if (version_compare($current_version, '2.7.0', '<')) {
 			self::add_waitlist_support();
 		}
-		update_option('flzest_db_version', \flz_est\FLZ_EST_DB_VERSION, false);
+		update_option('flzest_db_version', \flzest\FLZEST_DB_VERSION, false);
 	}
 
 	/**

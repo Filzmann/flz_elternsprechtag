@@ -10,7 +10,7 @@ if ( false === $template ) {
 }
 
 $expectations = array(
-	"booked appointments append a human-readable confirmation status to the parent summary" => "\$parent_summary .= \$appointment->isConfirmed ? ' – bestätigt' : ' – nicht bestätigt';",
+	"booked appointments append a human-readable confirmation status to the parent summary" => "\$flzest_parent_summary .= \$flzest_appointment->isConfirmed ? ' – bestätigt' : ' – nicht bestätigt';",
 );
 
 foreach ( $expectations as $description => $expected ) {
