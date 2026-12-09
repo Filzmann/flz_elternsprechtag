@@ -193,8 +193,8 @@ function flzest_delete_expired_bookings(): int
 {
 	global $wpdb;
 
-	$table = $wpdb->prefix . 'flz_est_appointments';
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Tabellenname ist ein fester Pluginvertrag mit WordPress-Präfix.
+	$table = esc_sql( $wpdb->prefix . 'flz_est_appointments' );
+	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Tabellenname ist ein fester Pluginvertrag mit WordPress-Präfix.
 	$parent_ids = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT parent_id FROM $table WHERE parent_id IS NOT NULL AND start < %d", flzest_retention_cutoff()));
 	if (!is_array($parent_ids)) {
 		throw new RuntimeException('Abgelaufene Elternsprechtagsbuchungen konnten nicht gelesen werden.');

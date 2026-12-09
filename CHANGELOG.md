@@ -20,6 +20,10 @@ ergänzt.
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
 
+## 1.2.5 (2026-12-09)
+
+- - Review round 3 (wordpress.org): `esc_sql()`-Markierung aller intern validierten Tabellennamen (Migrator, Privacy, Model), Nonce-Hinweise an read-only GET-Stellen und signierten Token-Links per `phpcs:ignore` dokumentiert, `WordPress.DB.DirectDatabaseQuery`-Hinweise mit Begründung unterdrückt, vendored Libs aktualisiert (`flz_db_objects` 2.1.2, `flz_ui_components` 0.2.1-rc.4). PCP-Scan (alle Kategorien): 0 Errors, 44 Warnings (nur strukturelle Präfix-Hinweise der vendored Libs).
+
 ## 1.2.4 (2026-12-09)
 
 - Review-Runde 2 (wordpress.org): Deklarationen auf den einheitlichen Präfix

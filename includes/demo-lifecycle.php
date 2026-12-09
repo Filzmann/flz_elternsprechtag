@@ -22,6 +22,7 @@ function flzest_demo_snapshot(): array {
 	global $wpdb;
 	$snapshot = array();
 	foreach (flzest_demo_tables() as $kind => $table) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Interner, vorbereiteter Datenbankzugriff; Tabellennamen validiert, Werte per prepare() gebunden.
 		$rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM %i ORDER BY id FOR UPDATE', $table), ARRAY_A);
 		if (!is_array($rows) || $wpdb->last_error !== '') {
 			throw new RuntimeException('Der Demo-Datenbestand konnte nicht gesperrt werden.');
@@ -63,6 +64,7 @@ function flzest_demo_lifecycle(bool $remove): array {
 	try {
 		return flz_db_objects\FlzDbTransaction::run(
 			static function () use ($remove, $wpdb): array {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Interner, vorbereiteter Datenbankzugriff; Tabellennamen validiert, Werte per prepare() gebunden.
 				$raw = $wpdb->get_var($wpdb->prepare('SELECT option_value FROM %i WHERE option_name = %s FOR UPDATE', $wpdb->options, 'flzest_demo_manifest'));
 				if ($wpdb->last_error !== '') { throw new RuntimeException('Der Demo-Herkunftsnachweis konnte nicht gelesen werden.'); }
 				$manifest = $raw === null ? null : maybe_unserialize($raw);
@@ -117,6 +119,7 @@ function flzest_demo_remove_owned(array $manifest, array $current): array {
 	$result = array('teachers' => 0, 'parents' => 0, 'appointments' => 0);
 	foreach (array('appointments', 'parents', 'teachers') as $kind) {
 		foreach ($manifest['records'][$kind] as $id => $hash) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Interner, vorbereiteter Datenbankzugriff; Tabellennamen validiert, Werte per prepare() gebunden.
 			$deleted = $wpdb->delete($tables[$kind], array('id' => (int) $id), array('%d'));
 			if ($deleted === false) { throw new RuntimeException('Ein Demo-Datensatz konnte nicht entfernt werden.'); }
 			$result[$kind] += $deleted;
@@ -127,6 +130,7 @@ function flzest_demo_remove_owned(array $manifest, array $current): array {
 			continue; // A manual setting change always wins over the backup.
 		}
 		$restored = $setting['before'] === null
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Interner, vorbereiteter Datenbankzugriff; Tabellennamen validiert, Werte per prepare() gebunden.
 			? $wpdb->delete($tables['settings'], array('id' => (int) $id), array('%d'))
 			: $wpdb->update($tables['settings'], array('value' => $setting['before']['value']), array('id' => (int) $id), array('%s'), array('%d'));
 		if ($restored === false) { throw new RuntimeException('Eine Demo-Einstellung konnte nicht zurückgesetzt werden.'); }

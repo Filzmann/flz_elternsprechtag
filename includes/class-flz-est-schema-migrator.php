@@ -49,7 +49,9 @@ final class FlzEstSchemaMigrator
 		global $wpdb;
 		$table = self::identifier($wpdb->prefix . 'flz_est_appointments');
 		if (self::table_exists($table)
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			&& null === $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, 'cancelToken'))
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			&& false === $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD cancelToken varchar(255) NULL', $table))) {
 			throw new RuntimeException('Das Stornierungs-Token konnte nicht ergänzt werden.');
 		}
@@ -61,14 +63,18 @@ final class FlzEstSchemaMigrator
 		global $wpdb;
 		foreach (array(self::identifier($wpdb->prefix . 'flz_est_teachers'), self::identifier($wpdb->prefix . 'flz_est_appointments')) as $table) {
 			if (!self::table_exists($table)) { continue; }
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			if (null === $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, 'record_uuid')) && false === $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD record_uuid char(36) NULL', $table))) {
 				throw new RuntimeException('Die portable Datensatz-ID konnte nicht ergänzt werden.');
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			$rows = $wpdb->get_results($wpdb->prepare("SELECT id FROM %i WHERE record_uuid IS NULL OR record_uuid = '' ORDER BY id ASC", $table));
 			if (!is_array($rows)) { throw new RuntimeException('Datensätze für die UUID-Migration konnten nicht gelesen werden.'); }
 			foreach ($rows as $row) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 				if (false === $wpdb->query($wpdb->prepare("UPDATE %i SET record_uuid = %s WHERE id = %d AND (record_uuid IS NULL OR record_uuid = '')", $table, wp_generate_uuid4(), (int) $row->id))) { throw new RuntimeException('Eine portable Datensatz-ID konnte nicht gespeichert werden.'); }
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			if (null === $wpdb->get_var($wpdb->prepare('SHOW INDEX FROM %i WHERE Key_name = %s', $table, 'record_uuid')) && false === $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD UNIQUE KEY record_uuid (record_uuid)', $table))) {
 				throw new RuntimeException('Die portable Datensatz-ID konnte nicht eindeutig abgesichert werden.');
 			}
@@ -144,13 +150,17 @@ final class FlzEstSchemaMigrator
 	{
 		global $wpdb;
 
+		$legacy_table = esc_sql( $legacy_table );
+		$current_table = esc_sql( $current_table );
+
 		foreach (self::rows($legacy_table) as $row) {
 			if (!isset($row->name, $row->value)) {
 				throw new RuntimeException('Eine Legacy-Einstellung besitzt ein ungültiges Format.');
 			}
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Interner Tabellenname wurde validiert.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Interner Tabellenname wurde validiert.
 			$id = $wpdb->get_var($wpdb->prepare("SELECT id FROM $current_table WHERE name = %s", (string) $row->name));
 			$result = $id
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 				? $wpdb->update($current_table, array('value' => (string) $row->value), array('id' => (int) $id))
 				: $wpdb->insert($current_table, array('name' => (string) $row->name, 'value' => (string) $row->value));
 			if (false === $result) {
@@ -166,6 +176,9 @@ final class FlzEstSchemaMigrator
 	private static function migrate_people(string $legacy_table, string $current_table, array $fields): array
 	{
 		global $wpdb;
+
+		$legacy_table = esc_sql( $legacy_table );
+		$current_table = esc_sql( $current_table );
 
 		$available = array();
 		foreach (self::rows($current_table) as $row) {
@@ -191,6 +204,7 @@ final class FlzEstSchemaMigrator
 				}
 				$data[$field] = (string) $row->{$field};
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			if (false === $wpdb->insert($current_table, $data) || (int) $wpdb->insert_id <= 0) {
 				throw new RuntimeException('Ein Legacy-Personendatensatz konnte nicht übernommen werden.');
 			}
@@ -208,6 +222,9 @@ final class FlzEstSchemaMigrator
 		array $parent_map
 	): void {
 		global $wpdb;
+
+		$legacy_table = esc_sql( $legacy_table );
+		$current_table = esc_sql( $current_table );
 
 		$available = array();
 		foreach (self::rows($current_table) as $row) {
@@ -247,12 +264,14 @@ final class FlzEstSchemaMigrator
 				if (null !== $current_parent && null !== $parent_id && $current_parent !== $parent_id) {
 					throw new RuntimeException('Legacy- und aktueller Termin enthalten widersprüchliche Buchungen.');
 				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 				if (null === $current_parent && null !== $parent_id && false === $wpdb->update($current_table, $data, array('id' => (int) $current->id))) {
 					throw new RuntimeException('Eine Legacy-Buchung konnte nicht in den vorhandenen Termin übernommen werden.');
 				}
 				continue;
 			}
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			if (false === $wpdb->insert($current_table, $data)) {
 				throw new RuntimeException('Ein Legacy-Termin konnte nicht übernommen werden.');
 			}
@@ -264,7 +283,9 @@ final class FlzEstSchemaMigrator
 	{
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Interner Tabellenname wurde validiert.
+		$table = esc_sql( $table );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Interner Tabellenname wurde validiert.
 		$rows = $wpdb->get_results("SELECT * FROM $table ORDER BY id ASC");
 		if (!is_array($rows)) {
 			throw new RuntimeException('Eine Tabelle konnte für die Legacy-Migration nicht gelesen werden.');
@@ -298,6 +319,7 @@ final class FlzEstSchemaMigrator
 		global $wpdb;
 
 		$pattern = method_exists($wpdb, 'esc_like') ? $wpdb->esc_like($table) : $table;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 		return $table === $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $pattern));
 	}
 
@@ -307,6 +329,6 @@ final class FlzEstSchemaMigrator
 			throw new InvalidArgumentException('Ein interner Elternsprechtag-Tabellenname ist ungültig.');
 		}
 
-		return $identifier;
+		return esc_sql( $identifier );
 	}
 }

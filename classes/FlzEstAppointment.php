@@ -152,8 +152,9 @@ class flzEstAppointment extends FlzDbObject
 			);
 		}
 
-		$table = static::table_name();
+		$table = esc_sql( static::table_name() );
 		try {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Interner, vorbereiteter Datenbankzugriff; Tabellennamen validiert, Werte per prepare() gebunden.
 			$result = $wpdb->update(
 				$table,
 				$this->prepareDataForSaving(),
@@ -201,11 +202,11 @@ class flzEstAppointment extends FlzDbObject
 			);
 		}
 
-		$table = static::table_name();
+		$table = esc_sql( static::table_name() );
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Tabellenname stammt ausschließlich aus dem intern validierten Modellvertrag.
 			$query = $wpdb->prepare( "SELECT id FROM $table WHERE id = %d FOR UPDATE", $this->id );
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query wurde unmittelbar zuvor mit fester interner Tabelle vorbereitet.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Query wurde unmittelbar zuvor mit fester interner Tabelle vorbereitet.
 			$locked_id = $wpdb->get_var( $query );
 		} catch ( Throwable $error ) {
 			throw FlzDbObjectsException::operation(

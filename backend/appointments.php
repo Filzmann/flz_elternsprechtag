@@ -410,12 +410,12 @@ function flzest_appointments_page_content(): void {
 	// show appointment table
 	$flzest_appointments = flzEstAppointment::get_all_by();
 	$flzest_appointment_table_search = flz_ui_admin_filter_text( 'table_search' );
-	$flzest_appointment_booking_filter = isset( $_GET['booking_filter'] ) ? sanitize_key( wp_unslash( $_GET['booking_filter'] ) ) : 'all';
+	$flzest_appointment_booking_filter = isset( $_GET['booking_filter'] ) ? sanitize_key( wp_unslash( $_GET['booking_filter'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	if ( ! in_array( $flzest_appointment_booking_filter, array( 'all', 'booked', 'free' ), true ) ) {
 		$flzest_appointment_booking_filter = 'all';
 	}
 	$flzest_appointment_confirmation_filter = flzest_admin_table_confirmation_filter(
-		isset( $_GET['confirmation_filter'] ) ? sanitize_key( wp_unslash( $_GET['confirmation_filter'] ) ) : 'all'
+		isset( $_GET['confirmation_filter'] ) ? sanitize_key( wp_unslash( $_GET['confirmation_filter'] ) ) : 'all' // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	);
 	$flzest_appointment_orderby = flz_ui_admin_orderby( array( 'start', 'end', 'teacher', 'parent', 'status' ), 'teacher' );
 	$flzest_appointment_order   = flz_ui_admin_order();

@@ -4,7 +4,7 @@ Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,9 @@ Only the name and email address of the booking person plus appointment data. No 
 Yes. All texts and data models are organization-neutral.
 
 == Changelog ==
+
+= 1.2.5 =
+* * Review round 3 (wordpress.org): `esc_sql()` on all internally validated table names, nonce hints on read-only GET/signed-token spots documented, DirectDatabaseQuery hints suppressed with justification; vendored libs updated. PCP scan (all categories): 0 errors, 44 warnings (structural prefix hints of the vendored libs only).
 
 = 1.2.4 =
 * Review round 2: declarations unified on the `flzest_`/`FLZEST_` prefix (namespace `flzest`; table and capability names stay `flz_est*` for existing installs), template variables prefixed, `load_plugin_textdomain()` removed (directory plugins auto-load translations since WP 4.6), vendored `flz_db_objects` 2.1.1 logs via `wp_trigger_error()`.

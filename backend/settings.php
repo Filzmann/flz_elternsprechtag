@@ -92,7 +92,7 @@ function flzest_settings_page_content(): void
 	$flzest_settings = FlzEstSetting::get_all_by();
 	$flzest_retention_enabled = (bool) get_option('flzest_retention_enabled', 0);
 	$flzest_retention_months = flzest_retention_months();
-	$flzest_privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null;
+	$flzest_privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	include( plugin_dir_path( __FILE__ ) . '../templates/settings.php' );
 }
 
