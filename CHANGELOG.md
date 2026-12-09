@@ -20,6 +20,17 @@ ergänzt.
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
 
+## 1.2.2 (2026-12-09)
+
+- readme.txt: `Tested up to` auf 7.2 angehoben — der automatisierte Upload-Scan
+  auf wordpress.org lehnt `Tested up to: 7.1 < 7.2` als ERROR ab
+  (`outdated_tested_upto_header`).
+- PHPUnit wieder lauffähig: `phpunit/phpunit ^9.6` und `yoast/phpunit-polyfills`
+  in `require-dev`, neues `tests/bootstrap.php` lädt die vendored Libraries und
+  Plugin-Klassen ohne WordPress, Testdatei auf das `test-`-Präfix der
+  phpunit.xml.dist umbenannt, `scripts/check-fast` führt PHPUnit aus, sobald
+  `vendor/bin/phpunit` installiert ist.
+
 ## 1.2.1 (2026-12-09)
 
 - Prefix-Vertrag repariert: 15 globale Funktionen (u. a. `processAppointmentForm`,

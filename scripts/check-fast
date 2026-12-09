@@ -15,6 +15,18 @@ for test_file in tests/*-smoke.php; do
 done
 
 echo
+echo "=== PHPUnit ==="
+if [[ -x vendor/bin/phpunit ]]; then
+	if php -m | grep -q '^mbstring$'; then
+		vendor/bin/phpunit --configuration phpunit.xml.dist
+	else
+		echo "PHPUnit: skipped (PHP CLI lacks ext-mbstring; run via a PHP with mbstring, e.g. ddev php vendor/bin/phpunit)"
+	fi
+else
+	echo "PHPUnit: skipped (run composer install to provide vendor/bin/phpunit)"
+fi
+
+echo
 echo "=== Appointments admin contract ==="
 php scripts/test-admin-appointments-confirmation-column.php
 

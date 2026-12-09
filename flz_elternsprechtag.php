@@ -2,7 +2,7 @@
 /*
 Plugin Name: FLZ Elternsprechtag
 Description: Schulunabhängige Terminverwaltung für Elternsprechtage mit synthetischen Demodaten
-Version: 1.2.1
+Version: 1.2.2
 Author: Filzmann
 License: GPLv2 or later
 Text Domain: flz-elternsprechtag
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
 
-const FLZ_EST_VERSION = '1.2.1';
+const FLZ_EST_VERSION = '1.2.2';
 const FLZ_EST_DB_VERSION = '2.7.0';
 const FLZ_EST_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZ_EST_MIN_UI_COMPONENTS_VERSION = '0.2.1-rc.3';
