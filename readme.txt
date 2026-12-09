@@ -4,7 +4,7 @@ Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,9 @@ Yes. All texts and data models are organization-neutral.
 * Parent self-service cancellation via signed link
 * Read-only REST API v1 (`flz/v1/elternsprechtag`)
 * Text domain loaded on `init`, POT catalog included
+
+= 1.2.3 =
+* Review fixes: SQL identifiers (tables, columns, schema) are backtick-quoted centrally, so reserved MySQL keywords (`start`, `end`) work as column names; inline `<script>` alert replaced by `wp_admin_notice()`; vendored loader anchors asset URLs via `plugins_url(..., main plugin file)`.
 
 = 1.2.2 =
 * `Tested up to` raised to 7.2 — the wordpress.org upload scan rejects `Tested up to: 7.1 < 7.2` (`outdated_tested_upto_header`).

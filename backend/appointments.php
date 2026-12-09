@@ -554,5 +554,5 @@ function flz_est_empty_appointment( int $appointment_id ) {
 			flz_est_send_mails( $promoted );
 		}
 	}
-	echo "<script>alert('Termin erfolgreich geleert!');</script>";
+	wp_admin_notice( esc_html__( 'Termin erfolgreich geleert!', 'flz-elternsprechtag' ), array( 'type' => 'success' ) );
 }

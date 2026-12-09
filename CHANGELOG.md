@@ -20,6 +20,19 @@ ergänzt.
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
 
+## 1.2.3 (2026-12-09)
+
+- Review-Fixes (wordpress.org, P0):
+  - SQL-Bezeichner (Tabellen-, Spalten-, Schema-Namen) werden zentral in
+    Backticks gequotet (`FlzDbObject::validated_identifier()` +
+    `quote_schema_identifiers()`); reservierte MySQL-Schlüsselwörter wie
+    `start`/`end` als Spaltennamen produzieren sonst auf MySQL einen
+    Aktivierungs-Fatal (unquoted `end` in CREATE TABLE).
+  - Inline-`<script>`-Alert nach Admin-Aktionen entfernt; stattdessen
+    `wp_admin_notice()` — kein Inline-JS mehr.
+  - Vendored-Loader verankert die Asset-URL an `plugins_url( 'lib/…',
+    WP_PLUGIN_DIR/<slug>/<hauptdatei> )` statt am Realpath-Verzeichnisnamen.
+
 ## 1.2.2 (2026-12-09)
 
 - readme.txt: `Tested up to` auf 7.2 angehoben — der automatisierte Upload-Scan
