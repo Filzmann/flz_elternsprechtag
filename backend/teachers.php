@@ -20,10 +20,10 @@ function flzest_teachers_page(): void
 function flzest_teachers_page_content(): void
 {
 	flzest_assert_admin_request();
-	processTeacherForm();
-	$teacher_csv_notice = processTeacherCsvFile();
+	flz_est_process_teacher_form();
+	$teacher_csv_notice = flz_est_process_teacher_csv_file();
 	$teacher_csv_stage_ready = FlzCsvImportStage::exists( 'flzest:teachers', get_current_user_id() );
-	handleTeacherDeletion();
+	flz_est_handle_teacher_deletion();
 
 	$teachers = FlzEstTeacher::get_all_by( order_by: 'name' );
 	$teacher_search = flz_ui_admin_filter_text( 'table_search' );
@@ -111,7 +111,7 @@ function flzest_export_teachers_csv(): void
  * Die ID kommt nicht über assignPostData(), sondern wird vorher explizit
  * ausgewertet. So bleibt Mass Assignment für Datenbank-IDs weiterhin gesperrt.
  */
-function processTeacherForm(): void
+function flz_est_process_teacher_form(): void
 {
 	$isFormSubmitted = isset($_POST['submit']);
 	if (!$isFormSubmitted) {
@@ -138,7 +138,7 @@ function processTeacherForm(): void
 /**
  * @return array{type:string,message:string}|null
  */
-function processTeacherCsvFile(): array|null
+function flz_est_process_teacher_csv_file(): array|null
 {
 	try {
 		$is_submission = isset( $_POST['submit_csv'] );
@@ -418,7 +418,7 @@ function flzest_teacher_csv_proof_key(): string {
 }
 
 
-function handleTeacherDeletion(): void
+function flz_est_handle_teacher_deletion(): void
 {
 	if ( ! isset( $_POST[ 'teacher_delete' ] ) ) return;
 

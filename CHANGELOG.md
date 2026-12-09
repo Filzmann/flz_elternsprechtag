@@ -20,6 +20,17 @@ ergänzt.
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
 
+## 1.2.1 (2026-12-09)
+
+- Prefix-Vertrag repariert: 15 globale Funktionen (u. a. `processAppointmentForm`,
+  `sendMails`, `setParent`, `redirectToThankYouPage`) und die globale Konstante
+  `SECONDS_IN_MINUTE` trugen kein aus dem Slug abgeleitetes Präfix und konnten mit
+  anderen Plugins kollidieren („Cannot redeclare“). Alle Symbole und Aufrufstellen
+  heißen jetzt `flz_est_*` bzw. `FLZ_EST_SECONDS_IN_MINUTE`. Kein Verhaltenswechsel.
+- Neuer Contract-Test `tests/function-prefix-contract-smoke.php` (tokenizerbasiert,
+  über `scripts/check-fast` verankert) verhindert künftig unpräfixierte globale
+  PHP-Symbole.
+
 ## 1.2.0 (2026-12-07)
 
 - Eltern-Bestätigungsmails enthalten jetzt standardmäßig denselben

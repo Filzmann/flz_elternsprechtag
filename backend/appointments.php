@@ -7,9 +7,9 @@
 
 // Funktion zur Anzeige der appointments-Seite im Backend
 defined( 'ABSPATH' ) || exit;
-const SECONDS_IN_MINUTE = 60;
+const FLZ_EST_SECONDS_IN_MINUTE = 60;
 
-function resetAppointments(): void {
+function flz_est_reset_appointments(): void {
 	flz_db_objects\FlzDbTransaction::run(
 		static function (): void {
 			foreach ( flzEstAppointment::get_all_by() as $appointment ) {
@@ -18,12 +18,12 @@ function resetAppointments(): void {
 			foreach ( FlzEstParent::get_all_by() as $parent ) {
 				$parent->delete();
 			}
-			createAppointments();
+			flz_est_create_appointments();
 		},
 		'Zurücksetzen aller Elternsprechtagstermine'
 	);
 }
-function processAppointmentForm(): void
+function flz_est_process_appointment_form(): void
 {
 	$isFormSubmitted = isset($_POST['submit']);
 	if (!$isFormSubmitted) {
@@ -41,7 +41,7 @@ function processAppointmentForm(): void
 		: array();
 	flz_db_objects\FlzDbTransaction::run(
 		static function () use ( $appointment, $parent_data ): void {
-			if ( countFilledFieldsInArray( $parent_data ) > 0 ) {
+			if ( flz_est_count_filled_fields_in_array( $parent_data ) > 0 ) {
 				$appointment->parent->assignPostData(
 					$parent_data,
 					array( 'name', 'firstName', 'gender', 'email', 'studentName', 'studentClass', 'gdprChecked' )
@@ -163,7 +163,7 @@ function flzest_process_bulk_unconfirmed_appointments(): ?array
 	);
 }
 
-function countFilledFieldsInArray($array): int {
+function flz_est_count_filled_fields_in_array($array): int {
 	$count=0;
 	foreach ( $array as $value ) {
 		if ( !empty(trim($value)) ) {
@@ -175,7 +175,7 @@ function countFilledFieldsInArray($array): int {
 /**
  * @return array{type:string,message:string}|null
  */
-function processAppointmentsCsvFile(): array|null {
+function flz_est_process_appointments_csv_file(): array|null {
 	try {
 		$is_submission = isset( $_POST['submit_csv'] );
 		$is_confirmation = isset( $_POST['confirm_csv_import'] );
@@ -373,8 +373,8 @@ function flzest_appointment_csv_proof_key(): string {
 }
 
 
-function createAppointments(): void {
-	$slots = getAppointmentsSlots();
+function flz_est_create_appointments(): void {
+	$slots = flz_est_get_appointments_slots();
 	$teachers = FlzEstTeacher::get_all_by();
 	foreach ( $teachers as $teacher ) {
 		$teacher->createTeachersAppointments($slots);
@@ -394,19 +394,19 @@ function flzest_appointments_page(): void {
 function flzest_appointments_page_content(): void {
 	flzest_assert_admin_request();
 	if ( isset( $_POST['newEST'] ) ) {
-		resetAppointments();
+		flz_est_reset_appointments();
 	}
 	if ( isset( $_POST['appointment_empty'] ) ) {
 		$empty_data = map_deep( wp_unslash( $_POST['appointment_empty'] ), 'sanitize_text_field' );
 		$appointment_id = is_array( $empty_data ) && isset( $empty_data['id'] ) ? absint( $empty_data['id'] ) : 0;
-		empty_appointment( $appointment_id );
+		flz_est_empty_appointment( $appointment_id );
 
 	}
 	flzest_confirm_appointment_manually();
 	$appointment_bulk_notice = flzest_process_bulk_unconfirmed_appointments();
-	$appointment_csv_notice = processAppointmentsCsvFile();
+	$appointment_csv_notice = flz_est_process_appointments_csv_file();
 	$appointment_csv_stage_ready = FlzCsvImportStage::exists( 'flzest:appointments', get_current_user_id() );
-	processAppointmentForm();
+	flz_est_process_appointment_form();
 	// show appointment table
 	$appointments = flzEstAppointment::get_all_by();
 	$appointment_table_search = flz_ui_admin_filter_text( 'table_search' );
@@ -536,7 +536,7 @@ function flzest_export_appointments_csv(): void
 	}
 }
 
-function empty_appointment( int $appointment_id ) {
+function flz_est_empty_appointment( int $appointment_id ) {
 	$appointment = FlzEstAppointment::get_by_id( $appointment_id );
 	if ( ! $appointment instanceof FlzEstAppointment ) {
 		throw new UnexpectedValueException( 'Der zu leerende Termin wurde nicht gefunden.' );
@@ -551,7 +551,7 @@ function empty_appointment( int $appointment_id ) {
 	if ( flzest_waitlist_enabled() && $appointment->getTeacher() instanceof FlzEstTeacher ) {
 		$promoted = flzest_promote_waitlist_for_teacher( (int) $appointment->getTeacher()->id );
 		if ( $promoted instanceof FlzEstAppointment ) {
-			sendMails( $promoted );
+			flz_est_send_mails( $promoted );
 		}
 	}
 	echo "<script>alert('Termin erfolgreich geleert!');</script>";

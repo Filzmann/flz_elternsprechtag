@@ -51,7 +51,7 @@ namespace {
 		}
 	}
 	require dirname(__DIR__) . '/includes/time-slots.php';
-	function getAppointmentsSlots() {
+	function flz_est_get_appointments_slots() {
 		$value = static fn($name) => FlzEstSetting::get_by_fields(array('name' => $name))->value;
 		return flzest_build_appointment_slots($value('NextParentsDay'), $value('ParentsDayBegin'), $value('ParentsDayEnd'), (int) $value('SlotLength'));
 	}

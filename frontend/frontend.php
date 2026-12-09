@@ -20,7 +20,7 @@ function flzest_probeunterricht_form( $atts ): false|string {
 			);
 			if ( $cancel_result['cancelled'] && $cancel_result['promoted'] instanceof FlzEstAppointment ) {
 				try {
-					sendMails( $cancel_result['promoted'] );
+					flz_est_send_mails( $cancel_result['promoted'] );
 				} catch ( Throwable $mail_error ) {
 					flzest_log_error( $mail_error, 'Versenden der Mails nach Wartelisten-Beförderung' );
 				}
@@ -73,14 +73,14 @@ function flzest_probeunterricht_form( $atts ): false|string {
 		}
 
 		if ( isset( $_POST['appointment'] ) ) {
-			$selected = setAppointment( $selected, absint( wp_unslash( $_POST['appointment'] ) ) );
+			$selected = flz_est_set_appointment( $selected, absint( wp_unslash( $_POST['appointment'] ) ) );
 		}
 		if ( isset( $_POST['parent'] ) ) {
 			$parent_data = map_deep( wp_unslash( $_POST['parent'] ), 'sanitize_text_field' );
 			if ( ! is_array( $parent_data ) ) {
 				throw new UnexpectedValueException( 'Die Elternangaben besitzen kein gültiges Array-Format.' );
 			}
-			$selected = setParent( $selected, $parent_data );
+			$selected = flz_est_set_parent( $selected, $parent_data );
 		}
 
 		if ( empty( $selected->errors() ) ) {
@@ -91,8 +91,8 @@ function flzest_probeunterricht_form( $atts ): false|string {
 			flzest_persist_booking( $selected );
 
 			try {
-				sendMails( $selected );
-				redirectToThankYouPage( $atts );
+				flz_est_send_mails( $selected );
+				flz_est_redirect_to_thank_you_page( $atts );
 			} catch ( Throwable $mail_error ) {
 				flzest_log_error( $mail_error, 'Versenden der Buchungs-E-Mails nach gespeicherter Terminbuchung' );
 				return '<p class="flz-est-error">Der Termin wurde gespeichert, aber mindestens eine E-Mail konnte nicht versendet werden. Bitte kontaktieren Sie die Schule.</p>';
@@ -208,7 +208,7 @@ function flzest_send_html_mail_with_plaintext_fallback( string $to, string $subj
 	}
 }
 
-function sendMails( FlzEstAppointment $selected ): void {
+function flz_est_send_mails( FlzEstAppointment $selected ): void {
 	if (!$selected->teacher instanceof FlzEstTeacher || !$selected->parent instanceof FlzEstParent) {
 		throw new UnexpectedValueException('Für den E-Mail-Versand fehlen Lehrkraft oder Elterndatensatz.');
 	}
@@ -332,7 +332,7 @@ function flzest_send_unconfirmed_booking_lifecycle_mail( FlzEstAppointment $appo
 /**
  * @throws ReflectionException
  */
-function getUnbookedAppointmentsByTeacherId($teacher_id): array {
+function flz_est_get_unbooked_appointments_by_teacher_id($teacher_id): array {
 	return flzEstAppointment::get_all_by(
 		[
 			'teacher_id' => absint( $teacher_id ),
@@ -343,7 +343,7 @@ function getUnbookedAppointmentsByTeacherId($teacher_id): array {
 /**
  * @throws ReflectionException
  */
-function setAppointment( $selected, int $selected_appointment_id ): flzEstAppointment {
+function flz_est_set_appointment( $selected, int $selected_appointment_id ): flzEstAppointment {
 
 	// if change of teacher or appointment after parent data is already given
 	$parent=$selected->parent??null;
@@ -356,7 +356,7 @@ function setAppointment( $selected, int $selected_appointment_id ): flzEstAppoin
 }
 
 
-function setParent( $selected, array $parent_data ): flzEstAppointment {
+function flz_est_set_parent( $selected, array $parent_data ): flzEstAppointment {
 	$parent=$selected->parent??new FlzEstParent();
 	$parent->assignPostData(
 		$parent_data,
@@ -366,7 +366,7 @@ function setParent( $selected, array $parent_data ): flzEstAppointment {
 	return $selected;
 }
 
-#[NoReturn] function redirectToThankYouPage( $atts ): void {
+#[NoReturn] function flz_est_redirect_to_thank_you_page( $atts ): void {
 	$thank_you_page_id  = intval( $atts['danke'] );
 	$thank_you_page_url = get_permalink( $thank_you_page_id );
 	if ( ! is_string( $thank_you_page_url ) || ! wp_safe_redirect( $thank_you_page_url ) ) {
@@ -423,7 +423,7 @@ function flzest_render_step2( FlzEstAppointment $selected ): string {
 		'frontend-step2',
 		array(
 			'selected' => $selected,
-			'appointments' => getUnbookedAppointmentsByTeacherId( $selected->teacher->id ),
+			'appointments' => flz_est_get_unbooked_appointments_by_teacher_id( $selected->teacher->id ),
 		)
 	);
 }

@@ -4,7 +4,7 @@ Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,9 @@ Yes. All texts and data models are organization-neutral.
 * Parent self-service cancellation via signed link
 * Read-only REST API v1 (`flz/v1/elternsprechtag`)
 * Text domain loaded on `init`, POT catalog included
+
+= 1.2.1 =
+* Prefix contract fixed: 15 previously unprefixed global functions (e.g. `sendMails`, `setParent`, `redirectToThankYouPage`) and one global constant now carry the derived `flz_est_` prefix, so they can no longer collide with other plugins ("Cannot redeclare"). No behavior change.
 
 = 1.2.0 =
 * Stable release after 1.2.0-rc.15

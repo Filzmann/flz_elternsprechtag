@@ -135,7 +135,7 @@ function flzest_run_unconfirmed_booking_release(): array
 					if ( flzest_waitlist_enabled() && $released->getTeacher() instanceof FlzEstTeacher ) {
 						$promoted = flzest_promote_waitlist_for_teacher( (int) $released->getTeacher()->id );
 						if ( $promoted instanceof FlzEstAppointment ) {
-							sendMails( $promoted );
+							flz_est_send_mails( $promoted );
 						}
 					}
 				}

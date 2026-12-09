@@ -18,7 +18,7 @@ flzest_demo_check(count($teachers) === 3 && count($parents) === 2 && count($appo
 foreach (array_merge($teachers, $parents) as $person) {
 	flzest_demo_check(str_ends_with($person->email, '@example.test'), 'Non-synthetic address.');
 }
-$slots = getAppointmentsSlots();
+$slots = flz_est_get_appointments_slots();
 $expected = array_column($slots, 'start');
 foreach ($appointments as $appointment) {
 	flzest_demo_check(in_array($appointment->start, $expected, true), 'Slot timezone mismatch.');

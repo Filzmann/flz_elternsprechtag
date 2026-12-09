@@ -433,7 +433,7 @@ function flzest_ensure_demo_teacher( array &$teacher_data ): FlzEstTeacher
 
 function flzest_ensure_teacher_slots( FlzEstTeacher $teacher ): void
 {
-	foreach ( getAppointmentsSlots() as $slot ) {
+	foreach ( flz_est_get_appointments_slots() as $slot ) {
 		if ( flzEstAppointment::get_by_fields( array( 'teacher_id' => (int) $teacher->id, 'start' => (int) $slot['start'] ) ) instanceof flzEstAppointment ) {
 			continue;
 		}
@@ -451,7 +451,7 @@ function flzest_ensure_teacher_slots( FlzEstTeacher $teacher ): void
 
 function flzest_book_first_free_demo_slot( FlzEstTeacher $teacher, int $index ): bool
 {
-	$slots = getAppointmentsSlots();
+	$slots = flz_est_get_appointments_slots();
 	if ( empty( $slots ) ) {
 		return false;
 	}
