@@ -6,13 +6,6 @@ ergänzt.
 
 ## Unreleased
 
-- Review-Runde 2 (wordpress.org): Deklarationen auf den einheitlichen Präfix
-  `flzest_`/`FLZEST_` vereinheitlicht (Namespace `flzest`; Tabellen- und
-  Capability-Namen bleiben aus Bestandsgründen `flz_est*`), Template-Variablen
-  präfixiert, `load_plugin_textdomain()` entfernt (Directory-Plugins laden
-  Übersetzungen seit WP 4.6 automatisch), vendored `flz_db_objects` protokolliert
-  via `wp_trigger_error()` statt direktem PHP-Logging.
-
 - Warteliste (Einstellung `WaitlistEnabled`, Standard aus): Bei belegtem Termin kann
   das Elternformular auf die Warteliste setzen; frei werdende Termine (Stornierung,
   Admin-Leerung, automatische Freigabe) werden automatisch an den ältesten
@@ -26,6 +19,15 @@ ergänzt.
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
+
+## 1.2.4 (2026-12-09)
+
+- Review-Runde 2 (wordpress.org): Deklarationen auf den einheitlichen Präfix
+  `flzest_`/`FLZEST_` vereinheitlicht (Namespace `flzest`; Tabellen- und
+  Capability-Namen bleiben aus Bestandsgründen `flz_est*`), Template-Variablen
+  präfixiert, `load_plugin_textdomain()` entfernt (Directory-Plugins laden
+  Übersetzungen seit WP 4.6 automatisch), vendored `flz_db_objects` protokolliert
+  via `wp_trigger_error()` statt direktem PHP-Logging.
 
 ## 1.2.3 (2026-12-09)
 
