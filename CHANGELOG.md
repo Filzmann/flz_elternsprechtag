@@ -20,6 +20,17 @@ ergänzt.
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
 
+## 1.2.6 (2026-12-16)
+
+- Review-Runde 4 (wordpress.org): Aktivierungs-Fatal gefixt (doppelt backtick-quotete
+  Tabellennamen an wpdb-Zeilenmethoden; `validated_table_name_plain()` reicht den
+  nackten Namen weiter). Alle Template-Echos escaped über
+  `wp_kses(..., flzlib_ui_components_kses_allowed_html())` mit dokumentierter
+  Allowlist (Formular-Controls + Inline-SVG, Event-Handler bleiben verboten).
+  Geteilte vendored Libraries auf 6-Zeichen-Präfix `flzlib_` umbenannt.
+  Verifiziert per Clean Install (WP_DEBUG=true): Aktivierung fehler- und
+  ausgabefrei, alle Tabellen angelegt, Plugin Check 0 Errors.
+
 ## 1.2.5 (2026-12-09)
 
 - - Review round 3 (wordpress.org): `esc_sql()`-Markierung aller intern validierten Tabellennamen (Migrator, Privacy, Model), Nonce-Hinweise an read-only GET-Stellen und signierten Token-Links per `phpcs:ignore` dokumentiert, `WordPress.DB.DirectDatabaseQuery`-Hinweise mit Begründung unterdrückt, vendored Libs aktualisiert (`flz_db_objects` 2.1.2, `flz_ui_components` 0.2.1-rc.4). PCP-Scan (alle Kategorien): 0 Errors, 44 Warnings (nur strukturelle Präfix-Hinweise der vendored Libs).
