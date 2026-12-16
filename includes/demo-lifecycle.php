@@ -62,7 +62,7 @@ function flzest_remove_demo_content(): array {
 function flzest_demo_lifecycle(bool $remove): array {
 	global $wpdb;
 	try {
-		return flz_db_objects\FlzDbTransaction::run(
+		return flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($remove, $wpdb): array {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Interner, vorbereiteter Datenbankzugriff; Tabellennamen validiert, Werte per prepare() gebunden.
 				$raw = $wpdb->get_var($wpdb->prepare('SELECT option_value FROM %i WHERE option_name = %s FOR UPDATE', $wpdb->options, 'flzest_demo_manifest'));

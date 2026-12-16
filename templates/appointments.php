@@ -1,6 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
-$flzest_ui = flz_ui();
+$flzest_ui = flzlib_ui();
 $flzest_parent_gender_options = array(
 	'm' => 'Herr',
 	'f' => 'Frau',
@@ -151,15 +151,15 @@ $flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointmen
 <div class="wrap">
 	<h1>Elternsprechtag</h1>
 	<?php if ( ! empty( $flzest_appointment_csv_notice ) ) : ?>
-		<?php echo $flzest_ui->notice( $flzest_appointment_csv_notice['message'], $flzest_appointment_csv_notice['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+		<?php echo wp_kses($flzest_ui->notice( $flzest_appointment_csv_notice['message'], $flzest_appointment_csv_notice['type'] ), flzlib_ui_components_kses_allowed_html()); ?>
 	<?php endif; ?>
 		<?php if ( ! empty( $flzest_appointment_bulk_notice ) ) : ?>
-			<?php echo $flzest_ui->notice( $flzest_appointment_bulk_notice['message'], $flzest_appointment_bulk_notice['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+			<?php echo wp_kses($flzest_ui->notice( $flzest_appointment_bulk_notice['message'], $flzest_appointment_bulk_notice['type'] ), flzlib_ui_components_kses_allowed_html()); ?>
 		<?php endif; ?>
 	<?php if ( $flzest_appointment_csv_stage_ready ) : ?>
-		<?php echo $flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action', 'hidden' => array( 'confirm_csv_import' => '1' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
-			<?php echo $flzest_ui->button_save( array( 'label' => 'Geprüfte Termin-CSV jetzt importieren', 'hide_label' => false, 'confirm' => 'Die geprüfte Termin-CSV jetzt importieren? Die Daten werden danach aus der Zwischenablage gelöscht.' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-		<?php echo $flzest_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
+		<?php echo wp_kses($flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action', 'hidden' => array( 'confirm_csv_import' => '1' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
+			<?php echo wp_kses($flzest_ui->button_save( array( 'label' => 'Geprüfte Termin-CSV jetzt importieren', 'hide_label' => false, 'confirm' => 'Die geprüfte Termin-CSV jetzt importieren? Die Daten werden danach aus der Zwischenablage gelöscht.' ) ), flzlib_ui_components_kses_allowed_html()); ?>
+		<?php echo wp_kses($flzest_ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
 	<?php endif; ?>
 	<div>
 		<h2>Neuen Elternsprechtag vorbereiten</h2>
@@ -170,7 +170,7 @@ $flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointmen
 		} else {
 			?>
 			<p>
-				Der nächste Elternsprechtag findet am <?php echo esc_html( flz_ui_format_date( FlzEstSetting::get_value_by_name( 'NextParentsDay' ), FlzEstSetting::get_value_by_name( 'NextParentsDay' ) ) ); ?>
+				Der nächste Elternsprechtag findet am <?php echo esc_html( flzlib_ui_format_date( FlzEstSetting::get_value_by_name( 'NextParentsDay' ), FlzEstSetting::get_value_by_name( 'NextParentsDay' ) ) ); ?>
 				von <?php echo esc_html( FlzEstSetting::get_value_by_name( 'ParentsDayBegin' ) ); ?> Uhr
 				bis <?php echo esc_html( FlzEstSetting::get_value_by_name( 'ParentsDayEnd' ) ); ?> Uhr statt.
 			</p>
@@ -178,23 +178,23 @@ $flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointmen
 				Bitte überprüfen Sie diese Einstellungen im Bereich <a href="?page=flzest_settings">"Einstellungen"</a> und passen Sie diese ggf. an bevor Sie mit dem nächsten Schritt fortfahren.<br/>
 				Des Weiteren sollte die Liste der <a href="?page=flzest_teachers">Lehrer:innen</a> auf Vollständigkeit überprüft werden.
 			</p>
-			<?php echo $flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
-				<?php echo $flzest_ui->button_reset( array( 'label' => 'Neuen Elternsprechtag vorbereiten', 'confirm' => 'Achtung! Sie sind dabei, alle Buchungen zurückzusetzen. Ist das erwünscht?', 'attrs' => array( 'name' => 'newEST', 'id' => 'newEST' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-			<?php echo $flzest_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
-				<?php echo $flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action', 'attrs' => array( 'id' => 'flzest-appointment-bulk-form' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
+			<?php echo wp_kses($flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action' ) ), flzlib_ui_components_kses_allowed_html()); ?>
+				<?php echo wp_kses($flzest_ui->button_reset( array( 'label' => 'Neuen Elternsprechtag vorbereiten', 'confirm' => 'Achtung! Sie sind dabei, alle Buchungen zurückzusetzen. Ist das erwünscht?', 'attrs' => array( 'name' => 'newEST', 'id' => 'newEST' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
+			<?php echo wp_kses($flzest_ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
+				<?php echo wp_kses($flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action', 'attrs' => array( 'id' => 'flzest-appointment-bulk-form' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
 					<p>
-						<?php echo $flzest_ui->button_save( array( 'label' => 'Markierte Buchungen bestätigen', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten unbestätigten Buchungen jetzt bestätigen?', 'attrs' => array( 'name' => 'appointment_bulk_action', 'value' => 'confirm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-						<?php echo $flzest_ui->button_delete( array( 'label' => 'Markierte Buchungen löschen', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten unbestätigten Buchungen löschen? Die Termine werden wieder freigegeben.', 'attrs' => array( 'name' => 'appointment_bulk_action', 'value' => 'delete' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+						<?php echo wp_kses($flzest_ui->button_save( array( 'label' => 'Markierte Buchungen bestätigen', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten unbestätigten Buchungen jetzt bestätigen?', 'attrs' => array( 'name' => 'appointment_bulk_action', 'value' => 'confirm' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
+						<?php echo wp_kses($flzest_ui->button_delete( array( 'label' => 'Markierte Buchungen löschen', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten unbestätigten Buchungen löschen? Die Termine werden wieder freigegeben.', 'attrs' => array( 'name' => 'appointment_bulk_action', 'value' => 'delete' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
 					</p>
-				<?php echo $flzest_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
+				<?php echo wp_kses($flzest_ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
 			<table id="appointmentTable" class="widefat striped flz-ui-admin-table flz-ui-admin-table--compact">
 				<thead>
 					<tr>
-						<th><?php echo $flzest_appointment_sort_link( 'Beginn', 'start' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
-						<th><?php echo $flzest_appointment_sort_link( 'Ende', 'end' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
+						<th><?php echo wp_kses($flzest_appointment_sort_link( 'Beginn', 'start' ), flzlib_ui_components_kses_allowed_html()); ?></th>
+						<th><?php echo wp_kses($flzest_appointment_sort_link( 'Ende', 'end' ), flzlib_ui_components_kses_allowed_html()); ?></th>
 						<th>
 							<div class="flz-ui-table-head">
-								<?php echo $flzest_appointment_sort_link( 'Lehrkraft', 'teacher' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?>
+								<?php echo wp_kses($flzest_appointment_sort_link( 'Lehrkraft', 'teacher' ), flzlib_ui_components_kses_allowed_html()); ?>
 								<form method="get" class="flz-ui-table-filter-form">
 									<input type="hidden" name="page" value="flzest_appointments" />
 									<input type="hidden" name="orderby" value="<?php echo esc_attr( $flzest_appointment_orderby ); ?>" />
@@ -205,14 +205,14 @@ $flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointmen
 									<?php if ( 'all' !== $flzest_appointment_confirmation_filter ) : ?>
 										<input type="hidden" name="confirmation_filter" value="<?php echo esc_attr( $flzest_appointment_confirmation_filter ); ?>" />
 									<?php endif; ?>
-									<?php echo $flzest_ui->input( 'text', array( 'name' => 'table_search', 'id' => 'flzest-table-search', 'label' => 'Termintabelle filtern', 'value' => $flzest_appointment_table_search, 'placeholder' => 'Alle Spalten durchsuchen' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-									<?php echo $flzest_ui->button_filter( array( 'label' => 'Tabelle filtern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+									<?php echo wp_kses($flzest_ui->input( 'text', array( 'name' => 'table_search', 'id' => 'flzest-table-search', 'label' => 'Termintabelle filtern', 'value' => $flzest_appointment_table_search, 'placeholder' => 'Alle Spalten durchsuchen' ) ), flzlib_ui_components_kses_allowed_html()); ?>
+									<?php echo wp_kses($flzest_ui->button_filter( array( 'label' => 'Tabelle filtern' ) ), flzlib_ui_components_kses_allowed_html()); ?>
 								</form>
 							</div>
 						</th>
 						<th>
 							<div class="flz-ui-table-head">
-								<?php echo $flzest_appointment_sort_link( 'Elternteil', 'parent' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?>
+								<?php echo wp_kses($flzest_appointment_sort_link( 'Elternteil', 'parent' ), flzlib_ui_components_kses_allowed_html()); ?>
 								<form method="get" class="flz-ui-table-filter-form">
 									<input type="hidden" name="page" value="flzest_appointments" />
 									<input type="hidden" name="orderby" value="<?php echo esc_attr( $flzest_appointment_orderby ); ?>" />
@@ -220,9 +220,9 @@ $flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointmen
 									<?php if ( '' !== $flzest_appointment_table_search ) : ?>
 										<input type="hidden" name="table_search" value="<?php echo esc_attr( $flzest_appointment_table_search ); ?>" />
 									<?php endif; ?>
-									<?php echo $flzest_ui->field( array( 'type' => 'select', 'name' => 'booking_filter', 'label' => 'Belegung filtern', 'value' => $flzest_appointment_booking_filter, 'options' => array( 'all' => 'alle', 'booked' => 'belegt', 'free' => 'frei' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-									<?php echo $flzest_ui->field( array( 'type' => 'select', 'name' => 'confirmation_filter', 'label' => 'Bestätigung filtern', 'value' => $flzest_appointment_confirmation_filter, 'options' => array( 'all' => 'alle', 'confirmed' => 'bestätigt', 'unconfirmed' => 'nicht bestätigt' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-									<?php echo $flzest_ui->button_filter( array( 'label' => 'Terminstatus filtern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+									<?php echo wp_kses($flzest_ui->field( array( 'type' => 'select', 'name' => 'booking_filter', 'label' => 'Belegung filtern', 'value' => $flzest_appointment_booking_filter, 'options' => array( 'all' => 'alle', 'booked' => 'belegt', 'free' => 'frei' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
+									<?php echo wp_kses($flzest_ui->field( array( 'type' => 'select', 'name' => 'confirmation_filter', 'label' => 'Bestätigung filtern', 'value' => $flzest_appointment_confirmation_filter, 'options' => array( 'all' => 'alle', 'confirmed' => 'bestätigt', 'unconfirmed' => 'nicht bestätigt' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
+									<?php echo wp_kses($flzest_ui->button_filter( array( 'label' => 'Terminstatus filtern' ) ), flzlib_ui_components_kses_allowed_html()); ?>
 								</form>
 							</div>
 						</th>
@@ -231,13 +231,13 @@ $flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointmen
 				</thead>
 				<tbody>
 					<?php foreach ( $flzest_appointments as $flzest_row_index => $flzest_appointment ) : ?>
-						<?php echo $flzest_appointment_row( $flzest_appointment, $flzest_row_index ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile. ?>
+						<?php echo wp_kses($flzest_appointment_row( $flzest_appointment, $flzest_row_index ), flzlib_ui_components_kses_allowed_html()); ?>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
 			<?php if ( '' !== $flzest_appointment_table_search || 'all' !== $flzest_appointment_booking_filter || 'all' !== $flzest_appointment_confirmation_filter ) : ?>
 				<p>
-					<?php echo $flzest_ui->button( array( 'href' => admin_url( 'admin.php?page=flzest_appointments' ), 'label' => 'Filter zurücksetzen', 'variant' => 'secondary' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($flzest_ui->button( array( 'href' => admin_url( 'admin.php?page=flzest_appointments' ), 'label' => 'Filter zurücksetzen', 'variant' => 'secondary' ) ), flzlib_ui_components_kses_allowed_html()); ?>
 				</p>
 			<?php endif; ?>
 			<?php
@@ -246,7 +246,7 @@ $flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointmen
 	</div>
 	<?php
 	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die CSV-Komponente inklusive URL, Labels und Formularfeldern.
-	echo $flzest_ui->csv_panel( array( 'title' => 'Buchungen und Termine CSV', 'description' => 'Vollständiger Snapshot aller freien und belegten Termine. Die Datei wird zunächst geprüft und anschließend mit einem separaten Bestätigungsschritt importiert. Die geprüften Daten werden nach 15 Minuten automatisch verworfen.', 'format' => 'Datensatz-ID; teacher_email; start_timestamp; end_timestamp; parent_*; student_*; gdpr_checked; confirmed', 'format_description' => '<strong>Datensatz-ID</strong>: dauerhafte Kennung, bitte unverändert lassen. <strong>teacher_email</strong>: Lehrkraft. <strong>start_timestamp / end_timestamp</strong>: Unix-Zeitstempel. <strong>parent_* / student_*</strong>: Angaben zur buchenden Person bzw. zum Kind. <strong>gdpr_checked</strong>: yes; <strong>confirmed</strong>: 1 = ja, 0 = nein.', 'export' => array( 'href' => $flzest_appointment_csv_export_url, 'label' => 'Buchungen-CSV herunterladen' ), 'upload' => array( 'nonce' => 'flzest_admin_action', 'file_name' => 'appointments-csv', 'file_id' => 'appointments-csv', 'button_label' => 'Termin-CSV prüfen', 'button' => array( 'hide_label' => false ), 'submit_name' => 'submit_csv' ) ) );
+	echo wp_kses($flzest_ui->csv_panel( array( 'title' => 'Buchungen und Termine CSV', 'description' => 'Vollständiger Snapshot aller freien und belegten Termine. Die Datei wird zunächst geprüft und anschließend mit einem separaten Bestätigungsschritt importiert. Die geprüften Daten werden nach 15 Minuten automatisch verworfen.', 'format' => 'Datensatz-ID; teacher_email; start_timestamp; end_timestamp; parent_*; student_*; gdpr_checked; confirmed', 'format_description' => '<strong>Datensatz-ID</strong>: dauerhafte Kennung, bitte unverändert lassen. <strong>teacher_email</strong>: Lehrkraft. <strong>start_timestamp / end_timestamp</strong>: Unix-Zeitstempel. <strong>parent_* / student_*</strong>: Angaben zur buchenden Person bzw. zum Kind. <strong>gdpr_checked</strong>: yes; <strong>confirmed</strong>: 1 = ja, 0 = nein.', 'export' => array( 'href' => $flzest_appointment_csv_export_url, 'label' => 'Buchungen-CSV herunterladen' ), 'upload' => array( 'nonce' => 'flzest_admin_action', 'file_name' => 'appointments-csv', 'file_id' => 'appointments-csv', 'button_label' => 'Termin-CSV prüfen', 'button' => array( 'hide_label' => false ), 'submit_name' => 'submit_csv' ) ) ), flzlib_ui_components_kses_allowed_html());
 	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 	?>
 </div>

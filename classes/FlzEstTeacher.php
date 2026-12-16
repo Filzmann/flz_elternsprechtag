@@ -65,7 +65,7 @@ class FlzEstTeacher extends FlzPerson
 		$teachersId = static::last_insert_id();
 		$teacher=FlzEstTeacher::get_by_id($teachersId);
 		if ( ! $teacher instanceof FlzEstTeacher ) {
-			throw flz_db_objects\FlzDbObjectsException::invalid_model_state(
+			throw flzlib_db_objects\FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Die neu eingefügte Lehrkraft mit ID ' . $teachersId . ' konnte nicht erneut geladen werden.'
 			);

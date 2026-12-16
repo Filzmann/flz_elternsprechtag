@@ -3,8 +3,8 @@
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 defined( 'ABSPATH' ) || exit;
-use flz_db_objects\FlzDbObject;
-use flz_db_objects\FlzDbObjectsException;
+use flzlib_db_objects\FlzlibDbObject;
+use flzlib_db_objects\FlzlibDbObjectsException;
 
 require_once( "FlzEstTeacher.php" );
 require_once( "FlzEstEstParent.php" );
@@ -14,7 +14,7 @@ class FlzEstAppointmentUnavailableException extends RuntimeException
 {
 }
 
-class flzEstAppointment extends FlzDbObject
+class flzEstAppointment extends FlzlibDbObject
 {
 	public int|null $start;
 	public int|null $end;
@@ -95,7 +95,7 @@ class flzEstAppointment extends FlzDbObject
 				function_exists( 'wp_timezone' ) ? wp_timezone() : null
 			);
 		} catch ( UnexpectedValueException $error ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Datum und Startzeit konnten nicht in einen Zeitstempel umgewandelt werden.'
 			);
@@ -119,7 +119,7 @@ class flzEstAppointment extends FlzDbObject
 	protected function prepareDataForSaving(): array {
 		$this->record_uuid ??= wp_generate_uuid4();
 		if ( $this->teacher === null || $this->teacher->id === null || $this->start === null || $this->end === null ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Lehrkraft, Beginn und Ende müssen vor dem Speichern gesetzt sein.'
 			);
@@ -146,7 +146,7 @@ class flzEstAppointment extends FlzDbObject
 		global $wpdb;
 
 		if ( empty( $this->id ) || empty( $this->parent?->id ) ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Termin und Elterndatensatz müssen vor der Reservierung gespeichert sein.'
 			);
@@ -164,7 +164,7 @@ class flzEstAppointment extends FlzDbObject
 				)
 			);
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Atomares Reservieren eines Elternsprechtagstermins',
 				$table,
 				$error
@@ -172,7 +172,7 @@ class flzEstAppointment extends FlzDbObject
 		}
 
 		if ( false === $result ) {
-			throw FlzDbObjectsException::database(
+			throw FlzlibDbObjectsException::database(
 				'Atomares Reservieren eines Elternsprechtagstermins',
 				$table,
 				(string) $wpdb->last_error
@@ -182,7 +182,7 @@ class flzEstAppointment extends FlzDbObject
 			throw new FlzEstAppointmentUnavailableException( 'Der Termin ist nicht mehr frei.' );
 		}
 		if ( 1 !== $result ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Die Reservierung hat unerwartet mehr als einen Termin verändert.'
 			);
@@ -196,7 +196,7 @@ class flzEstAppointment extends FlzDbObject
 		global $wpdb;
 
 		if ( empty( $this->id ) ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Ein ungespeicherter Termin kann nicht gesperrt werden.'
 			);
@@ -209,7 +209,7 @@ class flzEstAppointment extends FlzDbObject
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Query wurde unmittelbar zuvor mit fester interner Tabelle vorbereitet.
 			$locked_id = $wpdb->get_var( $query );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Sperren eines Elternsprechtagstermins für den CSV-Import',
 				$table,
 				$error
@@ -217,7 +217,7 @@ class flzEstAppointment extends FlzDbObject
 		}
 
 		if ( (int) $locked_id !== $this->id ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Der zu importierende Termin existiert nicht mehr.'
 			);
@@ -245,10 +245,10 @@ class flzEstAppointment extends FlzDbObject
 	public function activate($token): string
 	{
 		if ( $this->activate_if_valid( $token ) ) {
-			return flz_ui()->notice( 'Der Termin wurde bestätigt. Sie können das Fenster jetzt schließen!', 'success' );
+			return flzlib_ui()->notice( 'Der Termin wurde bestätigt. Sie können das Fenster jetzt schließen!', 'success' );
 		}
 
-		return flz_ui()->notice( 'Fehler bei der Bestätigung. Bitte Link nochmal testen oder Termin erneut registrieren.', 'error' );
+		return flzlib_ui()->notice( 'Fehler bei der Bestätigung. Bitte Link nochmal testen oder Termin erneut registrieren.', 'error' );
 	}
 
 	public function activate_if_valid( $token ): bool

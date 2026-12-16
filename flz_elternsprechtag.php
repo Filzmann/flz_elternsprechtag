@@ -13,7 +13,7 @@ namespace flzest;
 
 defined( 'ABSPATH' ) || exit;
 
-// Vendored Shared-Libraries (flz_db_objects, flz_ui_components) aus lib/ laden,
+// Vendored Shared-Libraries (flzlib_db_objects, flzlib_ui_components) aus lib/ laden,
 // sofern nicht bereits eine andere Kopie aktiv ist. Self-contained: kein
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
@@ -24,17 +24,17 @@ const FLZEST_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZEST_MIN_UI_COMPONENTS_VERSION = '0.2.1-rc.3';
 
 function flzest_dependencies_available(): bool {
-	return defined( 'FLZ_DB_OBJECTS_VERSION' )
-		&& version_compare( FLZ_DB_OBJECTS_VERSION, FLZEST_MIN_DB_OBJECTS_VERSION, '>=' )
-		&& class_exists( 'flz_db_objects\\FlzDbObject' )
-		&& defined( 'FLZ_UI_COMPONENTS_VERSION' )
-		&& version_compare( FLZ_UI_COMPONENTS_VERSION, FLZEST_MIN_UI_COMPONENTS_VERSION, '>=' )
-		&& function_exists( 'flz_ui' );
+	return defined( 'FLZLIB_DB_OBJECTS_VERSION' )
+		&& version_compare( FLZLIB_DB_OBJECTS_VERSION, FLZEST_MIN_DB_OBJECTS_VERSION, '>=' )
+		&& class_exists( 'flzlib_db_objects\\FlzlibDbObject' )
+		&& defined( 'FLZLIB_UI_COMPONENTS_VERSION' )
+		&& version_compare( FLZLIB_UI_COMPONENTS_VERSION, FLZEST_MIN_UI_COMPONENTS_VERSION, '>=' )
+		&& function_exists( 'flzlib_ui' );
 }
 
 function flzest_dependency_notice(): void {
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__( 'flz_elternsprechtag benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components.', 'flz-elternsprechtag' )
+		. esc_html__( 'flz_elternsprechtag benötigt aktuelle, aktive Versionen von flzlib_db_objects und flzlib_ui_components.', 'flz-elternsprechtag' )
 		. '</p></div>';
 }
 

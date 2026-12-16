@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 const FLZEST_SECONDS_IN_MINUTE = 60;
 
 function flzest_reset_appointments(): void {
-	flz_db_objects\FlzDbTransaction::run(
+	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function (): void {
 			foreach ( flzEstAppointment::get_all_by() as $appointment ) {
 				$appointment->delete();
@@ -39,7 +39,7 @@ function flzest_process_appointment_form(): void
 	$parent_data = isset( $_POST['parent'] )
 		? map_deep( wp_unslash( $_POST['parent'] ), 'sanitize_text_field' )
 		: array();
-	flz_db_objects\FlzDbTransaction::run(
+	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use ( $appointment, $parent_data ): void {
 			if ( flzest_count_filled_fields_in_array( $parent_data ) > 0 ) {
 				$appointment->parent->assignPostData(
@@ -76,7 +76,7 @@ function flzest_confirm_appointment_manually(): void
 		throw new UnexpectedValueException( 'Der zu bestätigende Termin wurde nicht gefunden.' );
 	}
 
-	flz_db_objects\FlzDbTransaction::run(
+	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use ( $appointment_id ): void {
 			$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
 			if ( ! $appointment instanceof FlzEstAppointment ) {
@@ -119,7 +119,7 @@ function flzest_process_bulk_unconfirmed_appointments(): ?array
 	sort( $appointment_ids, SORT_NUMERIC );
 	$changed = 0;
 	$parents = array();
-	flz_db_objects\FlzDbTransaction::run(
+	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use ( $action, $appointment_ids, &$changed, &$parents ): void {
 			foreach ( $appointment_ids as $appointment_id ) {
 				$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
@@ -185,7 +185,7 @@ function flzest_process_appointments_csv_file(): array|null {
 
 		if ( $is_submission ) {
 			$appointment_rows = flzest_parse_appointment_csv(
-				flz_db_objects_read_uploaded_csv( 'appointments-csv', 'Importieren der Elternsprechtagstermine aus CSV', false )
+				flzlib_db_objects_read_uploaded_csv( 'appointments-csv', 'Importieren der Elternsprechtagstermine aus CSV', false )
 			);
 			$plan = flzest_plan_appointment_csv_import( $appointment_rows );
 			$proof_hash = flzest_appointment_csv_proof_hash( $appointment_rows );
@@ -212,7 +212,7 @@ function flzest_process_appointments_csv_file(): array|null {
 			throw new UnexpectedValueException( 'Der geprüfte CSV-Stand passt nicht mehr zum aktuellen Terminbestand. Bitte führen Sie den Dry-Run erneut aus.' );
 		}
 
-		flz_db_objects\FlzDbTransaction::run(
+		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ( $plan, $proof_hash, $appointment_rows ): void {
 				$appointments = array_column( $plan['appointments'], 'appointment' );
 				usort(
@@ -409,7 +409,7 @@ function flzest_appointments_page_content(): void {
 	flzest_process_appointment_form();
 	// show appointment table
 	$flzest_appointments = flzEstAppointment::get_all_by();
-	$flzest_appointment_table_search = flz_ui_admin_filter_text( 'table_search' );
+	$flzest_appointment_table_search = flzlib_ui_admin_filter_text( 'table_search' );
 	$flzest_appointment_booking_filter = isset( $_GET['booking_filter'] ) ? sanitize_key( wp_unslash( $_GET['booking_filter'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	if ( ! in_array( $flzest_appointment_booking_filter, array( 'all', 'booked', 'free' ), true ) ) {
 		$flzest_appointment_booking_filter = 'all';
@@ -417,8 +417,8 @@ function flzest_appointments_page_content(): void {
 	$flzest_appointment_confirmation_filter = flzest_admin_table_confirmation_filter(
 		isset( $_GET['confirmation_filter'] ) ? sanitize_key( wp_unslash( $_GET['confirmation_filter'] ) ) : 'all' // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	);
-	$flzest_appointment_orderby = flz_ui_admin_orderby( array( 'start', 'end', 'teacher', 'parent', 'status' ), 'teacher' );
-	$flzest_appointment_order   = flz_ui_admin_order();
+	$flzest_appointment_orderby = flzlib_ui_admin_orderby( array( 'start', 'end', 'teacher', 'parent', 'status' ), 'teacher' );
+	$flzest_appointment_order   = flzlib_ui_admin_order();
 	$flzest_appointment_base_args = array(
 		'page' => 'flzest_appointments',
 	);
@@ -481,12 +481,12 @@ function flzest_appointments_page_content(): void {
 				'status'  => array( empty( $left->parent ) ? 'frei' : 'belegt', empty( $right->parent ) ? 'frei' : 'belegt' ),
 			);
 
-			$result = flz_ui_admin_compare( $values[ $flzest_appointment_orderby ][0], $values[ $flzest_appointment_orderby ][1], $flzest_appointment_order );
+			$result = flzlib_ui_admin_compare( $values[ $flzest_appointment_orderby ][0], $values[ $flzest_appointment_orderby ][1], $flzest_appointment_order );
 			if ( 0 === $result && 'teacher' === $flzest_appointment_orderby ) {
-				$result = flz_ui_admin_compare( $left_teacher_first_name, $right_teacher_first_name, $flzest_appointment_order );
+				$result = flzlib_ui_admin_compare( $left_teacher_first_name, $right_teacher_first_name, $flzest_appointment_order );
 			}
 			if ( 0 === $result ) {
-				return flz_ui_admin_compare( $left->start, $right->start, 'asc' );
+				return flzlib_ui_admin_compare( $left->start, $right->start, 'asc' );
 			}
 
 			return $result;
@@ -509,7 +509,7 @@ function flzest_export_appointments_csv(): void
 
 	try {
 		$appointments = flzEstAppointment::get_all_by();
-		flz_db_objects_send_csv_download(
+		flzlib_db_objects_send_csv_download(
 			flzest_appointment_csv_header(),
 			array_map(
 				static fn( FlzEstAppointment $appointment ): array => array(

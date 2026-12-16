@@ -7,7 +7,7 @@
     </p>
     <div class="flzest-frontend-form">
         <?php
-	        echo flzest_render_step1( $flzest_selected ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template nutzt flz_ui-Renderer und escaped dynamische Texte selbst.
+	        echo wp_kses(flzest_render_step1( $flzest_selected ), flzlib_ui_components_kses_allowed_html());
         ?>
 
     </div>

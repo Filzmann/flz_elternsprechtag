@@ -2,17 +2,17 @@
 
 defined('ABSPATH') || exit;
 
-$flzest_ui = flz_ui();
+$flzest_ui = flzlib_ui();
 ?>
 <div class="button-group">
 	<h3>
 		Mögliche Termine bei
-		<?php echo esc_html($flzest_selected->teacher->get_gender_as_anrede() . ' ' . $flzest_selected->teacher->name); ?>
+		<?php echo esc_html($flzest_selected->teacher->get_gender_as_anrede() . ' ' . $flzest_selected->teacher->name) ?>
 	</h3>
 	<?php $flzest_teacher_registration_note = trim( (string) ( $flzest_selected->teacher->registration_note ?? '' ) ); ?>
 	<?php if ( '' !== $flzest_teacher_registration_note ) : ?>
 		<div class="flzest-teacher-registration-note">
-			<?php echo wp_kses_post( wpautop( $flzest_teacher_registration_note ) ); ?>
+			<?php echo wp_kses_post( wpautop( $flzest_teacher_registration_note ) ) ?>
 		</div>
 	<?php endif; ?>
 
@@ -22,8 +22,8 @@ $flzest_ui = flz_ui();
 		<?php foreach ($flzest_appointments as $flzest_appointment) : ?>
 			<?php
 			$flzest_time = wp_date('H:i', $flzest_appointment->start);
-			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flz_ui renderer escaped den Button inklusive Label, Icon-Text und Attribute.
-			echo $flzest_ui->button(array(
+			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flzlib_ui renderer escaped den Button inklusive Label, Icon-Text und Attribute.
+			echo wp_kses($flzest_ui->button(array(
 				'label'    => $flzest_time,
 				'type'     => 'submit',
 				'variant'  => 'secondary',
@@ -34,7 +34,7 @@ $flzest_ui = flz_ui();
 					'id'    => 'appointment-' . (int) $flzest_appointment->id,
 					'value' => (string) $flzest_appointment->id,
 				),
-			));
+			)), flzlib_ui_components_kses_allowed_html());
 			// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 			?>
 		<?php endforeach; ?>
@@ -42,5 +42,5 @@ $flzest_ui = flz_ui();
 </div>
 
 <?php if (!empty($flzest_selected->id)) : ?>
-	<?php echo flzest_render_step3($flzest_selected); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template escaped dynamische Texte. ?>
+	<?php echo wp_kses(flzest_render_step3($flzest_selected), flzlib_ui_components_kses_allowed_html()) ?>
 <?php endif; ?>

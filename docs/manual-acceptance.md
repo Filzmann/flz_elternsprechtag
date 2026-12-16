@@ -124,14 +124,14 @@ aktiviert, synthetische Daten (nur `*.example.test`) über WP-CLI geseedet, Prü
 Nicht Teil des 1.2.0-ZIP (erst auf `main` nach dem Tag): REST-API v1, i18n-Loader, Warteliste/Storno.
 Diese wurden separat gegen `main` verifiziert (REST live 200/400; Wartelisten-Integrationstest grün).
 
-## Plugin Check (PCP) — 2026-12-07 (nach Rename flz_wpdb_objects → flz_db_objects erneut gelaufen)
+## Plugin Check (PCP) — 2026-12-07 (nach Rename flz_wpdb_objects → flzlib_db_objects erneut gelaufen)
 
 Offizieller Plugin Check (https://wordpress.org/plugins/plugin-check/) in DDEV (WP 7.1)
 gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_elternsprechtag/second/flz_elternsprechtag-1.2.0.zip`
-ausgeführt: `ddev wp plugin check flz_elternsprechtag --format=json`. Ergebnis: **2 (plugin_header_invalid_requires_plugins x2 — erwartet bis flz_db_objects + flz_ui_components im wordpress.org-Verzeichnis freigegeben sind) ERROR(s)**.
+ausgeführt: `ddev wp plugin check flz_elternsprechtag --format=json`. Ergebnis: **2 (plugin_header_invalid_requires_plugins x2 — erwartet bis flzlib_db_objects + flzlib_ui_components im wordpress.org-Verzeichnis freigegeben sind) ERROR(s)**.
 Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
 $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
-(Header `flz-elternsprechtag`, Code `flz_elternsprechtag`), nach dem Rename flz_wpdb_objects → flz_db_objects (2026-12-07) auch ohne trademarked_term. Details:
+(Header `flz-elternsprechtag`, Code `flz_elternsprechtag`), nach dem Rename flz_wpdb_objects → flzlib_db_objects (2026-12-07) auch ohne trademarked_term. Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 
 ## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08; readme.txt-Korrektur nachgezogen, ZIP neu gebaut und erneut PCP-geprueft: 0 ERRORs / 0 WARNINGs (Textdomain vereinheitlicht), Seiten 200)
@@ -144,8 +144,8 @@ SHA-256 `09d99cf424beaa37239f742a25ac2dfb4b22fff261b3cd02422957a4137199e1` (gege
 38 vendored `lib/`-Dateien gepackt; kein `Requires Plugins`; nur das Hauptfile mit `Plugin Name:`).
 
 Vendoring-Nachweise (neu gegenüber 2026-12-07): `*_dependencies_available()` true ohne
-aktive Infra-Plugins; `FLZ_DB_OBJECTS_VERSION` 2.1.0 / `FLZ_UI_COMPONENTS_VERSION`
-0.2.1-rc.3 aus der vendored Kopie (`FLZ_DB_OBJECTS_EMBEDDED` true); `FLZ_UI_COMPONENTS_URL`
+aktive Infra-Plugins; `FLZLIB_DB_OBJECTS_VERSION` 2.1.0 / `FLZLIB_UI_COMPONENTS_VERSION`
+0.2.1-rc.3 aus der vendored Kopie (`FLZLIB_DB_OBJECTS_EMBEDDED` true); `FLZLIB_UI_COMPONENTS_URL`
 zeigt auf die erstgeladene Kopie (`…/wp-content/plugins/flz_ags/lib/flz_ui_components/`),
 CSS/JS-Assets darunter HTTP 200. PCP 2026-12-08 (plugin-check 2.2.0, aus den exakten ZIPs):
 **0 ERRORs**. Alle drei Fachplugins gemeinsam aktiv: kein Fatal; alle sechs Plugins

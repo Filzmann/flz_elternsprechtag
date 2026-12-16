@@ -26,9 +26,9 @@ function flzest_teachers_page_content(): void
 	flzest_handle_teacher_deletion();
 
 	$flzest_teachers = FlzEstTeacher::get_all_by( order_by: 'name' );
-	$flzest_teacher_search = flz_ui_admin_filter_text( 'table_search' );
-	$flzest_teacher_orderby = flz_ui_admin_orderby( array( 'gender', 'name', 'firstName', 'email' ), 'name' );
-	$flzest_teacher_order = flz_ui_admin_order();
+	$flzest_teacher_search = flzlib_ui_admin_filter_text( 'table_search' );
+	$flzest_teacher_orderby = flzlib_ui_admin_orderby( array( 'gender', 'name', 'firstName', 'email' ), 'name' );
+	$flzest_teacher_order = flzlib_ui_admin_order();
 	$flzest_teacher_base_args = array( 'page' => 'flzest_teachers' );
 	if ( '' !== $flzest_teacher_search ) {
 		$flzest_teacher_base_args['table_search'] = $flzest_teacher_search;
@@ -61,9 +61,9 @@ function flzest_teachers_page_content(): void
 				'email'     => array( (string) $left->email, (string) $right->email ),
 			);
 
-			$result = flz_ui_admin_compare( $values[ $flzest_teacher_orderby ][0], $values[ $flzest_teacher_orderby ][1], $flzest_teacher_order );
+			$result = flzlib_ui_admin_compare( $values[ $flzest_teacher_orderby ][0], $values[ $flzest_teacher_orderby ][1], $flzest_teacher_order );
 			if ( 0 === $result ) {
-				return flz_ui_admin_compare( (string) $left->name, (string) $right->name, 'asc' );
+				return flzlib_ui_admin_compare( (string) $left->name, (string) $right->name, 'asc' );
 			}
 
 			return $result;
@@ -86,7 +86,7 @@ function flzest_export_teachers_csv(): void
 
 	try {
 		$teachers = FlzEstTeacher::get_all_by( order_by: 'name' );
-		flz_db_objects_send_csv_download(
+		flzlib_db_objects_send_csv_download(
 			flzest_teacher_csv_header(),
 			array_map(
 				static fn( FlzEstTeacher $teacher ): array => array(
@@ -129,7 +129,7 @@ function flzest_process_teacher_form(): void
 	if ( null !== $registration_note ) {
 		$teacher->registration_note = $registration_note;
 	}
-	flz_db_objects\FlzDbTransaction::run(
+	flzlib_db_objects\FlzlibDbTransaction::run(
 		static fn() => $teacher->save(),
 		'Speichern einer Lehrkraft mit ihren Elternsprechtagsterminen'
 	);
@@ -147,7 +147,7 @@ function flzest_process_teacher_csv_file(): array|null
 			return null;
 		}
 		if ( $is_submission ) {
-			$teacher_rows = flzest_parse_teacher_csv( flz_db_objects_read_uploaded_csv( 'teacher-csv', 'Importieren der Lehrkräfte-CSV-Datei', false ) );
+			$teacher_rows = flzest_parse_teacher_csv( flzlib_db_objects_read_uploaded_csv( 'teacher-csv', 'Importieren der Lehrkräfte-CSV-Datei', false ) );
 			$plan = flzest_plan_teacher_csv_import( $teacher_rows );
 			$proof_hash = flzest_teacher_csv_proof_hash( $teacher_rows );
 			FlzCsvImportStage::store( 'flzest:teachers', get_current_user_id(), $teacher_rows, $proof_hash, 15 * MINUTE_IN_SECONDS );
@@ -189,7 +189,7 @@ function flzest_process_teacher_csv_file(): array|null
 		$delete_missing_teachers = isset( $_POST['delete_missing_teachers'] );
 		$delete_protected_missing_teacher_ids = flzest_requested_protected_teacher_csv_deletions( $plan );
 
-		flz_db_objects\FlzDbTransaction::run(
+		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ( $plan, $proof_hash, $teacher_rows, $delete_missing_teachers, $delete_protected_missing_teacher_ids ): void {
 				if ( ! hash_equals( $proof_hash, flzest_teacher_csv_proof_hash( $teacher_rows ) ) ) {
 					throw new UnexpectedValueException( 'Der Lehrkräftebestand hat sich seit dem Dry-Run verändert.' );

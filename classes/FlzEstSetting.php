@@ -1,9 +1,9 @@
 <?php
 
 defined( 'ABSPATH' ) || exit;
-use flz_db_objects\FlzDbObject;
+use flzlib_db_objects\FlzlibDbObject;
 
-class FlzEstSetting extends FlzDbObject {
+class FlzEstSetting extends FlzlibDbObject {
 
 	public string $name;
 	public string $value;
@@ -49,7 +49,7 @@ class FlzEstSetting extends FlzDbObject {
 
 	public static function ensure_defaults(): void {
 		$defaults = static::default_values();
-		flz_db_objects\FlzDbTransaction::run(
+		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ( $defaults ): void {
 				foreach ( $defaults as $name => $value ) {
 					if ( static::get_by_fields( array( 'name' => $name ) ) === null ) {

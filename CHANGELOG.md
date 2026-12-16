@@ -37,7 +37,7 @@ ergänzt.
 
 - Review-Fixes (wordpress.org, P0):
   - SQL-Bezeichner (Tabellen-, Spalten-, Schema-Namen) werden zentral in
-    Backticks gequotet (`FlzDbObject::validated_identifier()` +
+    Backticks gequotet (`FlzlibDbObject::validated_identifier()` +
     `quote_schema_identifiers()`); reservierte MySQL-Schlüsselwörter wie
     `start`/`end` als Spaltennamen produzieren sonst auf MySQL einen
     Aktivierungs-Fatal (unquoted `end` in CREATE TABLE).

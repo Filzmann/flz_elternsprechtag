@@ -1,6 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
-$flzest_ui = flz_ui();
+$flzest_ui = flzlib_ui();
 $flzest_gender_options = array(
 	'm' => 'Herr',
 	'f' => 'Frau',
@@ -153,65 +153,65 @@ $flzest_teacher_row = static function ( FlzEstTeacher $flzest_teacher, int $flze
 <div class="wrap">
 	<h1>Lehrpersonal bearbeiten</h1>
 	<?php if ( ! empty( $flzest_teacher_csv_notice ) ) : ?>
-		<?php echo $flzest_ui->notice( $flzest_teacher_csv_notice['message'], $flzest_teacher_csv_notice['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+		<?php echo wp_kses($flzest_ui->notice( $flzest_teacher_csv_notice['message'], $flzest_teacher_csv_notice['type'] ), flzlib_ui_components_kses_allowed_html()) ?>
 	<?php endif; ?>
 	<?php if ( $flzest_teacher_csv_stage_ready ) : ?>
-		<?php echo $flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action', 'hidden' => array( 'confirm_teacher_csv_import' => '1' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		<?php echo wp_kses($flzest_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzest_admin_action', 'hidden' => array( 'confirm_teacher_csv_import' => '1' ) ) ), flzlib_ui_components_kses_allowed_html()) ?>
 			<?php if ( ! empty( $flzest_teacher_csv_notice['deletable_missing'] ) ) : ?>
-				<?php echo $flzest_ui->field( array( 'type' => 'checkbox', 'name' => 'delete_missing_teachers', 'label' => sprintf( '%d löschbare, nicht in der CSV enthaltene Lehrkräfte mitsamt ausschließlich mehr als 30 Tage vergangenen Terminen löschen.', (int) $flzest_teacher_csv_notice['deletable_missing'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo wp_kses($flzest_ui->field( array( 'type' => 'checkbox', 'name' => 'delete_missing_teachers', 'label' => sprintf( '%d löschbare, nicht in der CSV enthaltene Lehrkräfte mitsamt ausschließlich mehr als 30 Tage vergangenen Terminen löschen.', (int) $flzest_teacher_csv_notice['deletable_missing'] ) ) ), flzlib_ui_components_kses_allowed_html()) ?>
 			<?php endif; ?>
 			<?php if ( ! empty( $flzest_teacher_csv_notice['protected_missing_teachers'] ) && is_array( $flzest_teacher_csv_notice['protected_missing_teachers'] ) ) : ?>
 				<fieldset class="flzest-teacher-csv-protected-deletions">
 					<legend>Geschützte Lehrkräfte einschließlich aller ihrer Termine endgültig löschen</legend>
 					<p>Wählen Sie jede Lehrkraft einzeln aus. Nicht ausgewählte geschützte Lehrkräfte bleiben erhalten.</p>
 					<?php foreach ( $flzest_teacher_csv_notice['protected_missing_teachers'] as $flzest_protected_teacher ) : ?>
-						<?php echo $flzest_ui->field( array( 'type' => 'checkbox', 'name' => 'delete_protected_missing_teachers[]', 'checkbox_value' => (string) $flzest_protected_teacher['id'], 'label' => (string) $flzest_protected_teacher['label'] . ': einschließlich aller Termine endgültig löschen.' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php echo wp_kses($flzest_ui->field( array( 'type' => 'checkbox', 'name' => 'delete_protected_missing_teachers[]', 'checkbox_value' => (string) $flzest_protected_teacher['id'], 'label' => (string) $flzest_protected_teacher['label'] . ': einschließlich aller Termine endgültig löschen.' ) ), flzlib_ui_components_kses_allowed_html()) ?>
 					<?php endforeach; ?>
 				</fieldset>
 			<?php endif; ?>
-			<?php echo $flzest_ui->button_save( array( 'label' => 'Geprüfte Lehrkräfte-CSV jetzt importieren', 'hide_label' => false, 'confirm' => 'Die geprüfte Lehrkräfte-CSV jetzt importieren? Gewählte Löschoptionen entfernen Lehrkräfte und gegebenenfalls ihre Termine endgültig.' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-		<?php echo $flzest_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php echo wp_kses($flzest_ui->button_save( array( 'label' => 'Geprüfte Lehrkräfte-CSV jetzt importieren', 'hide_label' => false, 'confirm' => 'Die geprüfte Lehrkräfte-CSV jetzt importieren? Gewählte Löschoptionen entfernen Lehrkräfte und gegebenenfalls ihre Termine endgültig.' ) ), flzlib_ui_components_kses_allowed_html()) ?>
+		<?php echo wp_kses($flzest_ui->form_end(), flzlib_ui_components_kses_allowed_html()) ?>
 	<?php endif; ?>
 	<p>
-		<?php echo $flzest_ui->button_new( array( 'label' => 'Neue Lehrkraft anlegen', 'attrs' => array( 'data-flz-ui-show-new-row' => 'flzest-teacher-new' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+		<?php echo wp_kses($flzest_ui->button_new( array( 'label' => 'Neue Lehrkraft anlegen', 'attrs' => array( 'data-flz-ui-show-new-row' => 'flzest-teacher-new' ) ) ), flzlib_ui_components_kses_allowed_html()) ?>
 	</p>
 
 	<table class="widefat striped flz-ui-admin-table">
 		<thead>
 			<tr>
-				<th><?php echo $flzest_teacher_sort_link( 'Anrede', 'gender' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
+				<th><?php echo wp_kses($flzest_teacher_sort_link( 'Anrede', 'gender' ), flzlib_ui_components_kses_allowed_html()) ?></th>
 				<th>
 					<div class="flz-ui-table-head">
-						<?php echo $flzest_teacher_sort_link( 'Name', 'name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?>
+						<?php echo wp_kses($flzest_teacher_sort_link( 'Name', 'name' ), flzlib_ui_components_kses_allowed_html()) ?>
 						<form method="get" class="flz-ui-table-filter-form">
 							<input type="hidden" name="page" value="flzest_teachers" />
-							<input type="hidden" name="orderby" value="<?php echo esc_attr( $flzest_teacher_orderby ); ?>" />
-							<input type="hidden" name="order" value="<?php echo esc_attr( $flzest_teacher_order ); ?>" />
-							<?php echo $flzest_ui->input( 'text', array( 'name' => 'table_search', 'label' => 'Lehrkräftetabelle filtern', 'value' => $flzest_teacher_search, 'placeholder' => 'Alle Spalten durchsuchen' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-							<?php echo $flzest_ui->button_filter( array( 'label' => 'Tabelle filtern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+							<input type="hidden" name="orderby" value="<?php echo esc_attr( $flzest_teacher_orderby ) ?>" />
+							<input type="hidden" name="order" value="<?php echo esc_attr( $flzest_teacher_order ) ?>" />
+							<?php echo wp_kses($flzest_ui->input( 'text', array( 'name' => 'table_search', 'label' => 'Lehrkräftetabelle filtern', 'value' => $flzest_teacher_search, 'placeholder' => 'Alle Spalten durchsuchen' ) ), flzlib_ui_components_kses_allowed_html()) ?>
+							<?php echo wp_kses($flzest_ui->button_filter( array( 'label' => 'Tabelle filtern' ) ), flzlib_ui_components_kses_allowed_html()) ?>
 						</form>
 					</div>
 				</th>
-				<th><?php echo $flzest_teacher_sort_link( 'Vorname', 'firstName' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
-				<th><?php echo $flzest_teacher_sort_link( 'E-Mail', 'email' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
+				<th><?php echo wp_kses($flzest_teacher_sort_link( 'Vorname', 'firstName' ), flzlib_ui_components_kses_allowed_html()) ?></th>
+				<th><?php echo wp_kses($flzest_teacher_sort_link( 'E-Mail', 'email' ), flzlib_ui_components_kses_allowed_html()) ?></th>
 				<th>Aktionen</th>
 			</tr>
 		</thead>
 		<tbody>
-			<?php echo $flzest_teacher_row( new FlzEstTeacher( array() ), -1 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile. ?>
+			<?php echo wp_kses($flzest_teacher_row( new FlzEstTeacher( array() ), -1 ), flzlib_ui_components_kses_allowed_html()) ?>
 			<?php foreach ( $flzest_teachers as $flzest_row_index => $flzest_teacher ) : ?>
-				<?php echo $flzest_teacher_row( $flzest_teacher, $flzest_row_index ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile. ?>
+				<?php echo wp_kses($flzest_teacher_row( $flzest_teacher, $flzest_row_index ), flzlib_ui_components_kses_allowed_html()) ?>
 			<?php endforeach; ?>
 		</tbody>
 	</table>
 	<?php if ( '' !== $flzest_teacher_search ) : ?>
 		<p>
-			<?php echo $flzest_ui->button( array( 'href' => admin_url( 'admin.php?page=flzest_teachers' ), 'label' => 'Filter zurücksetzen', 'variant' => 'secondary' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+			<?php echo wp_kses($flzest_ui->button( array( 'href' => admin_url( 'admin.php?page=flzest_teachers' ), 'label' => 'Filter zurücksetzen', 'variant' => 'secondary' ) ), flzlib_ui_components_kses_allowed_html()) ?>
 		</p>
 	<?php endif; ?>
 	<?php
 	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die CSV-Komponente inklusive URL, Labels und Formularfeldern.
-	echo $flzest_ui->csv_panel( array( 'title' => 'Lehrkräfte CSV', 'description' => 'Jede Datei wird zuerst geprüft. Datensätze werden anhand ihrer Datensatz-ID aktualisiert oder neu angelegt; ältere Dateien ohne ID werden anhand der dienstlichen E-Mail-Adresse zugeordnet. Der Prüfnachweis gilt 15 Minuten.', 'format' => 'Datensatz-ID; gender; last_name; first_name; email', 'format_description' => '<strong>Datensatz-ID</strong>: dauerhafte Kennung, bitte unverändert lassen. <strong>gender</strong>: Anrede/Geschlecht. <strong>last_name</strong>: Nachname. <strong>first_name</strong>: Vorname. <strong>email</strong>: dienstliche E-Mail-Adresse.', 'export' => array( 'href' => $flzest_teacher_csv_export_url, 'label' => 'Lehrkräfte-CSV herunterladen' ), 'upload' => array( 'nonce' => 'flzest_admin_action', 'file_name' => 'teacher-csv', 'file_id' => 'teacher-csv', 'button_label' => 'Lehrkräfte-CSV prüfen', 'button' => array( 'hide_label' => false, 'confirm' => 'Lehrkräfte-CSV jetzt prüfen? Es werden dabei noch keine Daten geändert.' ), 'submit_name' => 'submit_csv' ) ) );
+	echo wp_kses($flzest_ui->csv_panel( array( 'title' => 'Lehrkräfte CSV', 'description' => 'Jede Datei wird zuerst geprüft. Datensätze werden anhand ihrer Datensatz-ID aktualisiert oder neu angelegt; ältere Dateien ohne ID werden anhand der dienstlichen E-Mail-Adresse zugeordnet. Der Prüfnachweis gilt 15 Minuten.', 'format' => 'Datensatz-ID; gender; last_name; first_name; email', 'format_description' => '<strong>Datensatz-ID</strong>: dauerhafte Kennung, bitte unverändert lassen. <strong>gender</strong>: Anrede/Geschlecht. <strong>last_name</strong>: Nachname. <strong>first_name</strong>: Vorname. <strong>email</strong>: dienstliche E-Mail-Adresse.', 'export' => array( 'href' => $flzest_teacher_csv_export_url, 'label' => 'Lehrkräfte-CSV herunterladen' ), 'upload' => array( 'nonce' => 'flzest_admin_action', 'file_name' => 'teacher-csv', 'file_id' => 'teacher-csv', 'button_label' => 'Lehrkräfte-CSV prüfen', 'button' => array( 'hide_label' => false, 'confirm' => 'Lehrkräfte-CSV jetzt prüfen? Es werden dabei noch keine Daten geändert.' ), 'submit_name' => 'submit_csv' ) ) ), flzlib_ui_components_kses_allowed_html());
 	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 	?>
 </div>

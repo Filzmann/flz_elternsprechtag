@@ -53,7 +53,7 @@ function flzest_settings_page_content(): void
 				throw new UnexpectedValueException( 'Die Einstellungen besitzen kein gültiges Array-Format.' );
 			}
 			flzest_validate_unconfirmed_booking_release_settings( $posted_settings );
-			flz_db_objects\FlzDbTransaction::run(
+			flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ( $posted_settings ): void {
 					foreach ( $posted_settings as $id => $value ) {
 						$flzest_setting = FlzEstSetting::get_by_id( absint( $id ) );

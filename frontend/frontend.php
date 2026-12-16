@@ -136,7 +136,7 @@ function flzest_probeunterricht_form( $atts ): false|string {
  * Speichert Elternangaben und reserviert den Termin in derselben Transaktion.
  */
 function flzest_persist_booking( FlzEstAppointment $selected ): void {
-	flz_db_objects\FlzDbTransaction::run(
+	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use ( $selected ): void {
 			$selected->parent->save();
 			$selected->claim_for_parent_if_available();
@@ -444,11 +444,11 @@ add_shortcode( 'flzest', 'flzest_probeunterricht_form' );
  * Registriert den Gutenberg-Block für das Elternsprechtagsformular.
  */
 function flzest_register_blocks(): void {
-	if ( ! function_exists( 'flz_ui_register_shortcode_block' ) ) {
+	if ( ! function_exists( 'flzlib_ui_register_shortcode_block' ) ) {
 		return;
 	}
 
-	flz_ui_register_shortcode_block( array(
+	flzlib_ui_register_shortcode_block( array(
 		'name'        => 'flz/elternsprechtag',
 		'shortcode'   => 'flzest',
 		'title'       => 'FLZ Elternsprechtag',
@@ -480,8 +480,8 @@ function flzest_maybe_enqueue_frontend_ui_assets(): void
 	$content = is_object($post) && isset($post->post_content) ? (string) $post->post_content : '';
 	if (
 		(has_shortcode($content, 'flzest') || has_block('flz/elternsprechtag', $content))
-		&& function_exists('flz_ui_components_enqueue_assets')
+		&& function_exists('flzlib_ui_components_enqueue_assets')
 	) {
-		flz_ui_components_enqueue_assets();
+		flzlib_ui_components_enqueue_assets();
 	}
 }
