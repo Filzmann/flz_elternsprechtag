@@ -4,6 +4,8 @@ Alle wesentlichen Änderungen an `flz_elternsprechtag` werden in dieser Datei
 dokumentiert. Ein Datum wird erst bei einer tatsächlichen Veröffentlichung
 ergänzt.
 
+## Unreleased
+
 ## 1.2.7 (2026-12-23)
 
 - Migration (DB 2.8.0): Legacy-Tabellen `flz_est_*` werden idempotent auf `flzest_*` umbenannt (RENAME, nur wenn Ziel fehlt), Capability `flz_est` -> `flzest` in allen Rollen. Test: `tests/test-legacy-prefix-migrationTest.php`.
