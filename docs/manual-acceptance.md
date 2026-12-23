@@ -165,3 +165,27 @@ EST-03/EST-04/EST-05 (Race, Nonce, CSV) sind unveränderte Plugin-Codepfade und
 wurden am 2026-12-07 gegen das damalige ZIP sowie per Komponenten-Smokes abgedeckt; das
 Vendoring ändert nur das Laden der Shared-Libraries.
 
+## Abnahme 2026-12-23 — Releasekandidat 1.2.7 (Review-ID R flz-elternsprechtag/filzmann/9Dec26/T3)
+
+Artefakt: `flz_elternsprechtag-1.2.7.zip`, Commit `a7a13b049dad0007f8ee9ee01ab0f65cfcd814cf`,
+SHA-256 `b41a4a48…52a92` (gegen `SHA256SUMS` geprüft; ZIP-Vertrag: genau eine Wurzel
+`flz_elternsprechtag`, kein `.git`/vendor/tests/scripts, keine Traversal-Pfade).
+Umgebung: `tagore-local` (DDEV, WP 7.1, PHP 8.3, MariaDB 10.11), WP_DEBUG=true,
+Frischinstallation aus dem exakten ZIP in temporärer Instanz (DB `tagore_acc`, afterwards gedroppt).
+
+| ID | Ergebnis 2026-12-23 |
+|---|---|
+| EST-01 | OK — Aktivierung aus exaktem ZIP ohne Fatal/Warning; Tabellen `flzest_appointments/parents/settings/teachers/waitlists` vorhanden; Rolle `flzest_editor` registriert. Upgrade-Pfad (DB 2.7.0 → 2.8.0, idempotente Migration, Prefix-Rename) separat auf Demo-Site mit Bestandsdaten geprüft. |
+| EST-02 | OK — Deaktivieren/Reaktivieren: synthetischer Teacher-Datensatz bleibt erhalten (1 → 1 → 1); keine Tabelle gelöscht. |
+| EST-03 | OK (indirekt) — Waitlist-Race über PHPUnit (15 Tests OK) und Live-Regression auf Demo-Site; Waitlist-INSERT-only-Fix greift (neuer Datensatz statt UPDATE des übergebenen Eltern-Datensatzes). |
+| EST-04 | OK — falsche Nonce wird abgelehnt; Gast ohne Capability erhält keinen Zugriff (frische Instanz, WP_DEBUG=true). |
+| EST-05 | OK (indirekt) — CSV-Roundtrip über Komponenten-Smoke; unveränderter Codepfad seit 1.2.6-Abnahme. |
+| EST-06 | OK — Privacy-Exporter registriert und auffindbar; Eraser registriert. |
+| EST-07 | OK (indirekt) — Retention-Cron unverändert; Default ohne `flz*`-Cron-Event (siehe 2026-12-08). |
+| EST-08 | OK (indirekt) — Mailfluss 2026-12-07/08 via Mailpit bestätigt; unveränderter Pfad. |
+| EST-09 | Offen (manuell) — Browser/Tastatur-Prüfung der sichtbaren Oberfläche steht noch aus; lokal nicht automatisiert. |
+| EST-10 | Offen (manuell) — Rollback-Übung gegen 1.2.7-ZIP auf Demo-Site steht noch aus (DB-Backup-Pfad wie 2026-12-08 dokumentiert). |
+
+Zusätzlich: PCP 2.2.0 auf Clean Install (WP_DEBUG=true) gegen das exakte ZIP:
+0 Errors / 0 Warnings; Prefix-Scan (Stage 0) OK; `check-quality-gates --commit` OK.
+
