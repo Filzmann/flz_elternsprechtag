@@ -14,7 +14,7 @@ $GLOBALS['flzest_test_nonce_checks'] = 0;
 function current_user_can( string $capability ): bool {
 	global $flzest_test_can_export;
 
-	if ( 'flz_est' !== $capability ) {
+	if ( 'flzest' !== $capability ) {
 		throw new RuntimeException( 'Unerwartete Capability: ' . $capability );
 	}
 

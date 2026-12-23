@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Additiver, idempotenter Upgradepfad für das Elternsprechtagsschema.
  */
-final class FlzEstSchemaMigrator
+final class FlzestSchemaMigrator
 {
 	public static function maybe_upgrade(): void
 	{
@@ -20,11 +20,21 @@ final class FlzEstSchemaMigrator
 		if (version_compare($current_version, '2.6.0', '<')) {
 			self::add_record_uuids();
 		}
-		FlzEstSetting::create_table();
-		FlzEstSetting::ensure_defaults();
-		FlzEstTeacher::create_table();
-		FlzEstParent::create_table();
-		FlzEstAppointment::create_table();
+		// Legacy-Präfix-Rename zuerst: bevor create_table() neue flzest_*-
+		// Tabellen anlegt, müssen vorhandene flz_est_*-Tabellen umbenannt werden.
+		if (version_compare($current_version, '2.8.0', '<')) {
+			self::rename_legacy_prefix_tables();
+			self::rename_legacy_capability();
+			self::rename_legacy_role_in_usermeta();
+		}
+		FlzestSetting::create_table();
+		FlzestSetting::ensure_defaults();
+		FlzestTeacher::create_table();
+		FlzestParent::create_table();
+		FlzestAppointment::create_table();
+		// Idempotentes Sicherheitsnetz: falls das Rename der Warteliste nicht
+		// greifen konnte (z. B. Upgrade von >= 2.7.0), fehlt die Tabelle sonst.
+		FlzestWaitlist::create_table();
 
 		if (version_compare($current_version, '2.0.0', '<')) {
 			self::migrate_legacy_tables();
@@ -47,7 +57,7 @@ final class FlzEstSchemaMigrator
 	private static function add_waitlist_support(): void
 	{
 		global $wpdb;
-		$table = self::identifier($wpdb->prefix . 'flz_est_appointments');
+		$table = self::identifier($wpdb->prefix . 'flzest_appointments');
 		if (self::table_exists($table)
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			&& null === $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, 'cancelToken'))
@@ -55,13 +65,13 @@ final class FlzEstSchemaMigrator
 			&& false === $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD cancelToken varchar(255) NULL', $table))) {
 			throw new RuntimeException('Das Stornierungs-Token konnte nicht ergänzt werden.');
 		}
-		FlzEstWaitlist::create_table();
+		FlzestWaitlist::create_table();
 	}
 
 	private static function add_record_uuids(): void
 	{
 		global $wpdb;
-		foreach (array(self::identifier($wpdb->prefix . 'flz_est_teachers'), self::identifier($wpdb->prefix . 'flz_est_appointments')) as $table) {
+		foreach (array(self::identifier($wpdb->prefix . 'flzest_teachers'), self::identifier($wpdb->prefix . 'flzest_appointments')) as $table) {
 			if (!self::table_exists($table)) { continue; }
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			if (null === $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, 'record_uuid')) && false === $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD record_uuid char(36) NULL', $table))) {
@@ -86,14 +96,104 @@ final class FlzEstSchemaMigrator
 	 */
 	private static function reset_parent_mail_template(): void
 	{
-		$setting = FlzEstSetting::get_by_fields(array('name' => 'MailParentBody'));
+		$setting = FlzestSetting::get_by_fields(array('name' => 'MailParentBody'));
 		$defaults = flzest_mail_template_defaults();
-		if (!$setting instanceof FlzEstSetting || !isset($defaults['MailParentBody'])) {
+		if (!$setting instanceof FlzestSetting || !isset($defaults['MailParentBody'])) {
 			throw new RuntimeException('Die Eltern-Bestätigungsvorlage konnte nicht aktualisiert werden.');
 		}
 
 		$setting->value = $defaults['MailParentBody'];
 		$setting->save();
+	}
+
+	/**
+	 * Benennt die Legacy-Tabellen (Präfix flz_est_*) auf das neue Präfix
+	 * flzest_* um. Idempotent: vorhandene Zieltabelle bleibt unberührt.
+	 */
+	private static function rename_legacy_prefix_tables(): void
+	{
+		global $wpdb;
+
+		$renames = array(
+			'flz_est_settings'     => 'flzest_settings',
+			'flz_est_teachers'     => 'flzest_teachers',
+			'flz_est_parents'      => 'flzest_parents',
+			'flz_est_appointments' => 'flzest_appointments',
+			'flz_est_waitlists'    => 'flzest_waitlists',
+		);
+
+		flzlib_db_objects\FlzlibDbTransaction::run(
+			static function () use ($renames, $wpdb): void {
+				foreach ($renames as $legacy_suffix => $current_suffix) {
+					$legacy = self::identifier($wpdb->prefix . $legacy_suffix);
+					$current = self::identifier($wpdb->prefix . $current_suffix);
+					if (!self::table_exists($legacy) || self::table_exists($current)) {
+						continue;
+					}
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL auf intern validierten Tabellennamen.
+					if (false === $wpdb->query($wpdb->prepare('RENAME TABLE %i TO %i', $legacy, $current))) {
+						throw new RuntimeException('Die Legacy-Tabelle ' . $legacy_suffix . ' konnte nicht umbenannt werden.');
+					}
+				}
+			},
+			'Umbenennen der Elternsprechtag-Legacy-Tabellen (flz_est_* -> flzest_*)'
+		);
+	}
+
+	/**
+	 * Benennt die Legacy-Capability flz_est in allen Rollen in flzest um.
+	 */
+	private static function rename_legacy_capability(): void
+	{
+		global $wpdb;
+
+		$roles_option = $wpdb->prefix . 'user_roles';
+		$roles = get_option($roles_option);
+		if (!is_array($roles)) {
+			return;
+		}
+		$changed = false;
+		$renamed = array();
+		foreach ($roles as $role_slug => $role) {
+			$new_slug = 'flz_est_editor' === $role_slug ? 'flzest_editor' : $role_slug;
+			if (is_array($role) && isset($role['capabilities']) && is_array($role['capabilities'])
+				&& array_key_exists('flz_est', $role['capabilities'])) {
+				$role['capabilities']['flzest'] = $role['capabilities']['flz_est'];
+				unset($role['capabilities']['flz_est']);
+			}
+			if ($new_slug !== $role_slug) {
+				$changed = true;
+			}
+			$renamed[$new_slug] = $role;
+		}
+		if ($changed) {
+			update_option($roles_option, $renamed);
+		}
+	}
+
+
+	/**
+	 * Benennt die Rolle flz_est_editor in den User-Meta (capabilities) um.
+	 */
+	private static function rename_legacy_role_in_usermeta(): void
+	{
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: meta_key ist ein validierter konstanter Name.
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value, WordPress.DB.DirectDatabaseQuery -- einmalige Migration: meta_value lesen/schreiben auf festem meta_key (capabilities), kein Request-Bezug.
+		$rows = $wpdb->get_results($wpdb->prepare("SELECT umeta_id, meta_value FROM " . $wpdb->usermeta . " WHERE meta_key = %s", $wpdb->prefix . 'capabilities'));
+		if (!is_array($rows)) {
+			return;
+		}
+		foreach ($rows as $row) {
+			$caps = maybe_unserialize($row->meta_value);
+			if (!is_array($caps) || !array_key_exists('flz_est_editor', $caps)) {
+				continue;
+			}
+			$caps['flzest_editor'] = $caps['flz_est_editor'];
+			unset($caps['flz_est_editor']);
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- einmalige Migration: Update auf umeta_id, meta_value ist hier der serialisierte Capabilities-Wert.
+			$wpdb->update($wpdb->usermeta, array('meta_value' => maybe_serialize($caps)), array('umeta_id' => (int) $row->umeta_id));
+		}
 	}
 
 	private static function migrate_legacy_tables(): void
@@ -116,10 +216,10 @@ final class FlzEstSchemaMigrator
 		}
 
 		$current = array(
-			'teachers' => self::identifier($wpdb->prefix . 'flz_est_teachers'),
-			'parents' => self::identifier($wpdb->prefix . 'flz_est_parents'),
-			'appointments' => self::identifier($wpdb->prefix . 'flz_est_appointments'),
-			'settings' => self::identifier($wpdb->prefix . 'flz_est_settings'),
+			'teachers' => self::identifier($wpdb->prefix . 'flzest_teachers'),
+			'parents' => self::identifier($wpdb->prefix . 'flzest_parents'),
+			'appointments' => self::identifier($wpdb->prefix . 'flzest_appointments'),
+			'settings' => self::identifier($wpdb->prefix . 'flzest_settings'),
 		);
 
 		flzlib_db_objects\FlzlibDbTransaction::run(

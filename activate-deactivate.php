@@ -2,10 +2,10 @@
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 defined( 'ABSPATH' ) || exit;
-require_once( "classes/FlzEstEstParent.php" );
-require_once( "classes/FlzEstTeacher.php" );
-require_once( "classes/FlzEstAppointment.php" );
-require_once( "classes/FlzEstSetting.php" );
+require_once( "classes/FlzestParent.php" );
+require_once( "classes/FlzestTeacher.php" );
+require_once( "classes/FlzestAppointment.php" );
+require_once( "classes/FlzestSetting.php" );
 
 
 
@@ -13,20 +13,20 @@ require_once( "classes/FlzEstSetting.php" );
 function flzest_elternsprechtag_activate(): void
 {
 	try {
-		FlzEstSchemaMigrator::maybe_upgrade();
+		FlzestSchemaMigrator::maybe_upgrade();
 
 		add_role(
-			'flz_est_editor',
+			'flzest_editor',
 			'Elternsprechtagsbeauftragte_r',
 			array(
-				'flz_est' => true,
+				'flzest' => true,
 			),
 		);
 		$role = get_role( 'administrator' );
 		if ( ! $role instanceof \WP_Role ) {
 			throw new \RuntimeException( 'Die Administratorrolle wurde nicht gefunden.' );
 		}
-		$role->add_cap( 'flz_est' );
+		$role->add_cap( 'flzest' );
 		add_option('flzest_retention_enabled', 0);
 		add_option('flzest_retention_months', 24);
 		if ((bool) get_option('flzest_retention_enabled', 0)) {

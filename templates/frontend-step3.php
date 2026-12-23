@@ -9,7 +9,7 @@ $flzest_gender_options = array(
 	'f' => 'Frau',
 	'm' => 'Herr',
 );
-$flzest_booking_confirmation_notice = trim( FlzEstSetting::get_value_by_name( 'BookingConfirmationNotice' ) );
+$flzest_booking_confirmation_notice = trim( FlzestSetting::get_value_by_name( 'BookingConfirmationNotice' ) );
 if ( '' === $flzest_booking_confirmation_notice ) {
 	$flzest_booking_confirmation_notice = flzest_booking_confirmation_notice_default();
 }

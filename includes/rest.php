@@ -38,7 +38,7 @@ function flzest_register_rest_routes(): void {
 add_action( 'rest_api_init', 'flzest_register_rest_routes' );
 
 function flzest_rest_teachers( WP_REST_Request $request ): WP_REST_Response {
-	$teachers = FlzEstTeacher::get_all_by( array(), 'name', 'ASC' );
+	$teachers = FlzestTeacher::get_all_by( array(), 'name', 'ASC' );
 	$out      = array();
 	foreach ( $teachers as $teacher ) {
 		$out[] = array(
@@ -53,7 +53,7 @@ function flzest_rest_teachers( WP_REST_Request $request ): WP_REST_Response {
 
 function flzest_rest_availability( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 	$teacher_id = (int) $request->get_param( 'teacher_id' );
-	$teacher    = FlzEstTeacher::get_by_id( $teacher_id );
+	$teacher    = FlzestTeacher::get_by_id( $teacher_id );
 	if ( ! $teacher ) {
 		return new WP_Error(
 			'flzest_teacher_not_found',
@@ -61,7 +61,7 @@ function flzest_rest_availability( WP_REST_Request $request ): WP_REST_Response|
 			array( 'status' => 404 )
 		);
 	}
-	$slots = flzEstAppointment::get_all_by( array( 'teacher_id' => $teacher_id ), 'start', 'ASC' );
+	$slots = FlzestAppointment::get_all_by( array( 'teacher_id' => $teacher_id ), 'start', 'ASC' );
 	$out   = array();
 	foreach ( $slots as $slot ) {
 		$out[] = array(

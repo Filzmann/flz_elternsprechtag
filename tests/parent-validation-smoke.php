@@ -21,10 +21,10 @@ function is_email($value): bool
 }
 
 require_once dirname(__DIR__, 2) . '/flz_db_objects/FlzDbObject.php';
-require_once dirname(__DIR__, 2) . '/flz_db_objects/FlzPerson.php';
-require_once dirname(__DIR__) . '/classes/FlzEstEstParent.php';
+require_once dirname(__DIR__, 2) . '/flz_db_objects/FlzlibPerson.php';
+require_once dirname(__DIR__) . '/classes/FlzestParent.php';
 
-$valid = new FlzEstParent(array(
+$valid = new FlzestParent(array(
 	'name' => 'Beispiel',
 	'firstName' => 'Mia',
 	'gender' => 'f',

@@ -2,7 +2,7 @@
 /*
 Plugin Name: FLZ Elternsprechtag
 Description: Schulunabhängige Terminverwaltung für Elternsprechtage mit synthetischen Demodaten
-Version: 1.2.6
+Version: 1.2.7
 Author: Filzmann
 License: GPLv2 or later
 Text Domain: flz-elternsprechtag
@@ -18,8 +18,8 @@ defined( 'ABSPATH' ) || exit;
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
 
-const FLZEST_VERSION = '1.2.6';
-const FLZEST_DB_VERSION = '2.7.0';
+const FLZEST_VERSION = '1.2.7';
+const FLZEST_DB_VERSION = '2.8.0';
 const FLZEST_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZEST_MIN_UI_COMPONENTS_VERSION = '0.2.1-rc.3';
 
@@ -54,7 +54,7 @@ function flzest_bootstrap(): bool {
 	}
 
 	require_once plugin_dir_path( __FILE__ ) . 'error-handling.php';
-	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzEstWaitlist.php';
+	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzestWaitlist.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/waitlist.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/admin-tables.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/csv-contract.php';
@@ -66,7 +66,7 @@ function flzest_bootstrap(): bool {
 	require_once plugin_dir_path( __FILE__ ) . 'includes/rest.php';
 	require_once plugin_dir_path( __FILE__ ) . 'backend/backend.php';
 	require_once plugin_dir_path( __FILE__ ) . 'frontend/frontend.php';
-	\FlzEstSchemaMigrator::maybe_upgrade();
+	\FlzestSchemaMigrator::maybe_upgrade();
 	$loaded = true;
 
 	return true;

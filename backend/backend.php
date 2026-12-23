@@ -2,9 +2,9 @@
 
 
 defined( 'ABSPATH' ) || exit;
-require_once(plugin_dir_path(__FILE__) .'../classes/FlzEstAppointment.php');
-require_once( plugin_dir_path(__FILE__) .'../classes/FlzEstTeacher.php' );
-require_once( plugin_dir_path( __FILE__ ) . '../classes/FlzEstEstParent.php' );
+require_once(plugin_dir_path(__FILE__) .'../classes/FlzestAppointment.php');
+require_once( plugin_dir_path(__FILE__) .'../classes/FlzestTeacher.php' );
+require_once( plugin_dir_path( __FILE__ ) . '../classes/FlzestParent.php' );
 require_once( plugin_dir_path( __FILE__ ) . '../includes/time-slots.php' );
 
 // Funktion zur Erstellung des Backend-Menüs
@@ -13,7 +13,7 @@ function flzest_elternsprechtag_menu(): void
     add_menu_page(
         'FLZ Elternsprechtag',
         'FLZ Elternsprechtag',
-        'flz_est',
+        'flzest',
         'flzest_appointments',
         'flzest_appointments_page',
         'dashicons-calendar-alt',
@@ -23,7 +23,7 @@ function flzest_elternsprechtag_menu(): void
         'flzest_appointments',
         'Lehrer',
         'Lehrer',
-        'flz_est',
+        'flzest',
         'flzest_teachers',
         'flzest_teachers_page'
     );
@@ -31,7 +31,7 @@ function flzest_elternsprechtag_menu(): void
         'flzest_appointments',
         'Einstellungen',
         'Einstellungen',
-        'flz_est',
+        'flzest',
         'flzest_settings',
         'flzest_settings_page'
     );
@@ -39,10 +39,10 @@ function flzest_elternsprechtag_menu(): void
 
 function flzest_get_appointments_slots(): array {
 	return flzest_build_appointment_slots(
-		(string) FlzEstSetting::get_value_by_name( 'NextParentsDay' ),
-		(string) FlzEstSetting::get_value_by_name( 'ParentsDayBegin' ),
-		(string) FlzEstSetting::get_value_by_name( 'ParentsDayEnd' ),
-		(int) FlzEstSetting::get_value_by_name( 'SlotLength' ),
+		(string) FlzestSetting::get_value_by_name( 'NextParentsDay' ),
+		(string) FlzestSetting::get_value_by_name( 'ParentsDayBegin' ),
+		(string) FlzestSetting::get_value_by_name( 'ParentsDayEnd' ),
+		(int) FlzestSetting::get_value_by_name( 'SlotLength' ),
 		function_exists( 'wp_timezone' ) ? wp_timezone() : null
 	);
 }

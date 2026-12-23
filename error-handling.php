@@ -83,7 +83,7 @@ function flzest_operation_error(Throwable $error, string $operation): flzlib_db_
  */
 function flzest_assert_admin_request(): void
 {
-	if ( ! current_user_can( 'flz_est' ) ) {
+	if ( ! current_user_can( 'flzest' ) ) {
 		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-elternsprechtag' ) );
 	}
 
@@ -100,7 +100,7 @@ function flzest_assert_admin_request(): void
  */
 function flzest_assert_csv_export_request( string $nonce_action ): void
 {
-	if ( ! current_user_can( 'flz_est' ) ) {
+	if ( ! current_user_can( 'flzest' ) ) {
 		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-elternsprechtag' ) );
 	}
 

@@ -5,7 +5,7 @@ if (!defined('WP_CLI') || !WP_CLI || !defined('FLZEST_DEMO_TEST') || !FLZEST_DEM
 	throw new RuntimeException('Requires an opted-in disposable WordPress site.');
 }
 function flzest_admin_test_state(): string {
-	return serialize(array(FlzEstTeacher::get_all_by(), FlzEstParent::get_all_by(), FlzEstAppointment::get_all_by(), FlzEstSetting::get_all_by(), get_option('flzest_demo_manifest')));
+	return serialize(array(FlzestTeacher::get_all_by(), FlzestParent::get_all_by(), FlzestAppointment::get_all_by(), FlzestSetting::get_all_by(), get_option('flzest_demo_manifest')));
 }
 add_filter('wp_die_handler', static fn() => static function () { throw new RuntimeException('Request denied'); }, PHP_INT_MAX);
 function flzest_admin_test_request(int $user, array $post, bool $valid_nonce, bool $allowed): void {
@@ -29,7 +29,7 @@ $admin = get_user_by('login', 'demo-admin')->ID;
 flzest_admin_test_request(0, array('flzest_install_demo' => '1'), true, false);
 flzest_admin_test_request($admin, array('flzest_install_demo' => '1'), false, false);
 flzest_admin_test_request($admin, array('flzest_install_demo' => '1'), true, true);
-if (count(FlzEstTeacher::get_all_by()) !== 3 || count(FlzEstAppointment::get_all_by()) !== 18) { throw new RuntimeException('Admin install counts failed'); }
+if (count(FlzestTeacher::get_all_by()) !== 3 || count(FlzestAppointment::get_all_by()) !== 18) { throw new RuntimeException('Admin install counts failed'); }
 $remove = array('flzest_remove_demo' => '1', 'flzest_confirm_remove_demo' => '1');
 flzest_admin_test_request(0, $remove, true, false);
 flzest_admin_test_request($admin, $remove, false, false);
@@ -39,5 +39,5 @@ flzest_admin_test_request($admin, $remove + array('flzest_install_demo' => '1'),
 flzest_admin_test_request($admin, $remove + array('settings' => array()), true, false);
 flzest_admin_test_request($admin, $remove, true, true);
 flzest_admin_test_request($admin, $remove, true, true);
-if (count(FlzEstTeacher::get_all_by()) !== 0 || count(FlzEstParent::get_all_by()) !== 0 || count(FlzEstAppointment::get_all_by()) !== 0) { throw new RuntimeException('Admin removal counts failed'); }
+if (count(FlzestTeacher::get_all_by()) !== 0 || count(FlzestParent::get_all_by()) !== 0 || count(FlzestAppointment::get_all_by()) !== 0) { throw new RuntimeException('Admin removal counts failed'); }
 echo "PASS: settings install/remove, capability deny, nonce deny, confirmation deny, no forbidden effects\n";

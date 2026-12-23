@@ -4,7 +4,7 @@
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 defined( 'ABSPATH' ) || exit;
-class FlzEstTeacher extends FlzPerson
+class FlzestTeacher extends FlzlibPerson
 {
 	public ?string $registration_note;
 	public ?string $record_uuid;
@@ -57,14 +57,14 @@ class FlzEstTeacher extends FlzPerson
 				'teacher' => $this,
 				'parent' => null
 			];
-			$appointment = new flzEstAppointment( $data );
+			$appointment = new FlzestAppointment( $data );
 			$appointment->save();
 		}
 	}
 	protected static function afterInsert(): void {
 		$teachersId = static::last_insert_id();
-		$teacher=FlzEstTeacher::get_by_id($teachersId);
-		if ( ! $teacher instanceof FlzEstTeacher ) {
+		$teacher=FlzestTeacher::get_by_id($teachersId);
+		if ( ! $teacher instanceof FlzestTeacher ) {
 			throw flzlib_db_objects\FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Die neu eingefügte Lehrkraft mit ID ' . $teachersId . ' konnte nicht erneut geladen werden.'

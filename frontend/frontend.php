@@ -12,13 +12,13 @@ use JetBrains\PhpStorm\NoReturn;
 function flzest_probeunterricht_form( $atts ): false|string {
 	$frontend_notice = '';
 	try {
-		$flzest_nextEST = FlzEstSetting::get_value_by_name( 'NextParentsDay' );
+		$flzest_nextEST = FlzestSetting::get_value_by_name( 'NextParentsDay' );
 		if ( isset( $_GET['flzest_cancel'], $_GET['appointment_id'], $_GET['token'] ) ) {
 			$cancel_result = flzest_cancel_appointment(
 				absint( wp_unslash( $_GET['appointment_id'] ) ),
 				sanitize_text_field( wp_unslash( $_GET['token'] ) )
 			);
-			if ( $cancel_result['cancelled'] && $cancel_result['promoted'] instanceof FlzEstAppointment ) {
+			if ( $cancel_result['cancelled'] && $cancel_result['promoted'] instanceof FlzestAppointment ) {
 				try {
 					flzest_send_mails( $cancel_result['promoted'] );
 				} catch ( Throwable $mail_error ) {
@@ -31,9 +31,9 @@ function flzest_probeunterricht_form( $atts ): false|string {
 		if ( isset( $_GET['appointment_id'] ) || isset( $_GET['token'] ) ) {
 			$activation_success = false;
 			if ( isset( $_GET['appointment_id'], $_GET['token'] ) ) {
-				$appointment = FlzEstAppointment::get_by_id( absint( wp_unslash( $_GET['appointment_id'] ) ) );
+				$appointment = FlzestAppointment::get_by_id( absint( wp_unslash( $_GET['appointment_id'] ) ) );
 				$token = sanitize_text_field( wp_unslash( $_GET['token'] ) );
-				if ( $appointment instanceof FlzEstAppointment ) {
+				if ( $appointment instanceof FlzestAppointment ) {
 					$activation_success = $appointment->activate_if_valid( $token );
 				}
 			}
@@ -58,15 +58,15 @@ function flzest_probeunterricht_form( $atts ): false|string {
 
 		$selected_id = isset( $_POST['selected'] ) ? absint( wp_unslash( $_POST['selected'] ) ) : 0;
 		$flzest_selected = $selected_id > 0
-			? FlzEstAppointment::get_by_id( $selected_id )
-			: new FlzEstAppointment( array() );
-		if ( ! $flzest_selected instanceof FlzEstAppointment ) {
+			? FlzestAppointment::get_by_id( $selected_id )
+			: new FlzestAppointment( array() );
+		if ( ! $flzest_selected instanceof FlzestAppointment ) {
 			throw new UnexpectedValueException( 'Der ausgewählte Elternsprechtagstermin wurde nicht gefunden.' );
 		}
 
 		if ( isset( $_POST['teacher'] ) ) {
-			$teacher = FlzEstTeacher::get_by_id( absint( wp_unslash( $_POST['teacher'] ) ) );
-			if ( ! $teacher instanceof FlzEstTeacher ) {
+			$teacher = FlzestTeacher::get_by_id( absint( wp_unslash( $_POST['teacher'] ) ) );
+			if ( ! $teacher instanceof FlzestTeacher ) {
 				throw new UnexpectedValueException( 'Die ausgewählte Lehrkraft wurde nicht gefunden.' );
 			}
 			$flzest_selected->teacher = $teacher;
@@ -102,8 +102,8 @@ function flzest_probeunterricht_form( $atts ): false|string {
 		if ( flzest_has_appointment_unavailable_cause( $error ) ) {
 			if (
 				flzest_waitlist_enabled()
-				&& $flzest_selected->teacher instanceof FlzEstTeacher
-				&& $flzest_selected->parent instanceof FlzEstParent
+				&& $flzest_selected->teacher instanceof FlzestTeacher
+				&& $flzest_selected->parent instanceof FlzestParent
 				&& empty( $flzest_selected->parent->errors() )
 			) {
 				try {
@@ -135,7 +135,7 @@ function flzest_probeunterricht_form( $atts ): false|string {
 /**
  * Speichert Elternangaben und reserviert den Termin in derselben Transaktion.
  */
-function flzest_persist_booking( FlzEstAppointment $selected ): void {
+function flzest_persist_booking( FlzestAppointment $selected ): void {
 	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use ( $selected ): void {
 			$selected->parent->save();
@@ -151,7 +151,7 @@ function flzest_persist_booking( FlzEstAppointment $selected ): void {
 function flzest_has_appointment_unavailable_cause( Throwable $error ): bool {
 	$current = $error;
 	do {
-		if ( $current instanceof FlzEstAppointmentUnavailableException ) {
+		if ( $current instanceof FlzestAppointmentUnavailableException ) {
 			return true;
 		}
 		$current = $current->getPrevious();
@@ -161,12 +161,12 @@ function flzest_has_appointment_unavailable_cause( Throwable $error ): bool {
 }
 
 function flzest_render_activation_confirmation( bool $activation_success ): string {
-	$target = FlzEstSetting::get_value_by_name( 'ActivationRedirectTarget' );
+	$target = FlzestSetting::get_value_by_name( 'ActivationRedirectTarget' );
 	$target = in_array( $target, array( 'form', 'home' ), true ) ? $target : 'form';
 	$form_url = get_permalink();
 	$form_url = is_string( $form_url ) && '' !== $form_url ? $form_url : home_url( '/' );
 	$redirect_url = 'home' === $target ? home_url( '/' ) : $form_url;
-	$activation_message = trim( FlzEstSetting::get_value_by_name( 'ActivationConfirmationMessage' ) );
+	$activation_message = trim( FlzestSetting::get_value_by_name( 'ActivationConfirmationMessage' ) );
 	if ( '' === $activation_message ) {
 		$activation_message = flzest_activation_confirmation_message_default();
 	}
@@ -208,8 +208,8 @@ function flzest_send_html_mail_with_plaintext_fallback( string $to, string $subj
 	}
 }
 
-function flzest_send_mails( FlzEstAppointment $selected ): void {
-	if (!$selected->teacher instanceof FlzEstTeacher || !$selected->parent instanceof FlzEstParent) {
+function flzest_send_mails( FlzestAppointment $selected ): void {
+	if (!$selected->teacher instanceof FlzestTeacher || !$selected->parent instanceof FlzestParent) {
 		throw new UnexpectedValueException('Für den E-Mail-Versand fehlen Lehrkraft oder Elterndatensatz.');
 	}
 	$teacher_email = sanitize_email( (string) $selected->teacher->email );
@@ -218,12 +218,12 @@ function flzest_send_mails( FlzEstAppointment $selected ): void {
 		throw new UnexpectedValueException('Eine Empfängeradresse der Elternsprechtags-E-Mails ist ungültig.');
 	}
 
-	if ( intval( FlzEstSetting::get_value_by_name( 'TestMode' ) ) ) {
+	if ( intval( FlzestSetting::get_value_by_name( 'TestMode' ) ) ) {
 		$teacher_email = 'private-test@example.test';
 		$parent_email = 'private-test@example.test';
 	}
 
-	$from_email = sanitize_email( FlzEstSetting::get_value_by_name( 'MailFrom' ) );
+	$from_email = sanitize_email( FlzestSetting::get_value_by_name( 'MailFrom' ) );
 	if (!is_email($from_email)) {
 		throw new UnexpectedValueException('Die konfigurierte Absenderadresse ist ungültig.');
 	}
@@ -254,10 +254,10 @@ function flzest_send_mails( FlzEstAppointment $selected ): void {
 		'MIME-Version: 1.0',
 		'Content-Type: text/html; charset=UTF-8',
 	);
-	$teacher_subject = flzest_render_mail_template( FlzEstSetting::get_value_by_name( 'MailTeacherSubject' ), $context );
-	$teacher_message = wpautop( flzest_render_mail_template( FlzEstSetting::get_value_by_name( 'MailTeacherBody' ), $context ) );
-	$parent_subject = flzest_render_mail_template( FlzEstSetting::get_value_by_name( 'MailParentSubject' ), $context );
-	$parent_message = wpautop( flzest_render_mail_template( FlzEstSetting::get_value_by_name( 'MailParentBody' ), $context ) );
+	$teacher_subject = flzest_render_mail_template( FlzestSetting::get_value_by_name( 'MailTeacherSubject' ), $context );
+	$teacher_message = wpautop( flzest_render_mail_template( FlzestSetting::get_value_by_name( 'MailTeacherBody' ), $context ) );
+	$parent_subject = flzest_render_mail_template( FlzestSetting::get_value_by_name( 'MailParentSubject' ), $context );
+	$parent_message = wpautop( flzest_render_mail_template( FlzestSetting::get_value_by_name( 'MailParentBody' ), $context ) );
 	if ( '' === trim( $teacher_subject ) || '' === trim( $teacher_message ) || '' === trim( $parent_subject ) || '' === trim( $parent_message ) ) {
 		throw new UnexpectedValueException( 'Eine konfigurierte Mailvorlage ist leer.' );
 	}
@@ -280,18 +280,18 @@ function flzest_send_mails( FlzEstAppointment $selected ): void {
 }
 
 /** Sends a lifecycle message to the parent without exposing tokens in logs. */
-function flzest_send_unconfirmed_booking_lifecycle_mail( FlzEstAppointment $appointment, string $subject_setting, string $body_setting ): void {
-	if ( ! $appointment->teacher instanceof FlzEstTeacher || ! $appointment->parent instanceof FlzEstParent ) {
+function flzest_send_unconfirmed_booking_lifecycle_mail( FlzestAppointment $appointment, string $subject_setting, string $body_setting ): void {
+	if ( ! $appointment->teacher instanceof FlzestTeacher || ! $appointment->parent instanceof FlzestParent ) {
 		throw new UnexpectedValueException( 'Für die Benachrichtigung über eine unbestätigte Buchung fehlen Termin- oder Elterndaten.' );
 	}
 	$parent_email = sanitize_email( (string) $appointment->parent->email );
 	if ( ! is_email( $parent_email ) ) {
 		throw new UnexpectedValueException( 'Die Empfängeradresse der Buchungsbenachrichtigung ist ungültig.' );
 	}
-	if ( intval( FlzEstSetting::get_value_by_name( 'TestMode' ) ) ) {
+	if ( intval( FlzestSetting::get_value_by_name( 'TestMode' ) ) ) {
 		$parent_email = 'private-test@example.test';
 	}
-	$from_email = sanitize_email( FlzEstSetting::get_value_by_name( 'MailFrom' ) );
+	$from_email = sanitize_email( FlzestSetting::get_value_by_name( 'MailFrom' ) );
 	if ( ! is_email( $from_email ) ) {
 		throw new UnexpectedValueException( 'Die konfigurierte Absenderadresse ist ungültig.' );
 	}
@@ -309,8 +309,8 @@ function flzest_send_unconfirmed_booking_lifecycle_mail( FlzEstAppointment $appo
 		...flzest_confirmation_mail_placeholder_context( '' ),
 		'site_name'          => esc_html( $site_name ),
 	);
-	$subject = flzest_render_mail_template( FlzEstSetting::get_value_by_name( $subject_setting ), $context );
-	$message = wpautop( flzest_render_mail_template( FlzEstSetting::get_value_by_name( $body_setting ), $context ) );
+	$subject = flzest_render_mail_template( FlzestSetting::get_value_by_name( $subject_setting ), $context );
+	$message = wpautop( flzest_render_mail_template( FlzestSetting::get_value_by_name( $body_setting ), $context ) );
 	if ( '' === trim( $subject ) || '' === trim( $message ) ) {
 		throw new UnexpectedValueException( 'Eine Mailvorlage für die Buchungsfreigabe ist leer.' );
 	}
@@ -333,7 +333,7 @@ function flzest_send_unconfirmed_booking_lifecycle_mail( FlzEstAppointment $appo
  * @throws ReflectionException
  */
 function flzest_get_unbooked_appointments_by_teacher_id($teacher_id): array {
-	return flzEstAppointment::get_all_by(
+	return FlzestAppointment::get_all_by(
 		[
 			'teacher_id' => absint( $teacher_id ),
 			'parent_id'  => null,
@@ -343,12 +343,12 @@ function flzest_get_unbooked_appointments_by_teacher_id($teacher_id): array {
 /**
  * @throws ReflectionException
  */
-function flzest_set_appointment( $selected, int $selected_appointment_id ): flzEstAppointment {
+function flzest_set_appointment( $selected, int $selected_appointment_id ): FlzestAppointment {
 
 	// if change of teacher or appointment after parent data is already given
 	$parent=$selected->parent??null;
-	$selected  = flzEstAppointment::get_by_id( $selected_appointment_id );
-	if ( ! $selected instanceof FlzEstAppointment ) {
+	$selected  = FlzestAppointment::get_by_id( $selected_appointment_id );
+	if ( ! $selected instanceof FlzestAppointment ) {
 		throw new UnexpectedValueException( 'Der ausgewählte Elternsprechtagstermin wurde nicht gefunden.' );
 	}
 	$selected->parent=$parent;
@@ -356,8 +356,14 @@ function flzest_set_appointment( $selected, int $selected_appointment_id ): flzE
 }
 
 
-function flzest_set_parent( $selected, array $parent_data ): flzEstAppointment {
-	$parent=$selected->parent??new FlzEstParent();
+function flzest_set_parent( $selected, array $parent_data ): FlzestAppointment {
+	$parent=$selected->parent??null;
+	// Formulardaten beschreiben immer einen neuen Elterndatensatz. Ein aus einem
+	// gebuchten Termin geladenes, bereits persistiertes Eltern-Objekt darf nicht
+	// übernommen und später überschrieben werden.
+	if ( ! $parent instanceof FlzestParent || (int) $parent->id > 0 ) {
+		$parent = new FlzestParent();
+	}
 	$parent->assignPostData(
 		$parent_data,
 		[ 'name', 'firstName', 'gender', 'email', 'studentName', 'studentClass', 'gdprChecked' ]
@@ -394,13 +400,13 @@ function flzest_get_frontend_template( string $template, array $vars = array() )
 }
 
 /**
- * @param array<int,FlzEstTeacher> $teachers
+ * @param array<int,FlzestTeacher> $teachers
  * @return array<string,string>
  */
 function flzest_teacher_options( array $teachers ): array {
 	$options = array();
 	foreach ( $teachers as $teacher ) {
-		if ( $teacher instanceof FlzEstTeacher && ! empty( $teacher->id ) ) {
+		if ( $teacher instanceof FlzestTeacher && ! empty( $teacher->id ) ) {
 			$options[ (string) $teacher->id ] = $teacher->get_gender_as_anrede() . ' ' . $teacher->name;
 		}
 	}
@@ -408,17 +414,17 @@ function flzest_teacher_options( array $teachers ): array {
 	return $options;
 }
 
-function flzest_render_step1( FlzEstAppointment $selected ): string {
+function flzest_render_step1( FlzestAppointment $selected ): string {
 	return flzest_get_frontend_template(
 		'frontend-step1',
 		array(
 			'flzest_selected' => $selected,
-			'flzest_teachers' => FlzEstTeacher::get_all_by(),
+			'flzest_teachers' => FlzestTeacher::get_all_by(),
 		)
 	);
 }
 
-function flzest_render_step2( FlzEstAppointment $selected ): string {
+function flzest_render_step2( FlzestAppointment $selected ): string {
 	return flzest_get_frontend_template(
 		'frontend-step2',
 		array(
@@ -428,7 +434,7 @@ function flzest_render_step2( FlzEstAppointment $selected ): string {
 	);
 }
 
-function flzest_render_step3( FlzEstAppointment $selected ): string {
+function flzest_render_step3( FlzestAppointment $selected ): string {
 	return flzest_get_frontend_template(
 		'frontend-step3',
 		array(

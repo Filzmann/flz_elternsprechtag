@@ -34,4 +34,4 @@ function plugins_url( string $path = '', string $plugin = '' ): string {
 }
 
 require_once dirname( __DIR__ ) . '/lib/loader.php';
-require_once dirname( __DIR__ ) . '/classes/FlzEstAppointment.php';
+require_once dirname( __DIR__ ) . '/classes/FlzestAppointment.php';

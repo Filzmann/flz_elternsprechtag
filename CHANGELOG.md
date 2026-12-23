@@ -4,8 +4,16 @@ Alle wesentlichen Änderungen an `flz_elternsprechtag` werden in dieser Datei
 dokumentiert. Ein Datum wird erst bei einer tatsächlichen Veröffentlichung
 ergänzt.
 
-## Unreleased
+## 1.2.7 (2026-12-23)
 
+- Migration (DB 2.8.0): Legacy-Tabellen `flz_est_*` werden idempotent auf `flzest_*` umbenannt (RENAME, nur wenn Ziel fehlt), Capability `flz_est` -> `flzest` in allen Rollen. Test: `tests/test-legacy-prefix-migrationTest.php`.
+
+- Sicherheitsfix (wordpress.org-Review): Der Wartelisten-Pfad speichert
+  ausschließlich einen neuen Elterndatensatz (`FlzEstParent::new_record_copy()`);
+  ein über eine gebuchte Termin-ID geladenes, bereits persistiertes Eltern-Objekt
+  wird nicht mehr per UPDATE überschrieben (`flzest_join_waitlist()`,
+  `flzest_set_parent()`). Regressionstest:
+  `tests/test-waitlist-parent-isolationTest.php`.
 - Warteliste (Einstellung `WaitlistEnabled`, Standard aus): Bei belegtem Termin kann
   das Elternformular auf die Warteliste setzen; frei werdende Termine (Stornierung,
   Admin-Leerung, automatische Freigabe) werden automatisch an den ältesten
@@ -14,8 +22,15 @@ ergänzt.
   (neuer Platzhalter `{cancel_link}` / `{cancel_url}`), der den Termin per Token
   (`hash_equals`) freigibt und die Warteliste befördert.
 - Datenbankversion 2.7.0: additive Migration ergänzt `cancelToken` an
-  `flz_est_appointments` und die neue Tabelle `flz_est_waitlist`
+  `flzest_appointments` und die neue Tabelle `flzest_waitlists`
   (eindeutig pro Lehrkraft + Elterndatensatz).
+- Korrektur der Prefix-Migration (DB 2.8.0): Die Wartelisten-Tabelle heißt
+  abgeleitet aus der Klasse `FlzestWaitlist` tatsächlich `flzest_waitlists`
+  (Plural-s); das Rename-Mapping `flz_est_waitlist` griff nie und wurde auf
+  `flz_est_waitlists` -> `flzest_waitlists` korrigiert. Zusätzlich wird
+  `FlzestWaitlist::create_table()` idempotent bei jedem Upgrade ausgeführt,
+  damit auch ein Upgrade von >= 2.7.0 die Tabelle anlegt. Klassen- und
+  Testklassen-Namen vereinheitlicht (`FlzestAppointment` statt `flzEstAppointment`).
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.

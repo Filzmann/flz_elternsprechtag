@@ -4,16 +4,16 @@
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 defined( 'ABSPATH' ) || exit;
-class FlzEstDemoConflict extends RuntimeException {}
+class FlzestDemoConflict extends RuntimeException {}
 
 /** Fixed internal table map; never accept table names from requests or manifests. */
 function flzest_demo_tables(): array {
 	global $wpdb;
 	return array(
-		'settings' => $wpdb->prefix . 'flz_est_settings',
-		'teachers' => $wpdb->prefix . 'flz_est_teachers',
-		'parents' => $wpdb->prefix . 'flz_est_parents',
-		'appointments' => $wpdb->prefix . 'flz_est_appointments',
+		'settings' => $wpdb->prefix . 'flzest_settings',
+		'teachers' => $wpdb->prefix . 'flzest_teachers',
+		'parents' => $wpdb->prefix . 'flzest_parents',
+		'appointments' => $wpdb->prefix . 'flzest_appointments',
 	);
 }
 
@@ -106,14 +106,14 @@ function flzest_demo_remove_owned(array $manifest, array $current): array {
 	foreach (array('teachers', 'parents', 'appointments') as $kind) {
 		foreach ($manifest['records'][$kind] as $id => $hash) {
 			if (isset($current[$kind][$id]) && !hash_equals($hash, flzest_demo_fingerprint($current[$kind][$id]))) {
-				throw new FlzEstDemoConflict(__('Demo-Daten wurden nachträglich verändert oder gebucht. Es wurde nichts entfernt. Bitte prüfen Sie die betroffenen Daten vor einem erneuten Versuch.', 'flz-elternsprechtag'));
+				throw new FlzestDemoConflict(__('Demo-Daten wurden nachträglich verändert oder gebucht. Es wurde nichts entfernt. Bitte prüfen Sie die betroffenen Daten vor einem erneuten Versuch.', 'flz-elternsprechtag'));
 			}
 		}
 	}
 	foreach ($current['appointments'] as $id => $row) {
 		if (!isset($manifest['records']['appointments'][$id]) &&
 			(isset($manifest['records']['teachers'][$row['teacher_id']]) || isset($manifest['records']['parents'][$row['parent_id']]))) {
-			throw new FlzEstDemoConflict(__('Zusätzliche Termine verwenden Demo-Personen. Es wurde nichts entfernt. Bitte prüfen Sie diese Termine vor einem erneuten Versuch.', 'flz-elternsprechtag'));
+			throw new FlzestDemoConflict(__('Zusätzliche Termine verwenden Demo-Personen. Es wurde nichts entfernt. Bitte prüfen Sie diese Termine vor einem erneuten Versuch.', 'flz-elternsprechtag'));
 		}
 	}
 	$result = array('teachers' => 0, 'parents' => 0, 'appointments' => 0);

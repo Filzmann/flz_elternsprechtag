@@ -6,20 +6,20 @@ defined( 'ABSPATH' ) || exit;
 use flzlib_db_objects\FlzlibDbObject;
 use flzlib_db_objects\FlzlibDbObjectsException;
 
-require_once( "FlzEstTeacher.php" );
-require_once( "FlzEstEstParent.php" );
+require_once( "FlzestTeacher.php" );
+require_once( "FlzestParent.php" );
 require_once dirname( __DIR__ ) . '/includes/time-slots.php';
 
-class FlzEstAppointmentUnavailableException extends RuntimeException
+class FlzestAppointmentUnavailableException extends RuntimeException
 {
 }
 
-class flzEstAppointment extends FlzlibDbObject
+class FlzestAppointment extends FlzlibDbObject
 {
 	public int|null $start;
 	public int|null $end;
-	public FlzEstTeacher|null $teacher;
-	public FlzEstParent|null $parent = null;
+	public FlzestTeacher|null $teacher;
+	public FlzestParent|null $parent = null;
 	public bool $isConfirmed=false;
 	public int|null $confirmationExpiration = 0;
 	public string|null $confirmationToken=null   ;
@@ -42,19 +42,19 @@ class flzEstAppointment extends FlzlibDbObject
 		$this->confirmationWarningSentAt=(int) ($data['confirmationWarningSentAt'] ?? 0);
 	}
 
-	public function getTeacher(): ?FlzEstTeacher {
+	public function getTeacher(): ?FlzestTeacher {
 		return $this->teacher;
 	}
 
-	public function setTeacher(FlzEstTeacher $teacher): void {
+	public function setTeacher(FlzestTeacher $teacher): void {
 		$this->teacher=$teacher;
 	}
 
-	public function setParent(FlzEstParent|null $parent): void {
+	public function setParent(FlzestParent|null $parent): void {
 		$this->parent=$parent;
 	}
 
-	public function getParent(): ?FlzEstParent {
+	public function getParent(): ?FlzestParent {
 		return $this->parent;
 	}
 
@@ -79,7 +79,7 @@ class flzEstAppointment extends FlzlibDbObject
 	/**
 	 * Retrieves an appointment object by teacher and start time.
 	 *
-	 * @param FlzEstTeacher $teacher The teacher object.
+	 * @param FlzestTeacher $teacher The teacher object.
 	 * @param string $start the start time as string in format "H:i".
 	 *
 	 * @return object|null The appointment object if found, null otherwise.
@@ -87,7 +87,7 @@ class flzEstAppointment extends FlzlibDbObject
 	public static function get_by_teacher_and_start( object|null $teacher,  string $start): object|null {
 		if(!$teacher) return null;
 
-		$date = FlzEstSetting::get_value_by_name( 'NextParentsDay' );
+		$date = FlzestSetting::get_value_by_name( 'NextParentsDay' );
 		try {
 			$timestamp = flzest_local_appointment_timestamp(
 				(string) $date,
@@ -179,7 +179,7 @@ class flzEstAppointment extends FlzlibDbObject
 			);
 		}
 		if ( 0 === $result ) {
-			throw new FlzEstAppointmentUnavailableException( 'Der Termin ist nicht mehr frei.' );
+			throw new FlzestAppointmentUnavailableException( 'Der Termin ist nicht mehr frei.' );
 		}
 		if ( 1 !== $result ) {
 			throw FlzlibDbObjectsException::invalid_model_state(
@@ -273,7 +273,7 @@ class flzEstAppointment extends FlzlibDbObject
 	 */
 	public function confirm_manually(): bool
 	{
-		if ( ! $this->parent instanceof FlzEstParent || $this->isConfirmed ) {
+		if ( ! $this->parent instanceof FlzestParent || $this->isConfirmed ) {
 			return false;
 		}
 
@@ -292,11 +292,11 @@ class flzEstAppointment extends FlzlibDbObject
 	 * Der aufrufende Dienst entfernt den Elterndatensatz anschließend nur, wenn keine
 	 * weitere Buchung mehr auf ihn verweist.
 	 *
-	 * @return FlzEstParent|null Der gegebenenfalls nicht mehr referenzierte Elterndatensatz.
+	 * @return FlzestParent|null Der gegebenenfalls nicht mehr referenzierte Elterndatensatz.
 	 */
-	public function delete_unconfirmed_booking(): ?FlzEstParent
+	public function delete_unconfirmed_booking(): ?FlzestParent
 	{
-		if ( ! $this->parent instanceof FlzEstParent || $this->isConfirmed ) {
+		if ( ! $this->parent instanceof FlzestParent || $this->isConfirmed ) {
 			return null;
 		}
 
@@ -325,7 +325,7 @@ class flzEstAppointment extends FlzlibDbObject
 	}
 
 	public function can_cancel( string $token ): bool {
-		return $this->parent instanceof FlzEstParent
+		return $this->parent instanceof FlzestParent
 			&& null !== $this->cancelToken
 			&& '' !== $token
 			&& hash_equals( $this->cancelToken, $token );

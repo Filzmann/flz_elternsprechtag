@@ -8,7 +8,7 @@ use flzlib_db_objects\FlzlibDbObjectsException;
 /**
  * Wartelisteneintrag: ein Elterndatensatz wartet auf einen freien Termin einer Lehrkraft.
  */
-class FlzEstWaitlist extends FlzlibDbObject
+class FlzestWaitlist extends FlzlibDbObject
 {
 	public int|null $teacher_id;
 	public int|null $parent_id;

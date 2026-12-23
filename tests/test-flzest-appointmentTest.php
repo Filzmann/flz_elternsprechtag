@@ -2,10 +2,10 @@
 
 namespace flz_elternsprechtag\classes;
 
-use flzEstAppointment;
+use FlzestAppointment;
 use PHPUnit\Framework\TestCase;
 
-class flzEstAppointmentTest extends TestCase {
+class FlzestAppointmentTest extends TestCase {
 
 	public function testGetParent() {
 

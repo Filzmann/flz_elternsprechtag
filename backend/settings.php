@@ -16,7 +16,7 @@ function flzest_settings_page(): void
 	} catch ( Throwable $error ) {
 		$cause = $error;
 		do {
-			if ($cause instanceof FlzEstDemoConflict) {
+			if ($cause instanceof FlzestDemoConflict) {
 				echo '<div class="notice notice-error"><p>' . esc_html($cause->getMessage()) . '</p></div>';
 				return;
 			}
@@ -32,11 +32,11 @@ function flzest_settings_page_content(): void
 	$flzest_settings_notice = '';
 	if ((isset($_POST['flzest_install_demo']) || isset($_POST['flzest_remove_demo'])) &&
 		(isset($_POST['settings']) || isset($_POST['flzest_privacy_settings']) || (isset($_POST['flzest_install_demo']) && isset($_POST['flzest_remove_demo'])))) {
-		throw new FlzEstDemoConflict(__('Bitte führen Sie jeweils nur eine Demo-Aktion aus.', 'flz-elternsprechtag'));
+		throw new FlzestDemoConflict(__('Bitte führen Sie jeweils nur eine Demo-Aktion aus.', 'flz-elternsprechtag'));
 	}
 	if (isset($_POST['flzest_remove_demo'])) {
 		if (!isset($_POST['flzest_confirm_remove_demo']) || sanitize_text_field(wp_unslash($_POST['flzest_confirm_remove_demo'])) !== '1') {
-			throw new FlzEstDemoConflict(__('Bitte bestätigen Sie die Entfernung der Demo-Daten.', 'flz-elternsprechtag'));
+			throw new FlzestDemoConflict(__('Bitte bestätigen Sie die Entfernung der Demo-Daten.', 'flz-elternsprechtag'));
 		}
 		$removed = flzest_remove_demo_content();
 		$flzest_settings_notice = sprintf(
@@ -56,8 +56,8 @@ function flzest_settings_page_content(): void
 			flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ( $posted_settings ): void {
 					foreach ( $posted_settings as $id => $value ) {
-						$flzest_setting = FlzEstSetting::get_by_id( absint( $id ) );
-						if ( ! $flzest_setting instanceof FlzEstSetting ) {
+						$flzest_setting = FlzestSetting::get_by_id( absint( $id ) );
+						if ( ! $flzest_setting instanceof FlzestSetting ) {
 							throw new UnexpectedValueException( 'Eine zu speichernde Einstellung wurde nicht gefunden.' );
 						}
 						$flzest_setting->value = flzest_validate_setting_value($flzest_setting->name, is_scalar( $value ) ? (string) $value : '');
@@ -89,7 +89,7 @@ function flzest_settings_page_content(): void
 			$created['appointments']
 		);
 	}
-	$flzest_settings = FlzEstSetting::get_all_by();
+	$flzest_settings = FlzestSetting::get_all_by();
 	$flzest_retention_enabled = (bool) get_option('flzest_retention_enabled', 0);
 	$flzest_retention_months = flzest_retention_months();
 	$flzest_privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
@@ -205,8 +205,8 @@ function flzest_validate_unconfirmed_booking_release_settings( array $posted_set
 	$release_hours = flzest_unconfirmed_booking_release_hours();
 	$warning_hours = flzest_unconfirmed_booking_warning_hours();
 	foreach ( $posted_settings as $id => $value ) {
-		$setting = FlzEstSetting::get_by_id( absint( $id ) );
-		if ( ! $setting instanceof FlzEstSetting || ! is_scalar( $value ) ) {
+		$setting = FlzestSetting::get_by_id( absint( $id ) );
+		if ( ! $setting instanceof FlzestSetting || ! is_scalar( $value ) ) {
 			continue;
 		}
 		if ( 'UnconfirmedBookingReleaseHours' === $setting->name ) {
@@ -405,9 +405,9 @@ function flzest_create_demo_records(): array
 
 function flzest_save_setting_value( string $name, string $value ): void
 {
-	$setting = FlzEstSetting::get_by_fields( array( 'name' => sanitize_text_field( $name ) ) );
-	if ( ! $setting instanceof FlzEstSetting ) {
-		$setting = new FlzEstSetting( array( 'name' => $name, 'value' => $value ) );
+	$setting = FlzestSetting::get_by_fields( array( 'name' => sanitize_text_field( $name ) ) );
+	if ( ! $setting instanceof FlzestSetting ) {
+		$setting = new FlzestSetting( array( 'name' => $name, 'value' => $value ) );
 	} else {
 		$setting->value = $value;
 	}
@@ -417,28 +417,28 @@ function flzest_save_setting_value( string $name, string $value ): void
 /**
  * @param array{gender:string,name:string,firstName:string,email:string} $teacher_data
  */
-function flzest_ensure_demo_teacher( array &$teacher_data ): FlzEstTeacher
+function flzest_ensure_demo_teacher( array &$teacher_data ): FlzestTeacher
 {
-	$teacher = FlzEstTeacher::get_by_email( $teacher_data['email'] );
-	if ( $teacher instanceof FlzEstTeacher ) {
-		throw new FlzEstDemoConflict(__('Eine Demo-Lehrkraftadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation.', 'flz-elternsprechtag'));
+	$teacher = FlzestTeacher::get_by_email( $teacher_data['email'] );
+	if ( $teacher instanceof FlzestTeacher ) {
+		throw new FlzestDemoConflict(__('Eine Demo-Lehrkraftadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation.', 'flz-elternsprechtag'));
 	}
 
 	$teacher_data['created'] = true;
-	$teacher = new FlzEstTeacher( $teacher_data );
+	$teacher = new FlzestTeacher( $teacher_data );
 	$teacher->save();
 
 	return $teacher;
 }
 
-function flzest_ensure_teacher_slots( FlzEstTeacher $teacher ): void
+function flzest_ensure_teacher_slots( FlzestTeacher $teacher ): void
 {
 	foreach ( flzest_get_appointments_slots() as $slot ) {
-		if ( flzEstAppointment::get_by_fields( array( 'teacher_id' => (int) $teacher->id, 'start' => (int) $slot['start'] ) ) instanceof flzEstAppointment ) {
+		if ( FlzestAppointment::get_by_fields( array( 'teacher_id' => (int) $teacher->id, 'start' => (int) $slot['start'] ) ) instanceof FlzestAppointment ) {
 			continue;
 		}
 
-		( new flzEstAppointment(
+		( new FlzestAppointment(
 			array(
 				'start'   => (int) $slot['start'],
 				'end'     => (int) $slot['end'],
@@ -449,15 +449,15 @@ function flzest_ensure_teacher_slots( FlzEstTeacher $teacher ): void
 	}
 }
 
-function flzest_book_first_free_demo_slot( FlzEstTeacher $teacher, int $index ): bool
+function flzest_book_first_free_demo_slot( FlzestTeacher $teacher, int $index ): bool
 {
 	$slots = flzest_get_appointments_slots();
 	if ( empty( $slots ) ) {
 		return false;
 	}
 
-	$appointment = flzEstAppointment::get_by_fields( array( 'teacher_id' => (int) $teacher->id, 'start' => (int) $slots[0]['start'] ) );
-	if ( ! $appointment instanceof flzEstAppointment || $appointment->parent instanceof FlzEstParent ) {
+	$appointment = FlzestAppointment::get_by_fields( array( 'teacher_id' => (int) $teacher->id, 'start' => (int) $slots[0]['start'] ) );
+	if ( ! $appointment instanceof FlzestAppointment || $appointment->parent instanceof FlzestParent ) {
 		return false;
 	}
 
@@ -471,19 +471,19 @@ function flzest_book_first_free_demo_slot( FlzEstTeacher $teacher, int $index ):
 	return true;
 }
 
-function flzest_ensure_demo_parent( int $index ): FlzEstParent
+function flzest_ensure_demo_parent( int $index ): FlzestParent
 {
 	$parents = array(
 		array( 'gender' => 'f', 'name' => 'Demo-Elternteil', 'firstName' => 'Eva', 'email' => 'demo.elternsprechtag.eltern1@example.test', 'studentName' => 'Mia Demo', 'studentClass' => '7.1', 'gdprChecked' => 'yes' ),
 		array( 'gender' => 'm', 'name' => 'Demo-Sorgeberechtigt', 'firstName' => 'Max', 'email' => 'demo.elternsprechtag.eltern2@example.test', 'studentName' => 'Noah Demo', 'studentClass' => '8.2', 'gdprChecked' => 'yes' ),
 	);
 	$data = $parents[ $index % count( $parents ) ];
-	$parent = FlzEstParent::get_by_email( $data['email'] );
-	if ( $parent instanceof FlzEstParent ) {
-		throw new FlzEstDemoConflict(__('Eine Demo-Elternadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation.', 'flz-elternsprechtag'));
+	$parent = FlzestParent::get_by_email( $data['email'] );
+	if ( $parent instanceof FlzestParent ) {
+		throw new FlzestDemoConflict(__('Eine Demo-Elternadresse ist bereits ohne Herkunftsnachweis vorhanden. Es wurden keine Demo-Daten angelegt. Verwenden Sie eine leere Demo-Installation.', 'flz-elternsprechtag'));
 	}
 
-	$parent = new FlzEstParent( $data );
+	$parent = new FlzestParent( $data );
 	$parent->save();
 
 	return $parent;

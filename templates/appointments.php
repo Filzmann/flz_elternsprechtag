@@ -19,7 +19,7 @@ $flzest_appointment_sort_link = static function ( string $flzest_label, string $
 	);
 };
 
-$flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointment, int $flzest_row_index ) use ( $flzest_ui, $flzest_parent_gender_options ): string {
+$flzest_appointment_row = static function ( FlzestAppointment $flzest_appointment, int $flzest_row_index ) use ( $flzest_ui, $flzest_parent_gender_options ): string {
 	$flzest_teacher_label = $flzest_appointment->teacher
 		? trim( $flzest_appointment->teacher->get_gender_as_anrede() . ' ' . $flzest_appointment->teacher->name )
 		: '';
@@ -164,15 +164,15 @@ $flzest_appointment_row = static function ( FlzEstAppointment $flzest_appointmen
 	<div>
 		<h2>Neuen Elternsprechtag vorbereiten</h2>
 		<?php
-		$flzest_next_date = FlzEstSetting::get_value_by_name( 'NextParentsDay' );
+		$flzest_next_date = FlzestSetting::get_value_by_name( 'NextParentsDay' );
 		if ( ! flzest_is_future_parents_day( $flzest_next_date ) ) {
 			echo 'Zur Vorbereitung des nächsten Elternsprechtages definieren Sie bitte im <a href="?page=flzest_settings">Einstellungsbereich</a> ein Datum in der Zukunft!';
 		} else {
 			?>
 			<p>
-				Der nächste Elternsprechtag findet am <?php echo esc_html( flzlib_ui_format_date( FlzEstSetting::get_value_by_name( 'NextParentsDay' ), FlzEstSetting::get_value_by_name( 'NextParentsDay' ) ) ); ?>
-				von <?php echo esc_html( FlzEstSetting::get_value_by_name( 'ParentsDayBegin' ) ); ?> Uhr
-				bis <?php echo esc_html( FlzEstSetting::get_value_by_name( 'ParentsDayEnd' ) ); ?> Uhr statt.
+				Der nächste Elternsprechtag findet am <?php echo esc_html( flzlib_ui_format_date( FlzestSetting::get_value_by_name( 'NextParentsDay' ), FlzestSetting::get_value_by_name( 'NextParentsDay' ) ) ); ?>
+				von <?php echo esc_html( FlzestSetting::get_value_by_name( 'ParentsDayBegin' ) ); ?> Uhr
+				bis <?php echo esc_html( FlzestSetting::get_value_by_name( 'ParentsDayEnd' ) ); ?> Uhr statt.
 			</p>
 			<p>
 				Bitte überprüfen Sie diese Einstellungen im Bereich <a href="?page=flzest_settings">"Einstellungen"</a> und passen Sie diese ggf. an bevor Sie mit dem nächsten Schritt fortfahren.<br/>

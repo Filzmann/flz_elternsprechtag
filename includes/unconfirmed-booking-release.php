@@ -6,24 +6,24 @@ add_action( 'flzest_hourly_unconfirmed_booking_release', 'flzest_run_unconfirmed
 
 function flzest_unconfirmed_booking_release_enabled(): bool
 {
-	return '1' === FlzEstSetting::get_value_by_name( 'UnconfirmedBookingReleaseEnabled' );
+	return '1' === FlzestSetting::get_value_by_name( 'UnconfirmedBookingReleaseEnabled' );
 }
 
 function flzest_unconfirmed_booking_release_hours(): int
 {
-	return max( 1, min( 720, absint( FlzEstSetting::get_value_by_name( 'UnconfirmedBookingReleaseHours' ) ) ) );
+	return max( 1, min( 720, absint( FlzestSetting::get_value_by_name( 'UnconfirmedBookingReleaseHours' ) ) ) );
 }
 
 function flzest_unconfirmed_booking_warning_hours(): int
 {
-	return max( 0, min( flzest_unconfirmed_booking_release_hours() - 1, absint( FlzEstSetting::get_value_by_name( 'UnconfirmedBookingWarningHours' ) ) ) );
+	return max( 0, min( flzest_unconfirmed_booking_release_hours() - 1, absint( FlzestSetting::get_value_by_name( 'UnconfirmedBookingWarningHours' ) ) ) );
 }
 
-function flzest_unconfirmed_booking_should_warn( FlzEstAppointment $appointment, int $now ): bool
+function flzest_unconfirmed_booking_should_warn( FlzestAppointment $appointment, int $now ): bool
 {
 	$warning_hours = flzest_unconfirmed_booking_warning_hours();
 
-	return $appointment->parent instanceof FlzEstParent
+	return $appointment->parent instanceof FlzestParent
 		&& ! $appointment->isConfirmed
 		&& 0 === $appointment->confirmationWarningSentAt
 		&& $warning_hours > 0
@@ -31,9 +31,9 @@ function flzest_unconfirmed_booking_should_warn( FlzEstAppointment $appointment,
 		&& $appointment->confirmationExpiration <= $now + $warning_hours * HOUR_IN_SECONDS;
 }
 
-function flzest_unconfirmed_booking_should_release( FlzEstAppointment $appointment, int $now ): bool
+function flzest_unconfirmed_booking_should_release( FlzestAppointment $appointment, int $now ): bool
 {
-	return $appointment->parent instanceof FlzEstParent
+	return $appointment->parent instanceof FlzestParent
 		&& ! $appointment->isConfirmed
 		&& $appointment->confirmationExpiration > 0
 		&& $appointment->confirmationExpiration <= $now;
@@ -60,14 +60,14 @@ function flzest_unschedule_unconfirmed_booking_release(): void
 }
 
 /**
- * @return FlzEstAppointment|null A mail-safe snapshot when the warning was newly marked.
+ * @return FlzestAppointment|null A mail-safe snapshot when the warning was newly marked.
  */
-function flzest_mark_unconfirmed_booking_warning( int $appointment_id, int $now ): ?FlzEstAppointment
+function flzest_mark_unconfirmed_booking_warning( int $appointment_id, int $now ): ?FlzestAppointment
 {
 	return flzlib_db_objects\FlzlibDbTransaction::run(
-		static function () use ( $appointment_id, $now ): ?FlzEstAppointment {
-			$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
-			if ( ! $appointment instanceof FlzEstAppointment || ! flzest_unconfirmed_booking_should_warn( $appointment, $now ) ) {
+		static function () use ( $appointment_id, $now ): ?FlzestAppointment {
+			$appointment = FlzestAppointment::get_by_id_for_update( $appointment_id );
+			if ( ! $appointment instanceof FlzestAppointment || ! flzest_unconfirmed_booking_should_warn( $appointment, $now ) ) {
 				return null;
 			}
 			$notification = clone $appointment;
@@ -80,19 +80,19 @@ function flzest_mark_unconfirmed_booking_warning( int $appointment_id, int $now 
 }
 
 /**
- * @return FlzEstAppointment|null A mail-safe snapshot when a booking was released.
+ * @return FlzestAppointment|null A mail-safe snapshot when a booking was released.
  */
-function flzest_release_expired_unconfirmed_booking( int $appointment_id, int $now ): ?FlzEstAppointment
+function flzest_release_expired_unconfirmed_booking( int $appointment_id, int $now ): ?FlzestAppointment
 {
 	return flzlib_db_objects\FlzlibDbTransaction::run(
-		static function () use ( $appointment_id, $now ): ?FlzEstAppointment {
-			$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
-			if ( ! $appointment instanceof FlzEstAppointment || ! flzest_unconfirmed_booking_should_release( $appointment, $now ) ) {
+		static function () use ( $appointment_id, $now ): ?FlzestAppointment {
+			$appointment = FlzestAppointment::get_by_id_for_update( $appointment_id );
+			if ( ! $appointment instanceof FlzestAppointment || ! flzest_unconfirmed_booking_should_release( $appointment, $now ) ) {
 				return null;
 			}
 			$notification = clone $appointment;
 			$parent = $appointment->delete_unconfirmed_booking();
-			if ( $parent instanceof FlzEstParent && null === FlzEstAppointment::get_by_fields( array( 'parent_id' => (int) $parent->id ) ) ) {
+			if ( $parent instanceof FlzestParent && null === FlzestAppointment::get_by_fields( array( 'parent_id' => (int) $parent->id ) ) ) {
 				$parent->delete();
 			}
 
@@ -115,26 +115,26 @@ function flzest_run_unconfirmed_booking_release(): array
 	}
 
 	$now = time();
-	foreach ( FlzEstAppointment::get_all_by() as $appointment ) {
-		if ( ! $appointment instanceof FlzEstAppointment || empty( $appointment->id ) ) {
+	foreach ( FlzestAppointment::get_all_by() as $appointment ) {
+		if ( ! $appointment instanceof FlzestAppointment || empty( $appointment->id ) ) {
 			continue;
 		}
 		try {
 			if ( flzest_unconfirmed_booking_should_warn( $appointment, $now ) ) {
 				$warning = flzest_mark_unconfirmed_booking_warning( (int) $appointment->id, $now );
-				if ( $warning instanceof FlzEstAppointment ) {
+				if ( $warning instanceof FlzestAppointment ) {
 					flzest_send_unconfirmed_booking_lifecycle_mail( $warning, 'MailUnconfirmedBookingWarningSubject', 'MailUnconfirmedBookingWarningBody' );
 					++$result['warnings'];
 				}
 			}
 			if ( flzest_unconfirmed_booking_should_release( $appointment, $now ) ) {
 				$released = flzest_release_expired_unconfirmed_booking( (int) $appointment->id, $now );
-				if ( $released instanceof FlzEstAppointment ) {
+				if ( $released instanceof FlzestAppointment ) {
 					flzest_send_unconfirmed_booking_lifecycle_mail( $released, 'MailUnconfirmedBookingReleasedSubject', 'MailUnconfirmedBookingReleasedBody' );
 					++$result['released'];
-					if ( flzest_waitlist_enabled() && $released->getTeacher() instanceof FlzEstTeacher ) {
+					if ( flzest_waitlist_enabled() && $released->getTeacher() instanceof FlzestTeacher ) {
 						$promoted = flzest_promote_waitlist_for_teacher( (int) $released->getTeacher()->id );
-						if ( $promoted instanceof FlzEstAppointment ) {
+						if ( $promoted instanceof FlzestAppointment ) {
 							flzest_send_mails( $promoted );
 						}
 					}

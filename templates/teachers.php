@@ -39,7 +39,7 @@ if ( ! empty( $flzest_teacher_csv_notice['protected_missing_teacher_ids'] ) && i
 	}
 }
 
-$flzest_teacher_row = static function ( FlzEstTeacher $flzest_teacher, int $flzest_row_index ) use ( $flzest_ui, $flzest_gender_options, $flzest_teacher_csv_statuses ): string {
+$flzest_teacher_row = static function ( FlzestTeacher $flzest_teacher, int $flzest_row_index ) use ( $flzest_ui, $flzest_gender_options, $flzest_teacher_csv_statuses ): string {
 	$flzest_is_new = empty( $flzest_teacher->id );
 	$flzest_row_id = $flzest_is_new ? 'flzest-teacher-new' : 'flzest-teacher-' . (int) $flzest_teacher->id;
 	$flzest_delete_action = '';
@@ -198,7 +198,7 @@ $flzest_teacher_row = static function ( FlzEstTeacher $flzest_teacher, int $flze
 			</tr>
 		</thead>
 		<tbody>
-			<?php echo wp_kses($flzest_teacher_row( new FlzEstTeacher( array() ), -1 ), flzlib_ui_components_kses_allowed_html()) ?>
+			<?php echo wp_kses($flzest_teacher_row( new FlzestTeacher( array() ), -1 ), flzlib_ui_components_kses_allowed_html()) ?>
 			<?php foreach ( $flzest_teachers as $flzest_row_index => $flzest_teacher ) : ?>
 				<?php echo wp_kses($flzest_teacher_row( $flzest_teacher, $flzest_row_index ), flzlib_ui_components_kses_allowed_html()) ?>
 			<?php endforeach; ?>

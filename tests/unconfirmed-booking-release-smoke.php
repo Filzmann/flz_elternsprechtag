@@ -16,7 +16,7 @@ function absint( mixed $value ): int {
 
 function add_action( string $hook, string $callback ): void {}
 
-class FlzEstSetting {
+class FlzestSetting {
 	/** @var array<string,string> */
 	public static array $values = array(
 		'UnconfirmedBookingReleaseEnabled' => '1',
@@ -29,10 +29,10 @@ class FlzEstSetting {
 	}
 }
 
-class FlzEstParent {}
+class FlzestParent {}
 
-class FlzEstAppointment {
-	public FlzEstParent|null $parent = null;
+class FlzestAppointment {
+	public FlzestParent|null $parent = null;
 	public bool $isConfirmed = false;
 	public int $confirmationExpiration = 0;
 	public int $confirmationWarningSentAt = 0;
@@ -47,8 +47,8 @@ $assert = static function ( bool $condition, string $message ): void {
 	}
 };
 
-$appointment = new FlzEstAppointment();
-$appointment->parent = new FlzEstParent();
+$appointment = new FlzestAppointment();
+$appointment->parent = new FlzestParent();
 $appointment->confirmationExpiration = 10_000;
 
 $assert( flzest_unconfirmed_booking_release_enabled(), 'Die aktivierte Freigabeautomatik wurde nicht erkannt.' );

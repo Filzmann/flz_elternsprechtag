@@ -13,7 +13,7 @@ namespace flzlib_db_objects {
 		}
 
 		protected static function table_name(): string {
-			return 'wp_flz_est_appointments';
+			return 'wp_flzest_appointments';
 		}
 
 		public function save(): int {
@@ -50,19 +50,19 @@ namespace {
 	// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 	function wp_generate_uuid4(): string { return '550e8400-e29b-41d4-a716-446655440000'; }
 
-	class FlzPerson extends flzlib_db_objects\FlzlibDbObject {
+	class FlzlibPerson extends flzlib_db_objects\FlzlibDbObject {
 		public function __construct( array $data = array() ) {
 			parent::__construct( $data['id'] ?? null );
 		}
 	}
 
-	class FlzEstSetting {
+	class FlzestSetting {
 		public static function get_value_by_name( string $name ): string {
 			return '';
 		}
 	}
 
-	final class FlzEstBookingFakeWpdb {
+	final class FlzestBookingFakeWpdb {
 		public int|false $result = 1;
 		public string $last_error = '';
 		public array $data = array();
@@ -71,7 +71,7 @@ namespace {
 		public string $prepared_query = '';
 
 		public function update( string $table, array $data, array $where ): int|false {
-			if ( 'wp_flz_est_appointments' !== $table ) {
+			if ( 'wp_flzest_appointments' !== $table ) {
 				throw new RuntimeException( 'Unerwartete Tabelle: ' . $table );
 			}
 			$this->data = $data;
@@ -93,11 +93,11 @@ namespace {
 		}
 	}
 
-	require dirname( __DIR__ ) . '/classes/FlzEstAppointment.php';
+	require dirname( __DIR__ ) . '/classes/FlzestAppointment.php';
 
-	$teacher = new FlzEstTeacher( array( 'id' => 2 ) );
-	$parent = new FlzEstParent( array( 'id' => 3 ) );
-	$appointment = new FlzEstAppointment(
+	$teacher = new FlzestTeacher( array( 'id' => 2 ) );
+	$parent = new FlzestParent( array( 'id' => 3 ) );
+	$appointment = new FlzestAppointment(
 		array(
 			'id' => 1,
 			'start' => 100,
@@ -109,7 +109,7 @@ namespace {
 		)
 	);
 
-	$wpdb = new FlzEstBookingFakeWpdb();
+	$wpdb = new FlzestBookingFakeWpdb();
 	$GLOBALS['wpdb'] = $wpdb;
 	$appointment->lock_for_update();
 	if ( ! str_contains( $wpdb->prepared_query, 'FOR UPDATE' ) ) {
@@ -127,7 +127,7 @@ namespace {
 	try {
 		$appointment->claim_for_parent_if_available();
 		throw new RuntimeException( 'Eine konkurrierende Buchung wurde nicht abgewiesen.' );
-	} catch ( FlzEstAppointmentUnavailableException $error ) {
+	} catch ( FlzestAppointmentUnavailableException $error ) {
 		// Erwarteter Deny-Fall.
 	}
 
@@ -149,9 +149,9 @@ namespace {
 	}
 
 	require dirname( __DIR__ ) . '/backend/appointments.php';
-	$old_parent = new FlzEstParent( array( 'id' => 10 ) );
-	$new_parent = new FlzEstParent();
-	$imported_appointment = new FlzEstAppointment(
+	$old_parent = new FlzestParent( array( 'id' => 10 ) );
+	$new_parent = new FlzestParent();
+	$imported_appointment = new FlzestAppointment(
 		array(
 			'id' => 11,
 			'start' => 400,
@@ -186,7 +186,7 @@ namespace {
 		throw new RuntimeException( 'Der Terminimport übernimmt oder erhält ein Bestätigungstoken.' );
 	}
 
-	$telephone_confirmation = new FlzEstAppointment(
+	$telephone_confirmation = new FlzestAppointment(
 		array(
 			'id'                     => 12,
 			'start'                  => 600,
@@ -204,7 +204,7 @@ namespace {
 		throw new RuntimeException( 'Die manuelle Bestätigung muss den Status speichern und den Bestätigungstoken ungültig machen.' );
 	}
 
-	$free_appointment = new FlzEstAppointment(
+	$free_appointment = new FlzestAppointment(
 		array(
 			'id'      => 13,
 			'start'   => 800,
@@ -216,8 +216,8 @@ namespace {
 		throw new RuntimeException( 'Ein manipulierter Bestätigungsrequest darf keinen freien Termin verändern.' );
 	}
 
-	$bulk_parent = new FlzEstParent( array( 'id' => 14 ) );
-	$bulk_deletion = new FlzEstAppointment(
+	$bulk_parent = new FlzestParent( array( 'id' => 14 ) );
+	$bulk_deletion = new FlzestAppointment(
 		array(
 			'id'                     => 14,
 			'start'                  => 1000,
@@ -235,13 +235,13 @@ namespace {
 		throw new RuntimeException( 'Das Löschen einer unbestätigten Buchung muss nur deren Termin freigeben und den Token ungültig machen.' );
 	}
 
-	$confirmed_appointment = new FlzEstAppointment(
+	$confirmed_appointment = new FlzestAppointment(
 		array(
 			'id'          => 15,
 			'start'       => 1200,
 			'end'         => 1300,
 			'teacher'     => $teacher,
-			'parent'      => new FlzEstParent( array( 'id' => 15 ) ),
+			'parent'      => new FlzestParent( array( 'id' => 15 ) ),
 			'isConfirmed' => true,
 		)
 	);

@@ -12,10 +12,10 @@ const FLZEST_SECONDS_IN_MINUTE = 60;
 function flzest_reset_appointments(): void {
 	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function (): void {
-			foreach ( flzEstAppointment::get_all_by() as $appointment ) {
+			foreach ( FlzestAppointment::get_all_by() as $appointment ) {
 				$appointment->delete();
 			}
-			foreach ( FlzEstParent::get_all_by() as $parent ) {
+			foreach ( FlzestParent::get_all_by() as $parent ) {
 				$parent->delete();
 			}
 			flzest_create_appointments();
@@ -30,11 +30,11 @@ function flzest_process_appointment_form(): void
 		return;
 	}
 	$id = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
-	$appointment = FlzEstAppointment::get_by_id($id);
-	if ( ! $appointment instanceof FlzEstAppointment ) {
+	$appointment = FlzestAppointment::get_by_id($id);
+	if ( ! $appointment instanceof FlzestAppointment ) {
 		throw new UnexpectedValueException( 'Der zu bearbeitende Termin wurde nicht gefunden.' );
 	}
-	$appointment->parent=$appointment->parent?:new FlzEstParent([]);
+	$appointment->parent=$appointment->parent?:new FlzestParent([]);
 
 	$parent_data = isset( $_POST['parent'] )
 		? map_deep( wp_unslash( $_POST['parent'] ), 'sanitize_text_field' )
@@ -78,8 +78,8 @@ function flzest_confirm_appointment_manually(): void
 
 	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use ( $appointment_id ): void {
-			$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
-			if ( ! $appointment instanceof FlzEstAppointment ) {
+			$appointment = FlzestAppointment::get_by_id_for_update( $appointment_id );
+			if ( ! $appointment instanceof FlzestAppointment ) {
 				throw new UnexpectedValueException( 'Der zu bestätigende Termin wurde nicht gefunden.' );
 			}
 			$appointment->confirm_manually();
@@ -122,8 +122,8 @@ function flzest_process_bulk_unconfirmed_appointments(): ?array
 	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use ( $action, $appointment_ids, &$changed, &$parents ): void {
 			foreach ( $appointment_ids as $appointment_id ) {
-				$appointment = FlzEstAppointment::get_by_id_for_update( $appointment_id );
-				if ( ! $appointment instanceof FlzEstAppointment ) {
+				$appointment = FlzestAppointment::get_by_id_for_update( $appointment_id );
+				if ( ! $appointment instanceof FlzestAppointment ) {
 					continue;
 				}
 				if ( 'confirm' === $action ) {
@@ -132,14 +132,14 @@ function flzest_process_bulk_unconfirmed_appointments(): ?array
 				}
 
 				$parent = $appointment->delete_unconfirmed_booking();
-				if ( ! $parent instanceof FlzEstParent ) {
+				if ( ! $parent instanceof FlzestParent ) {
 					continue;
 				}
 				$parents[ (int) $parent->id ] = $parent;
 				++$changed;
 			}
 			foreach ( $parents as $parent ) {
-				if ( null === FlzEstAppointment::get_by_fields( array( 'parent_id' => (int) $parent->id ) ) ) {
+				if ( null === FlzestAppointment::get_by_fields( array( 'parent_id' => (int) $parent->id ) ) ) {
 					$parent->delete();
 				}
 			}
@@ -189,7 +189,7 @@ function flzest_process_appointments_csv_file(): array|null {
 			);
 			$plan = flzest_plan_appointment_csv_import( $appointment_rows );
 			$proof_hash = flzest_appointment_csv_proof_hash( $appointment_rows );
-			FlzCsvImportStage::store( 'flzest:appointments', get_current_user_id(), $appointment_rows, $proof_hash, 15 * MINUTE_IN_SECONDS );
+			FlzlibCsvImportStage::store( 'flzest:appointments', get_current_user_id(), $appointment_rows, $proof_hash, 15 * MINUTE_IN_SECONDS );
 
 			return array(
 				'type' => 'success',
@@ -201,7 +201,7 @@ function flzest_process_appointments_csv_file(): array|null {
 			);
 		}
 
-		$stage = FlzCsvImportStage::consume( 'flzest:appointments', get_current_user_id() );
+		$stage = FlzlibCsvImportStage::consume( 'flzest:appointments', get_current_user_id() );
 		if ( ! is_array( $stage ) ) {
 			throw new UnexpectedValueException( 'Der geprüfte CSV-Stand ist abgelaufen. Bitte laden Sie die Datei erneut hoch und führen Sie den Dry-Run aus.' );
 		}
@@ -217,7 +217,7 @@ function flzest_process_appointments_csv_file(): array|null {
 				$appointments = array_column( $plan['appointments'], 'appointment' );
 				usort(
 					$appointments,
-					static fn( FlzEstAppointment $left, FlzEstAppointment $right ): int => $left->id <=> $right->id
+					static fn( FlzestAppointment $left, FlzestAppointment $right ): int => $left->id <=> $right->id
 				);
 				foreach ( $appointments as $appointment ) {
 					$appointment->lock_for_update();
@@ -229,7 +229,7 @@ function flzest_process_appointments_csv_file(): array|null {
 			},
 			'Wiederherstellen aller Elternsprechtagstermine aus CSV'
 		);
-		FlzCsvImportStage::discard( 'flzest:appointments', get_current_user_id() );
+		FlzlibCsvImportStage::discard( 'flzest:appointments', get_current_user_id() );
 
 		return array(
 			'type' => 'success',
@@ -241,7 +241,7 @@ function flzest_process_appointments_csv_file(): array|null {
 		);
 	} catch ( Throwable $error ) {
 		if ( isset( $is_confirmation ) && $is_confirmation ) {
-			FlzCsvImportStage::discard( 'flzest:appointments', get_current_user_id() );
+			FlzlibCsvImportStage::discard( 'flzest:appointments', get_current_user_id() );
 		}
 		flzest_log_error( $error, 'Prüfen oder Importieren der Elternsprechtagstermine aus CSV' );
 
@@ -253,17 +253,17 @@ function flzest_process_appointments_csv_file(): array|null {
 }
 
 /**
- * @param array{appointments:array<int,array{appointment:FlzEstAppointment,parent:FlzEstParent|null,confirmed:bool}>,booked:int,free:int} $plan
+ * @param array{appointments:array<int,array{appointment:FlzestAppointment,parent:FlzestParent|null,confirmed:bool}>,booked:int,free:int} $plan
  */
 function flzest_apply_appointment_csv_import_plan( array $plan ): void {
 	$old_parents = array();
 	foreach ( $plan['appointments'] as $item ) {
 		$appointment = $item['appointment'];
 		$old_parent = $appointment->parent;
-		if ( $old_parent instanceof FlzEstParent && ! empty( $old_parent->id ) ) {
+		if ( $old_parent instanceof FlzestParent && ! empty( $old_parent->id ) ) {
 			$old_parents[ (int) $old_parent->id ] = $old_parent;
 		}
-		if ( $item['parent'] instanceof FlzEstParent ) {
+		if ( $item['parent'] instanceof FlzestParent ) {
 			$item['parent']->save();
 		}
 		$appointment->parent = $item['parent'];
@@ -274,7 +274,7 @@ function flzest_apply_appointment_csv_import_plan( array $plan ): void {
 		$appointment->save();
 	}
 	foreach ( $old_parents as $old_parent ) {
-		if ( null === FlzEstAppointment::get_by_fields( array( 'parent_id' => (int) $old_parent->id ) ) ) {
+		if ( null === FlzestAppointment::get_by_fields( array( 'parent_id' => (int) $old_parent->id ) ) ) {
 			$old_parent->delete();
 		}
 	}
@@ -282,14 +282,14 @@ function flzest_apply_appointment_csv_import_plan( array $plan ): void {
 
 /**
  * @param array<int,array<string,mixed>> $appointment_rows
- * @return array{appointments:array<int,array{appointment:FlzEstAppointment,parent:FlzEstParent|null,confirmed:bool}>,booked:int,free:int}
+ * @return array{appointments:array<int,array{appointment:FlzestAppointment,parent:FlzestParent|null,confirmed:bool}>,booked:int,free:int}
  */
 function flzest_plan_appointment_csv_import( array $appointment_rows ): array {
 	$existing = array();
 	$existing_by_uuid = array();
-	foreach ( FlzEstAppointment::get_all_by() as $appointment ) {
+	foreach ( FlzestAppointment::get_all_by() as $appointment ) {
 		if ( ! empty( $appointment->record_uuid ) ) { $existing_by_uuid[$appointment->record_uuid] = $appointment; }
-		if ( ! $appointment->teacher instanceof FlzEstTeacher ) {
+		if ( ! $appointment->teacher instanceof FlzestTeacher ) {
 			throw new UnexpectedValueException( 'Ein vorhandener Termin besitzt keine gültige Lehrkraftreferenz.' );
 		}
 		$key = strtolower( (string) $appointment->teacher->email ) . '|' . (string) $appointment->start;
@@ -306,7 +306,7 @@ function flzest_plan_appointment_csv_import( array $appointment_rows ): array {
 		$key = $row['teacher_email'] . '|' . (string) $row['start'];
 		$uuid = $row['record_uuid'] ?? '';
 		$appointment = '' !== $uuid ? ( $existing_by_uuid[$uuid] ?? null ) : ( $existing[$key] ?? null );
-		if ( ! $appointment instanceof FlzEstAppointment || ! isset( $existing[$key] ) || $existing[$key] !== $appointment ) {
+		if ( ! $appointment instanceof FlzestAppointment || ! isset( $existing[$key] ) || $existing[$key] !== $appointment ) {
 			throw new UnexpectedValueException( 'Die CSV referenziert einen unbekannten Termin oder eine unbekannte Lehrkraft.' );
 		}
 		if ( (int) $appointment->end !== $row['end'] ) {
@@ -315,7 +315,7 @@ function flzest_plan_appointment_csv_import( array $appointment_rows ): array {
 		unset( $existing[ $key ] );
 		unset( $existing_by_uuid[(string) $appointment->record_uuid] );
 
-		$parent = $row['booked'] ? new FlzEstParent( $row['parent'] ) : null;
+		$parent = $row['booked'] ? new FlzestParent( $row['parent'] ) : null;
 		$items[] = array(
 			'appointment' => $appointment,
 			'parent' => $parent,
@@ -340,7 +340,7 @@ function flzest_plan_appointment_csv_import( array $appointment_rows ): array {
  */
 function flzest_appointment_csv_proof_hash( array $appointment_rows ): string {
 	$current_state = array_map(
-		static fn( FlzEstAppointment $appointment ): string => implode(
+		static fn( FlzestAppointment $appointment ): string => implode(
 			'|',
 			array(
 				(string) $appointment->id,
@@ -361,7 +361,7 @@ function flzest_appointment_csv_proof_hash( array $appointment_rows ): string {
 				(string) $appointment->confirmationExpiration,
 			)
 		),
-		FlzEstAppointment::get_all_by()
+		FlzestAppointment::get_all_by()
 	);
 	sort( $current_state );
 
@@ -375,7 +375,7 @@ function flzest_appointment_csv_proof_key(): string {
 
 function flzest_create_appointments(): void {
 	$slots = flzest_get_appointments_slots();
-	$teachers = FlzEstTeacher::get_all_by();
+	$teachers = FlzestTeacher::get_all_by();
 	foreach ( $teachers as $teacher ) {
 		$teacher->createTeachersAppointments($slots);
 	}
@@ -405,10 +405,10 @@ function flzest_appointments_page_content(): void {
 	flzest_confirm_appointment_manually();
 	$flzest_appointment_bulk_notice = flzest_process_bulk_unconfirmed_appointments();
 	$flzest_appointment_csv_notice = flzest_process_appointments_csv_file();
-	$flzest_appointment_csv_stage_ready = FlzCsvImportStage::exists( 'flzest:appointments', get_current_user_id() );
+	$flzest_appointment_csv_stage_ready = FlzlibCsvImportStage::exists( 'flzest:appointments', get_current_user_id() );
 	flzest_process_appointment_form();
 	// show appointment table
-	$flzest_appointments = flzEstAppointment::get_all_by();
+	$flzest_appointments = FlzestAppointment::get_all_by();
 	$flzest_appointment_table_search = flzlib_ui_admin_filter_text( 'table_search' );
 	$flzest_appointment_booking_filter = isset( $_GET['booking_filter'] ) ? sanitize_key( wp_unslash( $_GET['booking_filter'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	if ( ! in_array( $flzest_appointment_booking_filter, array( 'all', 'booked', 'free' ), true ) ) {
@@ -508,11 +508,11 @@ function flzest_export_appointments_csv(): void
 	flzest_assert_csv_export_request( 'flzest_export_appointments_csv' );
 
 	try {
-		$appointments = flzEstAppointment::get_all_by();
+		$appointments = FlzestAppointment::get_all_by();
 		flzlib_db_objects_send_csv_download(
 			flzest_appointment_csv_header(),
 			array_map(
-				static fn( FlzEstAppointment $appointment ): array => array(
+				static fn( FlzestAppointment $appointment ): array => array(
 					(string) ( $appointment->record_uuid ?? '' ),
 					$appointment->teacher?->email,
 					$appointment->start,
@@ -537,8 +537,8 @@ function flzest_export_appointments_csv(): void
 }
 
 function flzest_empty_appointment( int $appointment_id ) {
-	$appointment = FlzEstAppointment::get_by_id( $appointment_id );
-	if ( ! $appointment instanceof FlzEstAppointment ) {
+	$appointment = FlzestAppointment::get_by_id( $appointment_id );
+	if ( ! $appointment instanceof FlzestAppointment ) {
 		throw new UnexpectedValueException( 'Der zu leerende Termin wurde nicht gefunden.' );
 	}
 	$appointment->parent = null;
@@ -548,9 +548,9 @@ function flzest_empty_appointment( int $appointment_id ) {
 	$appointment->confirmationWarningSentAt=0;
 	$appointment->cancelToken=null;
 	$appointment->save();
-	if ( flzest_waitlist_enabled() && $appointment->getTeacher() instanceof FlzEstTeacher ) {
+	if ( flzest_waitlist_enabled() && $appointment->getTeacher() instanceof FlzestTeacher ) {
 		$promoted = flzest_promote_waitlist_for_teacher( (int) $appointment->getTeacher()->id );
-		if ( $promoted instanceof FlzEstAppointment ) {
+		if ( $promoted instanceof FlzestAppointment ) {
 			flzest_send_mails( $promoted );
 		}
 	}

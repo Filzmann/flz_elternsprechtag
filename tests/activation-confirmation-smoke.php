@@ -8,7 +8,7 @@ declare( strict_types=1 );
 
 $root = dirname( __DIR__ );
 $frontend = file_get_contents( $root . '/frontend/frontend.php' );
-$settings = file_get_contents( $root . '/classes/FlzEstSetting.php' );
+$settings = file_get_contents( $root . '/classes/FlzestSetting.php' );
 $template = file_get_contents( $root . '/templates/frontend-confirmation.php' );
 
 if ( false === $frontend || false === $settings || false === $template ) {

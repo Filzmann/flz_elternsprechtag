@@ -34,12 +34,12 @@ function flzest_privacy_exporter(string $email_address, int $page = 1): array
 	}
 
 	$data = array();
-	foreach (FlzEstParent::get_all_by(array('email' => sanitize_email($email_address))) as $parent) {
-		if (!$parent instanceof FlzEstParent) {
+	foreach (FlzestParent::get_all_by(array('email' => sanitize_email($email_address))) as $parent) {
+		if (!$parent instanceof FlzestParent) {
 			continue;
 		}
-		foreach (FlzEstAppointment::get_all_by(array('parent_id' => (int) $parent->id)) as $appointment) {
-			if (!$appointment instanceof FlzEstAppointment) {
+		foreach (FlzestAppointment::get_all_by(array('parent_id' => (int) $parent->id)) as $appointment) {
+			if (!$appointment instanceof FlzestAppointment) {
 				continue;
 			}
 			$data[] = array(
@@ -58,8 +58,8 @@ function flzest_privacy_exporter(string $email_address, int $page = 1): array
 		}
 	}
 
-	foreach (FlzEstTeacher::get_all_by(array('email' => sanitize_email($email_address))) as $teacher) {
-		if (!$teacher instanceof FlzEstTeacher) {
+	foreach (FlzestTeacher::get_all_by(array('email' => sanitize_email($email_address))) as $teacher) {
+		if (!$teacher instanceof FlzestTeacher) {
 			continue;
 		}
 		$data[] = array(
@@ -89,14 +89,14 @@ function flzest_privacy_eraser(string $email_address, int $page = 1): array
 	}
 
 	try {
-		foreach (FlzEstParent::get_all_by(array('email' => sanitize_email($email_address))) as $parent) {
-			if ($parent instanceof FlzEstParent) {
+		foreach (FlzestParent::get_all_by(array('email' => sanitize_email($email_address))) as $parent) {
+			if ($parent instanceof FlzestParent) {
 				flzest_erase_parent($parent);
 				$result['items_removed'] = true;
 			}
 		}
-		foreach (FlzEstTeacher::get_all_by(array('email' => sanitize_email($email_address))) as $teacher) {
-			if ($teacher instanceof FlzEstTeacher) {
+		foreach (FlzestTeacher::get_all_by(array('email' => sanitize_email($email_address))) as $teacher) {
+			if ($teacher instanceof FlzestTeacher) {
 				flzest_anonymize_teacher($teacher);
 				$result['items_removed'] = true;
 			}
@@ -110,7 +110,7 @@ function flzest_privacy_eraser(string $email_address, int $page = 1): array
 	return $result;
 }
 
-function flzest_erase_parent(FlzEstParent $parent): void
+function flzest_erase_parent(FlzestParent $parent): void
 {
 	if (empty($parent->id)) {
 		throw new UnexpectedValueException('Der zu löschende Elterndatensatz wurde nicht gefunden.');
@@ -118,12 +118,12 @@ function flzest_erase_parent(FlzEstParent $parent): void
 
 	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use ($parent): void {
-			foreach (FlzEstAppointment::get_all_by(array('parent_id' => (int) $parent->id)) as $appointment) {
-				if (!$appointment instanceof FlzEstAppointment) {
+			foreach (FlzestAppointment::get_all_by(array('parent_id' => (int) $parent->id)) as $appointment) {
+				if (!$appointment instanceof FlzestAppointment) {
 					continue;
 				}
-				$locked = FlzEstAppointment::get_by_id_for_update((int) $appointment->id);
-				if (!$locked instanceof FlzEstAppointment) {
+				$locked = FlzestAppointment::get_by_id_for_update((int) $appointment->id);
+				if (!$locked instanceof FlzestAppointment) {
 					throw new UnexpectedValueException('Ein zu löschender Elternsprechtagstermin wurde nicht gefunden.');
 				}
 				$locked->parent = null;
@@ -139,7 +139,7 @@ function flzest_erase_parent(FlzEstParent $parent): void
 	);
 }
 
-function flzest_anonymize_teacher(FlzEstTeacher $teacher): void
+function flzest_anonymize_teacher(FlzestTeacher $teacher): void
 {
 	if (empty($teacher->id)) {
 		throw new UnexpectedValueException('Die zu anonymisierende Lehrkraft wurde nicht gefunden.');
@@ -193,7 +193,7 @@ function flzest_delete_expired_bookings(): int
 {
 	global $wpdb;
 
-	$table = esc_sql( $wpdb->prefix . 'flz_est_appointments' );
+	$table = esc_sql( $wpdb->prefix . 'flzest_appointments' );
 	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Tabellenname ist ein fester Pluginvertrag mit WordPress-Präfix.
 	$parent_ids = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT parent_id FROM $table WHERE parent_id IS NOT NULL AND start < %d", flzest_retention_cutoff()));
 	if (!is_array($parent_ids)) {
@@ -202,8 +202,8 @@ function flzest_delete_expired_bookings(): int
 
 	$deleted = 0;
 	foreach ($parent_ids as $parent_id) {
-		$parent = FlzEstParent::get_by_id(absint($parent_id));
-		if ($parent instanceof FlzEstParent) {
+		$parent = FlzestParent::get_by_id(absint($parent_id));
+		if ($parent instanceof FlzestParent) {
 			flzest_erase_parent($parent);
 			++$deleted;
 		}
@@ -214,7 +214,7 @@ function flzest_delete_expired_bookings(): int
 
 function flzest_handle_manual_privacy_cleanup(): void
 {
-	if (!current_user_can('flz_est')) {
+	if (!current_user_can('flzest')) {
 		wp_die(esc_html__('Keine Berechtigung.', 'flz-elternsprechtag'));
 	}
 	check_admin_referer('flzest_delete_expired_bookings');

@@ -1,7 +1,7 @@
 <?php
 
 defined( 'ABSPATH' ) || exit;
-class FlzEstParent extends FlzPerson
+class FlzestParent extends FlzlibPerson
 {
 	public String|null $studentName;
 	public String|null $studentClass;
@@ -51,6 +51,22 @@ class FlzEstParent extends FlzPerson
 			$errors[] = 'NO_EMAIL';
 		}
 		return $errors;
+	}
+
+	/**
+	 * Liefert eine Kopie ohne Datenbank-ID, damit save() immer einen neuen
+	 * Datensatz anlegt und nie einen bestehenden überschreibt.
+	 */
+	public function new_record_copy(): self {
+		return new self( [
+			'name'         => $this->name,
+			'firstName'    => $this->firstName,
+			'gender'       => $this->gender,
+			'email'        => $this->email,
+			'studentName'  => $this->studentName,
+			'studentClass' => $this->studentClass,
+			'gdprChecked'  => $this->gdprChecked,
+		] );
 	}
 
 	private function valid_text(?string $value, int $maximum): bool {

@@ -10,20 +10,20 @@ function flzest_lifecycle_assert(bool $ok, string $message): void {
 	echo 'PASS: ' . esc_html($message) . "\n";
 }
 function flzest_lifecycle_state(): string {
-	return serialize(array(FlzEstTeacher::get_all_by(), FlzEstParent::get_all_by(), FlzEstAppointment::get_all_by(), FlzEstSetting::get_all_by()));
+	return serialize(array(FlzestTeacher::get_all_by(), FlzestParent::get_all_by(), FlzestAppointment::get_all_by(), FlzestSetting::get_all_by()));
 }
 flzest_lifecycle_assert(function_exists('flzest_remove_demo_content'), 'Demo removal API exists');
 update_option('timezone_string', 'Europe/Berlin');
-$other = new FlzEstTeacher(array('name' => 'Synthetic-Other', 'firstName' => 'Test', 'gender' => 'd', 'email' => 'other@example.test'));
+$other = new FlzestTeacher(array('name' => 'Synthetic-Other', 'firstName' => 'Test', 'gender' => 'd', 'email' => 'other@example.test'));
 $other->save();
 $initial = flzest_lifecycle_state();
-$initial_slots = count(FlzEstAppointment::get_all_by());
+$initial_slots = count(FlzestAppointment::get_all_by());
 flzest_install_demo_content();
 $seeded = flzest_lifecycle_state();
 flzest_install_demo_content();
 flzest_lifecycle_assert($seeded === flzest_lifecycle_state(), 'Repeated installation leaves all records and settings unchanged');
-flzest_lifecycle_assert(count(FlzEstAppointment::get_all_by()) === $initial_slots + 18, 'Eighteen additional demo slots');
-$demo_teacher = FlzEstTeacher::get_by_email('demo.elternsprechtag.anna@example.test');
+flzest_lifecycle_assert(count(FlzestAppointment::get_all_by()) === $initial_slots + 18, 'Eighteen additional demo slots');
+$demo_teacher = FlzestTeacher::get_by_email('demo.elternsprechtag.anna@example.test');
 $demo_teacher->name = 'Edited-Demo';
 $demo_teacher->save();
 $changed = flzest_lifecycle_state();
@@ -31,7 +31,7 @@ try { flzest_remove_demo_content(); throw new LogicException('Removal accepted e
 catch (flzlib_db_objects\FlzlibDbObjectsException $error) {}
 flzest_lifecycle_assert($changed === flzest_lifecycle_state(), 'Edited seed blocks removal without side effects');
 $demo_teacher->name = 'Demo-Beispiel'; $demo_teacher->save();
-$foreign_slot = new FlzEstAppointment(array('teacher' => $demo_teacher, 'start' => time() + 60, 'end' => time() + 1260));
+$foreign_slot = new FlzestAppointment(array('teacher' => $demo_teacher, 'start' => time() + 60, 'end' => time() + 1260));
 $foreign_slot->save();
 $changed = flzest_lifecycle_state();
 try { flzest_remove_demo_content(); throw new LogicException('Removal accepted foreign reference'); }
@@ -41,7 +41,7 @@ $foreign_slot->delete();
 $before_failure = flzest_lifecycle_state();
 $manifest_before_failure = get_option('flzest_demo_manifest');
 $inject_failure = static function (string $query): string {
-	return str_starts_with($query, 'DELETE FROM') && str_contains($query, 'flz_est_parents') ? 'INVALID DEMO TEST QUERY' : $query;
+	return str_starts_with($query, 'DELETE FROM') && str_contains($query, 'flzest_parents') ? 'INVALID DEMO TEST QUERY' : $query;
 };
 global $wpdb;
 $previous_suppression = $wpdb->suppress_errors(true);
@@ -58,8 +58,8 @@ flzest_lifecycle_assert($initial === flzest_lifecycle_state(), 'Repeated removal
 flzest_install_demo_content();
 flzest_save_setting_value('MailFrom', 'changed@example.test');
 flzest_remove_demo_content();
-flzest_lifecycle_assert(FlzEstSetting::get_value_by_name('MailFrom') === 'changed@example.test', 'Manual settings changes survive removal');
-$collision = new FlzEstTeacher(array('name' => 'Synthetic-Collision', 'firstName' => 'Test', 'gender' => 'd', 'email' => 'demo.elternsprechtag.anna@example.test'));
+flzest_lifecycle_assert(FlzestSetting::get_value_by_name('MailFrom') === 'changed@example.test', 'Manual settings changes survive removal');
+$collision = new FlzestTeacher(array('name' => 'Synthetic-Collision', 'firstName' => 'Test', 'gender' => 'd', 'email' => 'demo.elternsprechtag.anna@example.test'));
 $collision->save();
 $before_collision = flzest_lifecycle_state();
 try { flzest_install_demo_content(); throw new LogicException('Reserved email collision accepted'); }

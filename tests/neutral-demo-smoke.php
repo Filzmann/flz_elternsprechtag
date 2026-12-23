@@ -26,16 +26,16 @@ namespace {
 			return null;
 		}
 	}
-	class FlzEstSetting extends DemoRecord {
+	class FlzestSetting extends DemoRecord {
 		public static array $rows = array();
 		public static function get_by_fields($fields) {
 			foreach (self::$rows as $row) { if ($row->name === $fields['name']) { return $row; } }
 			return null;
 		}
 	}
-	class FlzEstTeacher extends DemoRecord { public static array $rows = array(); }
-	class FlzEstParent extends DemoRecord { public static array $rows = array(); }
-	class flzEstAppointment extends DemoRecord {
+	class FlzestTeacher extends DemoRecord { public static array $rows = array(); }
+	class FlzestParent extends DemoRecord { public static array $rows = array(); }
+	class FlzestAppointment extends DemoRecord {
 		public static array $rows = array();
 		public static function get_by_fields($fields) {
 			foreach (self::$rows as $row) {
@@ -52,7 +52,7 @@ namespace {
 	}
 	require dirname(__DIR__) . '/includes/time-slots.php';
 	function flzest_get_appointments_slots() {
-		$value = static fn($name) => FlzEstSetting::get_by_fields(array('name' => $name))->value;
+		$value = static fn($name) => FlzestSetting::get_by_fields(array('name' => $name))->value;
 		return flzest_build_appointment_slots($value('NextParentsDay'), $value('ParentsDayBegin'), $value('ParentsDayEnd'), (int) $value('SlotLength'));
 	}
 	require dirname(__DIR__) . '/backend/settings.php';
@@ -61,23 +61,23 @@ namespace {
 	}
 	$created = flzest_create_demo_records();
 	demo_assert($created === array('teachers' => 3, 'appointments' => 2), 'Expected three teachers and two bookings.');
-	demo_assert(count(FlzEstParent::$rows) === 2 && count(flzEstAppointment::$rows) === 18, 'Expected two parents/children and eighteen slots.');
-	foreach (array_merge(FlzEstTeacher::$rows, FlzEstParent::$rows) as $person) {
+	demo_assert(count(FlzestParent::$rows) === 2 && count(FlzestAppointment::$rows) === 18, 'Expected two parents/children and eighteen slots.');
+	foreach (array_merge(FlzestTeacher::$rows, FlzestParent::$rows) as $person) {
 		demo_assert(str_ends_with($person->email, '@example.test') && str_starts_with($person->name, 'Demo-'), 'Person must be explicitly synthetic.');
 	}
-	foreach (FlzEstParent::$rows as $parent) {
+	foreach (FlzestParent::$rows as $parent) {
 		demo_assert(str_contains($parent->studentName, 'Demo'), 'Child must be explicitly synthetic.');
 	}
-	demo_assert(FlzEstSetting::get_by_fields(array('name' => 'MailFrom'))?->value === 'demo.elternsprechtag@example.test', 'Demo sender must be synthetic.');
-	demo_assert(FlzEstSetting::get_by_fields(array('name' => 'TestMode'))->value === '1', 'Demo must use test recipients.');
-	demo_assert(count(FlzEstSetting::$rows) === 6, 'All six settings must be seeded.');
-	foreach (flzEstAppointment::$rows as $appointment) {
-		if ($appointment->parent instanceof FlzEstParent) {
+	demo_assert(FlzestSetting::get_by_fields(array('name' => 'MailFrom'))?->value === 'demo.elternsprechtag@example.test', 'Demo sender must be synthetic.');
+	demo_assert(FlzestSetting::get_by_fields(array('name' => 'TestMode'))->value === '1', 'Demo must use test recipients.');
+	demo_assert(count(FlzestSetting::$rows) === 6, 'All six settings must be seeded.');
+	foreach (FlzestAppointment::$rows as $appointment) {
+		if ($appointment->parent instanceof FlzestParent) {
 			demo_assert($appointment->isConfirmed === true && $appointment->confirmationToken === null && $appointment->confirmationExpiration === 0, 'Seed bookings must not contain live confirmation tokens.');
 		}
 	}
-	$teacher = reset(FlzEstTeacher::$rows);
-	$appointment = flzEstAppointment::get_by_teacher_and_start($teacher, '16:00');
+	$teacher = reset(FlzestTeacher::$rows);
+	$appointment = FlzestAppointment::get_by_teacher_and_start($teacher, '16:00');
 	$before = $appointment->data;
 	demo_assert(flzest_book_first_free_demo_slot($teacher, 1) === false, 'Occupied slot must be rejected.');
 	demo_assert($appointment->data === $before, 'Rejected booking must preserve the occupied slot.');

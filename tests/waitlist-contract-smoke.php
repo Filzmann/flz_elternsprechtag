@@ -10,9 +10,9 @@ if (PHP_SAPI !== 'cli') {
 
 $root = dirname(__DIR__);
 $files = array(
-	'model'      => $root . '/classes/FlzEstWaitlist.php',
+	'model'      => $root . '/classes/FlzestWaitlist.php',
 	'waitlist'   => $root . '/includes/waitlist.php',
-	'appointment'=> $root . '/classes/FlzEstAppointment.php',
+	'appointment'=> $root . '/classes/FlzestAppointment.php',
 	'migrator'   => $root . '/includes/class-flz-est-schema-migrator.php',
 	'frontend'   => $root . '/frontend/frontend.php',
 	'bootstrap'  => $root . '/flz_elternsprechtag.php',
@@ -26,7 +26,7 @@ foreach ($files as $key => $path) {
 }
 
 // Schema: DB 2.7.0 mit Wartelisten-Migration und cancelToken-Spalte.
-if (!str_contains($src['bootstrap'], "const FLZEST_DB_VERSION = '2.7.0'")) {
+if (!str_contains($src['bootstrap'], "const FLZEST_DB_VERSION = '2.8.0'")) {
 	throw new RuntimeException('DB-Version 2.7.0 fehlt in der Hauptdatei.');
 }
 if (!str_contains($src['migrator'], "'2.7.0'") || !str_contains($src['migrator'], 'add_waitlist_support')) {
@@ -43,7 +43,7 @@ if (!str_contains($src['appointment'], 'cancelToken VARCHAR(255) NULL')) {
 if (!str_contains($src['model'], 'UNIQUE KEY teacher_parent (teacher_id, parent_id)')) {
 	throw new RuntimeException('Wartelisten-Modell ohne Eindeutigkeitsschlüssel.');
 }
-if (!str_contains($src['bootstrap'], 'classes/FlzEstWaitlist.php') || !str_contains($src['bootstrap'], 'includes/waitlist.php')) {
+if (!str_contains($src['bootstrap'], 'classes/FlzestWaitlist.php') || !str_contains($src['bootstrap'], 'includes/waitlist.php')) {
 	throw new RuntimeException('Wartelisten-Dateien werden nicht im Bootstrap geladen.');
 }
 
@@ -55,6 +55,16 @@ foreach (array('flzest_join_waitlist', 'flzest_promote_waitlist_for_teacher', 'f
 	if (!preg_match('/function ' . $fn . '\b.*FlzlibDbTransaction::run/s', $src['waitlist'])) {
 		throw new RuntimeException($fn . ' läuft nicht in einer Transaktion.');
 	}
+}
+
+// Sicherheit: Warteliste und Eltern-Formular dürfen nur neue Elterndatensätze
+// anlegen; ein persistierter Datensatz (z. B. aus einem gebuchten Termin)
+// darf nie per UPDATE überschrieben werden (wordpress.org-Review).
+if (!str_contains($src['waitlist'], 'new_record_copy')) {
+	throw new RuntimeException('flzest_join_waitlist() erzwingt keine Neuanlage des Elterndatensatzes.');
+}
+if (!preg_match('/function flzest_set_parent\b.*instanceof FlzestParent.*\(int\) \$parent->id > 0/s', $src['frontend'])) {
+	throw new RuntimeException('flzest_set_parent() darf ein persistiertes Eltern-Objekt nicht übernehmen.');
 }
 
 // Öffentlicher Storno-Endpunkt im Frontend vorhanden.

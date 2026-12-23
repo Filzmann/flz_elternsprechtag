@@ -11,7 +11,7 @@ if (PHP_SAPI !== 'cli') {
 $root = dirname(__DIR__);
 $bootstrap = file_get_contents($root . '/flz_elternsprechtag.php');
 $activation = file_get_contents($root . '/activate-deactivate.php');
-$appointment = file_get_contents($root . '/classes/FlzEstAppointment.php');
+$appointment = file_get_contents($root . '/classes/FlzestAppointment.php');
 $migration_file = $root . '/includes/class-flz-est-schema-migrator.php';
 
 if (false === $bootstrap || false === $activation || false === $appointment) {
@@ -30,12 +30,17 @@ if (empty($header_version[1]) || ($constant_version[1] ?? null) !== $header_vers
 
 foreach (
 	array(
-		"const FLZEST_DB_VERSION = '2.7.0'" => $bootstrap,
-		'FlzEstSetting::ensure_defaults()' => $migration,
+		"const FLZEST_DB_VERSION = '2.8.0'" => $bootstrap,
+		'FlzestSetting::ensure_defaults()' => $migration,
 		'self::reset_parent_mail_template()' => $migration,
 		'version_compare($current_version, \'2.5.1\', \'<\')' => $migration,
 		"'MailParentBody'" => $migration,
-		'FlzEstSchemaMigrator::maybe_upgrade()' => $activation,
+		'FlzestSchemaMigrator::maybe_upgrade()' => $activation,
+		'self::rename_legacy_prefix_tables()' => $migration,
+		"'flz_est_appointments'" => $migration,
+		"'flzest_appointments'" => $migration,
+		'self::rename_legacy_capability()' => $migration,
+		"'flz_est'" => $migration,
 		"get_option('flzest_db_version'" => $migration,
 		"update_option('flzest_db_version'" => $migration,
 		"'flzestteachers'" => $migration,
