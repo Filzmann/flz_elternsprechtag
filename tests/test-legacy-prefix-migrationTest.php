@@ -20,6 +20,11 @@ namespace {
 			return $data;
 		}
 	}
+	if ( ! function_exists( 'wp_roles' ) ) {
+		function wp_roles() {
+			return $GLOBALS['test_wp_roles'];
+		}
+	}
 }
 
 namespace flz_elternsprechtag\tests {
@@ -70,6 +75,16 @@ namespace flz_elternsprechtag\tests {
 		}
 	}
 
+	class FakeWpRoles {
+		/** @var array simuliert den gepufferten Rollen-Cache von WP_Roles */
+		public array $roles = array();
+		public int $for_site_calls = 0;
+		public function for_site( $site_id = null ) {
+			++$this->for_site_calls;
+			$this->roles = $GLOBALS['test_options']['wp_user_roles'] ?? array();
+		}
+	}
+
 	class LegacyPrefixMigrationTest extends TestCase {
 
 		private MigrationFakeWpdb $wpdb;
@@ -83,10 +98,12 @@ namespace flz_elternsprechtag\tests {
 					'flz_est_editor' => array( 'capabilities' => array( 'flz_est' => true ) ),
 				),
 			);
+			// Stale cache: WP_Roles haelt noch den Stand vor der Migration.
+			$GLOBALS['test_wp_roles'] = new FakeWpRoles();
 		}
 
 		protected function tearDown(): void {
-			unset( $GLOBALS['wpdb'], $GLOBALS['test_options'] );
+			unset( $GLOBALS['wpdb'], $GLOBALS['test_options'], $GLOBALS['test_wp_roles'] );
 		}
 
 		private function invoke( string $method ): void {
@@ -135,6 +152,10 @@ namespace flz_elternsprechtag\tests {
 			$this->assertArrayNotHasKey( 'flz_est', $roles['administrator']['capabilities'] );
 			$this->assertArrayHasKey( 'flzest_editor', $roles, 'Der Rollen-Slug flz_est_editor muss auf flzest_editor umbenannt werden.' );
 			$this->assertArrayNotHasKey( 'flz_est_editor', $roles );
+			// Der gepufferte WP_Roles-Cache muss nach der Migration neu geladen
+			// werden, sonst ueberschreiben add_role()/add_cap() die Migration.
+			$this->assertSame( 1, $GLOBALS['test_wp_roles']->for_site_calls, 'wp_roles()->for_site() muss nach update_option() aufgerufen werden.' );
+			$this->assertArrayHasKey( 'flzest', $GLOBALS['test_wp_roles']->roles['administrator']['capabilities'], 'Der Rollen-Cache muss den migrierten Stand enthalten.' );
 		}
 	}
 }

@@ -6,6 +6,10 @@ ergänzt.
 
 ## Unreleased
 
+## 1.2.8 (2026-12-26)
+
+- Review round T4 (wordpress.org): Beim Upgrade von einer deaktivierten Legacy-Version lädt `FlzestSchemaMigrator::rename_legacy_capability()` nach dem Aktualisieren der Rollen-Option den WordPress-Rollen-Cache neu (`wp_roles()->for_site()`), damit die anschließenden `add_role()`/`add_cap()`-Aufrufe in der Aktivierung die migrierte Capability `flzest` nicht überschreiben. Regressionstest in `tests/test-legacy-prefix-migrationTest.php`; verifiziert per Upgrade-Szenario auf frischer WordPress-Installation mit WP_DEBUG=true (Cache und DB enthalten danach `flzest`/`flzest_editor`, keine Legacy-Namen, kein debug.log).
+
 ## 1.2.7 (2026-12-23)
 
 - Migration (DB 2.8.0): Legacy-Tabellen `flz_est_*` werden idempotent auf `flzest_*` umbenannt (RENAME, nur wenn Ziel fehlt), Capability `flz_est` -> `flzest` in allen Rollen. Test: `tests/test-legacy-prefix-migrationTest.php`.

@@ -168,6 +168,12 @@ final class FlzestSchemaMigrator
 		}
 		if ($changed) {
 			update_option($roles_option, $renamed);
+			// WordPress puffert die Rollen in wp_roles(); ohne Neuladen wuerden
+			// die anschliessenden add_role()/add_cap()-Aufrufe bei der Aktivierung
+			// die Migration mit dem veralteten Cache ueberschreiben.
+			if (function_exists('wp_roles')) {
+				wp_roles()->for_site();
+			}
 		}
 	}
 

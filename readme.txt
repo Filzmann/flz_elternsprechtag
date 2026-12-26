@@ -4,7 +4,7 @@ Tags: parents-day, appointment-booking, school, scheduling, booking
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.7
+Stable tag: 1.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,12 @@ Only the name and email address of the booking person plus appointment data. No 
 Yes. All texts and data models are organization-neutral.
 
 == Changelog ==
+
+= 1.2.8 =
+* Review round T4 (wordpress.org): after the legacy roles migration updates the roles option, the WordPress roles cache is reloaded (`wp_roles()->for_site()`), so the subsequent `add_role()`/`add_cap()` calls during activation no longer overwrite the migrated `flzest` capability. Verified in an upgrade scenario on a clean WordPress install with WP_DEBUG=true: roles cache and database contain `flzest`/`flzest_editor`, no legacy names remain, activation produces no errors or output.
+
+= 1.2.7 =
+* Review round: legacy prefix migration (`flz_est*` -> `flzest*`) made idempotent; waitlist with automatic promotion, self-service cancellation via signed token link; security fix on the waitlist path (new record copy instead of UPDATE on a loaded parent object). Verified on a clean install with WP_DEBUG=true and Plugin Check 0 errors.
 
 = 1.2.6 =
 * Review round 4 (wordpress.org): activation fatal fixed (double-backticked table names passed to wpdb row methods), all template output escaped via `wp_kses()` with a documented component allowlist (form controls + inline SVG; event handlers stripped), shared vendored libraries renamed to the 6-char prefix `flzlib_` (`flzlib_db_objects`, `flzlib_ui_components`). Verified on a clean WordPress install with WP_DEBUG=true: activation without errors/output, all tables created, Plugin Check 0 errors.
