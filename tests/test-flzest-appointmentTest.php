@@ -93,9 +93,11 @@ namespace flz_elternsprechtag\classes {
 			$this->insert_id = 100;
 			return 1;
 		}
+		public int|false $update_result = 1;
+
 		public function update( $table, $data, $where, $format = null, $where_format = null ) {
 			$this->writes[] = array( 'op' => 'update', 'table' => (string) $table, 'data' => $data, 'where' => $where );
-			return 1;
+			return $this->update_result;
 		}
 	}
 
@@ -275,6 +277,104 @@ namespace flz_elternsprechtag\classes {
 			$this->assertSame( array( 'id' => 5 ), $write['where'] );
 			$this->assertTrue( $write['data']['isConfirmed'] );
 			$this->assertNull( $write['data']['confirmationToken'] );
+		}
+
+		public function testCanActivateDenyCases() {
+			$appt = $this->make_appointment( array(
+				'confirmationToken'      => 'tok',
+				'confirmationExpiration' => time() + 600,
+			) );
+			// Allow: korrekter, frischer Token.
+			$this->assertTrue( $appt->can_activate( 'tok' ) );
+			// Deny: falscher Token.
+			$this->assertFalse( $appt->can_activate( 'falsch' ) );
+			// Deny: abgelaufener Token.
+			$expired = $this->make_appointment( array(
+				'confirmationToken'      => 'tok',
+				'confirmationExpiration' => time() - 1,
+			) );
+			$this->assertFalse( $expired->can_activate( 'tok' ) );
+			// Deny: nicht-string Token und fehlender Token.
+			$this->assertFalse( $appt->can_activate( null ) );
+			$this->assertFalse( $appt->can_activate( 123 ) );
+			$no_token = $this->make_appointment( array( 'confirmationToken' => null ) );
+			$this->assertFalse( $no_token->can_activate( 'tok' ) );
+		}
+
+		public function testCanCancelAllowDeny() {
+			$appt = $this->make_appointment( array( 'cancelToken' => 'geheim' ) );
+			// Allow: korrekter Token mit Elternteil.
+			$this->assertTrue( $appt->can_cancel( 'geheim' ) );
+			// Deny: falscher Token.
+			$this->assertFalse( $appt->can_cancel( 'falsch' ) );
+			// Deny: leerer Token (hash_equals gegen leeren String darf nicht matchen).
+			$this->assertFalse( $appt->can_cancel( '' ) );
+			// Deny: kein cancelToken gesetzt.
+			$without = $this->make_appointment( array( 'cancelToken' => null ) );
+			$this->assertFalse( $without->can_cancel( 'geheim' ) );
+			// Deny: kein Elternteil am Termin.
+			$orphan = $this->make_appointment( array( 'parent' => null, 'cancelToken' => 'geheim' ) );
+			$this->assertFalse( $orphan->can_cancel( 'geheim' ) );
+		}
+
+		public function testSaveRequiresTeacherStartEnd() {
+			// Deny: unvollständiges Modell darf nicht gespeichert werden und
+			// keinen Datenbank-Schreibzugriff auslösen.
+			$incomplete = new FlzestAppointment( array( 'id' => 5, 'start' => 1000, 'end' => 1100 ) );
+			try {
+				$incomplete->save();
+				$this->fail( 'save() ohne Lehrkraft muss eine Exception werfen.' );
+			} catch ( \flzlib_db_objects\FlzlibDbObjectsException $e ) {
+				$this->assertStringContainsString( 'Lehrkraft', $e->getMessage() );
+			}
+			$this->assertSame( array(), $this->wpdb_fake->writes );
+
+			// Allow: vollständiges Modell schreibt genau einmal.
+			$complete = $this->make_appointment();
+			$this->assertSame( 1, $complete->save() );
+			$this->assertCount( 1, $this->wpdb_fake->writes );
+		}
+
+		public function testClaimForParentIfAvailable() {
+			// Deny: ungespeicherter Termin oder ungespeicherter Elternteil.
+			$unsaved = $this->make_appointment( array( 'id' => null ) );
+			try {
+				$unsaved->claim_for_parent_if_available();
+				$this->fail( 'claim ohne Termin-ID muss eine Exception werfen.' );
+			} catch ( \flzlib_db_objects\FlzlibDbObjectsException $e ) {
+				// erwartet
+			}
+
+			// Allow: Slot frei, atomares UPDATE betrifft genau eine Zeile.
+			$free = $this->make_appointment();
+			$this->wpdb_fake->update_result = 1;
+			$free->claim_for_parent_if_available();
+			$this->assertCount( 1, $this->wpdb_fake->writes );
+			$this->assertSame(
+				array( 'id' => 5, 'parent_id' => null ),
+				$this->wpdb_fake->writes[0]['where']
+			);
+
+			// Deny: Slot inzwischen belegt (0 betroffene Zeilen).
+			$taken = $this->make_appointment();
+			$this->wpdb_fake->update_result = 0;
+			try {
+				$taken->claim_for_parent_if_available();
+				$this->fail( 'claim auf belegtem Slot muss FlzestAppointmentUnavailableException werfen.' );
+			} catch ( \FlzestAppointmentUnavailableException $e ) {
+				$this->assertStringContainsString( 'nicht mehr frei', $e->getMessage() );
+			}
+
+			// Deny: Datenbankfehler (false) wird als Datenbank-Exception gekapselt.
+			$broken = $this->make_appointment();
+			$this->wpdb_fake->update_result = false;
+			$this->wpdb_fake->last_error = 'simulierter DB-Fehler';
+			try {
+				$broken->claim_for_parent_if_available();
+				$this->fail( 'claim bei DB-Fehler muss eine Exception werfen.' );
+			} catch ( \flzlib_db_objects\FlzlibDbObjectsException $e ) {
+				$this->assertStringContainsString( 'Reservieren', $e->getMessage() );
+			}
 		}
 
 		public function testGet_by_teacher_and_start() {
