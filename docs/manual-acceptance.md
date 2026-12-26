@@ -189,3 +189,20 @@ Frischinstallation aus dem exakten ZIP in temporärer Instanz (DB `tagore_acc`, 
 Zusätzlich: PCP 2.2.0 auf Clean Install (WP_DEBUG=true) gegen das exakte ZIP:
 0 Errors / 0 Warnings; Prefix-Scan (Stage 0) OK; `check-quality-gates --commit` OK.
 
+## Abnahme 2026-12-26 — Version 1.2.8 (Review-ID R flz-elternsprechtag/filzmann/9Dec26/T4)
+
+Commit `624b411` (enthält den T4-Fix `c3b6fee`: Rollen-Cache nach
+Legacy-Capability-Migration via `wp_roles()->for_site()` neu laden, plus
+Regressionstest). Umgebung: `tagore-local` (DDEV, WordPress 7.1, PHP 8.3,
+MariaDB 10.11), `WP_DEBUG=true`, Plugin per Symlink aus dem Repo.
+
+| ID | Ergebnis 2026-12-26 |
+|---|---|
+| EST-01 | OK — Deaktivieren/Aktivieren von 1.2.8: `Success: Activated`, kein Fatal/Warning/Notice des Plugins; die 5 Tabellen (`flzest_appointments/parents/settings/teachers/waitlists`) existieren; `debug.log` enthält seit der Aktivierung keine `flzest`/`flzlib`-Einträge (die vorhandenen Fremdplugin-Notices stammen von `easy-fancybox`/`photo-gallery`). |
+| EST-02 | OK — Deaktivieren/Reaktivieren: Daten unverändert (settings=21, teachers=92, appointments=7 → vorher/inaktiv/nachher identisch). |
+| EST-09 | OK (lokal) — Shortcode `[flzest]` rendert die Lehrkraft-Auswahl; Startseite HTTP 200; `admin_menu` registriert. |
+| Tests | PHPUnit-Suite 52 Tests / 233 Assertions OK (neu: CSV-Contract inkl. Formel-Präfix-Deny, Mail-Templates inkl. `javascript:`-URL-Deny, Time-Slots inkl. DST-Mehrdeutigkeit, Admin-Tabellen, Unconfirmed-Release Allow/Deny); Komponenten-`check-fast` OK; `check-quality-gates --commit flz_elternsprechtag` OK. |
+
+Offen bleibt die Clean-Install-Prüfung im wordpress.org-Pipeline-Container
+(Stage PHPCS + Clean Install + PCP) — dort ist die Aktivierung auf frischer
+WP-Installation mit WP_DEBUG=true bereits als Pipeline-Schritt verankert.
