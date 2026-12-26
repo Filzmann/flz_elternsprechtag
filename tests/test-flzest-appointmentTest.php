@@ -3,6 +3,7 @@
 namespace {
 
 	require_once dirname( __DIR__ ) . '/includes/csv-contract.php';
+	require_once dirname( __DIR__ ) . '/classes/FlzestSetting.php';
 
 	if ( ! function_exists( 'esc_sql' ) ) {
 		function esc_sql( $data ) {
@@ -74,12 +75,24 @@ namespace flz_elternsprechtag\classes {
 			return 1;
 		}
 		public function prepare( $query, ...$args ) {
+			if ( count( $args ) === 1 && is_array( $args[0] ) ) {
+				$args = $args[0];
+			}
 			foreach ( $args as $arg ) {
 				$query = preg_replace( '/%[sdi]/', "'" . $arg . "'", (string) $query, 1 );
 			}
 			return $query;
 		}
 		public function get_results( $query ) {
+			if ( str_contains( (string) $query, 'flzest_settings' ) ) {
+				return $this->setting_rows;
+			}
+			if ( str_contains( (string) $query, 'flzest_teachers' ) ) {
+				return $this->teacher_rows;
+			}
+			if ( str_contains( (string) $query, 'flzest_appointments' ) ) {
+				return $this->appointment_rows;
+			}
 			return array();
 		}
 		public function get_var( $query ) {
@@ -94,6 +107,10 @@ namespace flz_elternsprechtag\classes {
 			return 1;
 		}
 		public int|false $update_result = 1;
+		/** @var array<int,object> Zeilen je nach Tabellennamen im Query */
+		public array $setting_rows = array();
+		public array $teacher_rows = array();
+		public array $appointment_rows = array();
 
 		public function update( $table, $data, $where, $format = null, $where_format = null ) {
 			$this->writes[] = array( 'op' => 'update', 'table' => (string) $table, 'data' => $data, 'where' => $where );
@@ -378,9 +395,55 @@ namespace flz_elternsprechtag\classes {
 		}
 
 		public function testGet_by_teacher_and_start() {
-			// Ohne Lehrkraft wird null geliefert, ohne die Datenbank zu bemühen.
+			// Deny: ohne Lehrkraft wird null geliefert, ohne die Datenbank zu bemühen.
 			$this->assertNull( FlzestAppointment::get_by_teacher_and_start( null, '10:00' ) );
 			$this->assertSame( array(), $this->wpdb_fake->writes );
+
+			// Allow: Datum aus den Einstellungen + Startzeit werden in einen
+			// Zeitstempel aufgelöst und der passende Termin geliefert.
+			$expected_ts = flzest_local_appointment_timestamp(
+				'17.11.2026',
+				'10:00',
+				new \DateTimeZone( date_default_timezone_get() )
+			);
+			$this->wpdb_fake->setting_rows = array(
+				(object) array( 'id' => 1, 'name' => 'NextParentsDay', 'value' => '17.11.2026' ),
+			);
+			$this->wpdb_fake->teacher_rows = array(
+				(object) array(
+					'id' => 1, 'name' => 'Mustermann', 'firstName' => 'Max',
+					'gender' => 'm', 'email' => 'max@example.org',
+					'registration_note' => null, 'record_uuid' => null,
+				),
+			);
+			$this->wpdb_fake->appointment_rows = array(
+				(object) array(
+					'id' => 5, 'start' => $expected_ts, 'end' => $expected_ts + 1200,
+					'isConfirmed' => 0, 'confirmationExpiration' => 0,
+					'confirmationToken' => null, 'cancelToken' => null,
+					'confirmationWarningSentAt' => 0, 'teacher_id' => 1,
+					'parent_id' => null, 'record_uuid' => 'uuid-5',
+				),
+			);
+
+			$found = FlzestAppointment::get_by_teacher_and_start( $this->make_teacher( 1 ), '10:00' );
+			$this->assertInstanceOf( FlzestAppointment::class, $found );
+			$this->assertSame( 5, $found->id );
+			$this->assertSame( $expected_ts, $found->start );
+			$this->assertInstanceOf( FlzestTeacher::class, $found->getTeacher() );
+			$this->assertSame( 1, $found->getTeacher()->id );
+
+			// Deny: ungültiges Datum in den Einstellungen wird als
+			// Modell-Exception gekapselt, nicht als rohe UnexpectedValueException.
+			$this->wpdb_fake->setting_rows = array(
+				(object) array( 'id' => 1, 'name' => 'NextParentsDay', 'value' => '32.13.2026' ),
+			);
+			try {
+				FlzestAppointment::get_by_teacher_and_start( $this->make_teacher( 1 ), '10:00' );
+				$this->fail( 'ungültiges Datum muss eine Exception werfen.' );
+			} catch ( \flzlib_db_objects\FlzlibDbObjectsException $e ) {
+				$this->assertStringContainsString( 'Zeitstempel', $e->getMessage() );
+			}
 		}
 
 		public function testAppointmentCsvContract() {
