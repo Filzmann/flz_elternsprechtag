@@ -41,6 +41,13 @@ Only the name and email address of the booking person plus appointment data. No 
 = Does the plugin work without a school context? =
 Yes. All texts and data models are organization-neutral.
 
+== Screenshots ==
+
+1. Appointment overview in the back office (screenshot-1.png)
+2. Teacher management (screenshot-2.png)
+3. Settings (screenshot-3.png)
+4. Public booking form (screenshot-4.png)
+
 == Changelog ==
 
 = 1.2.8 =

@@ -41,6 +41,13 @@ Nur Name und E-Mail-Adresse der buchenden Person sowie die Termindaten. Keine Ko
 = Funktioniert das Plugin ohne Schulkontext? =
 Ja. Alle Texte und Datenmodelle sind organisationsneutral.
 
+== Screenshots ==
+
+1. 1. Terminübersicht im Backoffice (screenshot-1.png)
+2. 2. Lehrkräfteverwaltung (screenshot-2.png)
+3. 3. Einstellungen (screenshot-3.png)
+4. 4. Öffentliches Buchungsformular (screenshot-4.png)
+
 == Changelog ==
 
 = 1.2.8 =
