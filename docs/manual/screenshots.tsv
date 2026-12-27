@@ -1,0 +1,5 @@
+id	kategorie	zielgruppe	datei	beschreibung	synthetische_daten
+buchung	hauptansicht	nutzer	screenshots/buchung.png	Buchungsformular für den Elternsprechtag mit synthetischen Demo-Daten	ja
+admin-termine	admin	admin	screenshots/admin-termine.png	Admin-Ansicht der gebuchten Termine mit synthetischen Demo-Daten	ja
+admin-lehrkraefte	bedienung	admin	screenshots/admin-lehrkraefte.png	Admin-Ansicht der Lehrkräfte mit synthetischen Demo-Daten	ja
+admin-einstellungen	admin	admin	screenshots/admin-einstellungen.png	Admin-Einstellungen des Elternsprechtags mit synthetischen Demo-Daten	ja
