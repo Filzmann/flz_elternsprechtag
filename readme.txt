@@ -47,6 +47,10 @@ Yes. All texts and data models are organization-neutral.
 2. Teacher management (screenshot-2.png)
 3. Settings (screenshot-3.png)
 4. Public booking form (screenshot-4.png)
+5. Booking step 1: choose teacher (screenshot-5.png)
+6. Booking step 2: choose time slot (screenshot-6.png)
+7. Booking step 3: enter parent and student data (screenshot-7.png)
+8. Booking step 4: confirmation page (screenshot-8.png)
 
 == Changelog ==
 

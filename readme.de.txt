@@ -47,6 +47,10 @@ Ja. Alle Texte und Datenmodelle sind organisationsneutral.
 2. 2. Lehrkräfteverwaltung (screenshot-2.png)
 3. 3. Einstellungen (screenshot-3.png)
 4. 4. Öffentliches Buchungsformular (screenshot-4.png)
+5. 5. Buchung Schritt 1: Lehrkraft wählen (screenshot-5.png)
+6. 6. Buchung Schritt 2: Termin wählen (screenshot-6.png)
+7. 7. Buchung Schritt 3: Eltern- und Schülerdaten eingeben (screenshot-7.png)
+8. 8. Buchung Schritt 4: Bestätigungsseite (screenshot-8.png)
 
 == Changelog ==
 

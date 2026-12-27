@@ -1,5 +1,8 @@
 id	kategorie	zielgruppe	datei	beschreibung	synthetische_daten
-buchung	hauptansicht	nutzer	screenshots/buchung.png	Buchungsformular für den Elternsprechtag mit synthetischen Demo-Daten	ja
+schritt-1	hauptansicht	nutzer	screenshots/schritt-1-lehrkraft.png	Schritt 1 der Buchung: Lehrkraft auswählen, mit synthetischen Demo-Daten	ja
+schritt-2	bedienung	nutzer	screenshots/schritt-2-termin.png	Schritt 2 der Buchung: freien Termin auswählen, mit synthetischen Demo-Daten	ja
+schritt-3	bedienung	nutzer	screenshots/schritt-3-daten.png	Schritt 3 der Buchung: Eltern- und Schülerdaten eingeben, mit synthetischen Demo-Daten	ja
+schritt-4	bedienung	nutzer	screenshots/schritt-4-bestaetigung.png	Schritt 4 der Buchung: Danke-Seite nach verbindlicher Buchung, mit synthetischen Demo-Daten	ja
 admin-termine	admin	admin	screenshots/admin-termine.png	Admin-Ansicht der gebuchten Termine mit synthetischen Demo-Daten	ja
-admin-lehrkraefte	bedienung	admin	screenshots/admin-lehrkraefte.png	Admin-Ansicht der Lehrkräfte mit synthetischen Demo-Daten	ja
+admin-lehrkraefte	admin	admin	screenshots/admin-lehrkraefte.png	Admin-Ansicht der Lehrkräfte mit synthetischen Demo-Daten	ja
 admin-einstellungen	admin	admin	screenshots/admin-einstellungen.png	Admin-Einstellungen des Elternsprechtags mit synthetischen Demo-Daten	ja
