@@ -11,7 +11,7 @@ function flzest_unconfirmed_booking_release_enabled(): bool
 
 function flzest_unconfirmed_booking_release_hours(): int
 {
-	return max( 1, min( 720, absint( FlzestSetting::get_value_by_name( 'UnconfirmedBookingReleaseHours' ) ) ) );
+	return flzlib_clamp_int( (int) FlzestSetting::get_value_by_name( 'UnconfirmedBookingReleaseHours' ), 1, 720 );
 }
 
 function flzest_unconfirmed_booking_warning_hours(): int

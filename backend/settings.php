@@ -100,53 +100,25 @@ function flzest_validate_setting_value(string $name, string $value): string
 {
 	$value = trim($value);
 	if ('SlotLength' === $name) {
-		if (!ctype_digit($value) || (int) $value < 5 || (int) $value > 120) {
-			throw new UnexpectedValueException('Die Terminlänge muss zwischen 5 und 120 Minuten liegen.');
-		}
-		return (string) (int) $value;
+		return flzest_validate_minutes_range($value, 5, 120, 'Die Terminlänge muss zwischen 5 und 120 Minuten liegen.');
 	}
 	if (in_array($name, array('ParentsDayBegin', 'ParentsDayEnd'), true)) {
-		$date = DateTimeImmutable::createFromFormat('!H:i', $value);
-		if (!$date || $date->format('H:i') !== $value) {
-			throw new UnexpectedValueException('Beginn und Ende müssen im Format HH:MM angegeben werden.');
-		}
-		return $value;
+		return flzest_validate_hhmm($value);
 	}
 	if ('NextParentsDay' === $name) {
-		foreach (array('!Y-m-d', '!d.m.y', '!d.m.Y') as $format) {
-			$date = DateTimeImmutable::createFromFormat($format, $value);
-			if ($date && $date->format(substr($format, 1)) === $value) {
-				return $date->format('d.m.y');
-			}
-		}
-		throw new UnexpectedValueException('Der Elternsprechtag muss als TT.MM.JJ oder TT.MM.JJJJ angegeben werden.');
+		return flzest_validate_next_parents_day($value);
 	}
 	if ('TestMode' === $name) {
-		if (!in_array($value, array('0', '1'), true)) {
-			throw new UnexpectedValueException('Der Testmodus muss 0 oder 1 sein.');
-		}
-		return $value;
+		return flzest_validate_flag($value, 'Der Testmodus muss 0 oder 1 sein.');
 	}
-	if ( 'UnconfirmedBookingReleaseEnabled' === $name || 'WaitlistEnabled' === $name ) {
-		if ( ! in_array( $value, array( '0', '1' ), true ) ) {
-			throw new UnexpectedValueException( 'Die Einstellung muss ein- oder ausgeschaltet sein.' );
-		}
-
-		return $value;
+	if ('UnconfirmedBookingReleaseEnabled' === $name || 'WaitlistEnabled' === $name) {
+		return flzest_validate_flag($value, 'Die Einstellung muss ein- oder ausgeschaltet sein.');
 	}
-	if ( 'UnconfirmedBookingReleaseHours' === $name ) {
-		if ( ! ctype_digit( $value ) || (int) $value < 1 || (int) $value > 720 ) {
-			throw new UnexpectedValueException( 'Der Freigabezeitraum muss zwischen 1 und 720 Stunden liegen.' );
-		}
-
-		return (string) (int) $value;
+	if ('UnconfirmedBookingReleaseHours' === $name) {
+		return flzest_validate_minutes_range($value, 1, 720, 'Der Freigabezeitraum muss zwischen 1 und 720 Stunden liegen.');
 	}
-	if ( 'UnconfirmedBookingWarningHours' === $name ) {
-		if ( ! ctype_digit( $value ) || (int) $value < 0 || (int) $value > 719 ) {
-			throw new UnexpectedValueException( 'Der Warnabstand muss zwischen 0 und 719 Stunden liegen.' );
-		}
-
-		return (string) (int) $value;
+	if ('UnconfirmedBookingWarningHours' === $name) {
+		return flzest_validate_minutes_range($value, 0, 719, 'Der Warnabstand muss zwischen 0 und 719 Stunden liegen.');
 	}
 	if ('MailFrom' === $name) {
 		$email = sanitize_email($value);
@@ -155,46 +127,102 @@ function flzest_validate_setting_value(string $name, string $value): string
 		}
 		return $email;
 	}
-	if ( 'BookingConfirmationNotice' === $name ) {
-		$value = wp_kses_post( $value );
-		if ( '' === $value ) {
-			throw new UnexpectedValueException( 'Der Hinweis zur Bestätigungsmail darf nicht leer sein.' );
+	if ('BookingConfirmationNotice' === $name) {
+		return flzest_validate_nonempty_kses($value, 'Der Hinweis zur Bestätigungsmail darf nicht leer sein.');
+	}
+	if ('ActivationConfirmationMessage' === $name) {
+		return flzest_validate_nonempty_kses($value, 'Der Aktivierungshinweis darf nicht leer sein.');
+	}
+	if ('ActivationRedirectTarget' === $name) {
+		if (!in_array($value, array('form', 'home'), true)) {
+			throw new UnexpectedValueException('Das Ziel nach der Aktivierung ist ungültig.');
 		}
-
 		return $value;
 	}
-	if ( 'ActivationConfirmationMessage' === $name ) {
-		$value = wp_kses_post( $value );
-		if ( '' === $value ) {
-			throw new UnexpectedValueException( 'Der Aktivierungshinweis darf nicht leer sein.' );
-		}
-
-		return $value;
-	}
-	if ( 'ActivationRedirectTarget' === $name ) {
-		if ( ! in_array( $value, array( 'form', 'home' ), true ) ) {
-			throw new UnexpectedValueException( 'Das Ziel nach der Aktivierung ist ungültig.' );
-		}
-
-		return $value;
-	}
-	if ( flzest_is_mail_template_setting( $name ) ) {
-		if ( str_ends_with( $name, 'Subject' ) ) {
-			$value = sanitize_text_field( $value );
-		} else {
-			$value = wp_kses_post( $value );
-		}
-		if ( '' === $value ) {
-			throw new UnexpectedValueException( 'Mailbetreff und Mailtext dürfen nicht leer sein.' );
-		}
-		if ( flzest_mail_template_has_unknown_placeholder( $value ) ) {
-			throw new UnexpectedValueException( 'Die Mailvorlage enthält einen unbekannten Platzhalter.' );
-		}
-
-		return $value;
+	if (flzest_is_mail_template_setting($name)) {
+		return flzest_validate_mail_template($name, $value);
 	}
 
 	return sanitize_text_field($value);
+}
+
+/**
+ * Validiert eine Ganzzahl in Minuten/Stunden innerhalb eines Bereichs.
+ */
+function flzest_validate_minutes_range(string $value, int $min, int $max, string $message): string
+{
+	if (!ctype_digit($value) || (int) $value < $min || (int) $value > $max) {
+		throw new UnexpectedValueException($message);
+	}
+	return (string) (int) $value;
+}
+
+/**
+ * Validiert eine Uhrzeit im Format HH:MM.
+ */
+function flzest_validate_hhmm(string $value): string
+{
+	$date = DateTimeImmutable::createFromFormat('!H:i', $value);
+	if (!$date || $date->format('H:i') !== $value) {
+		throw new UnexpectedValueException('Beginn und Ende müssen im Format HH:MM angegeben werden.');
+	}
+	return $value;
+}
+
+/**
+ * Validiert das Datum des nächsten Elternsprechtags (TT.MM.JJ oder TT.MM.JJJJ) und gibt TT.MM.JJ zurück.
+ */
+function flzest_validate_next_parents_day(string $value): string
+{
+	foreach (array('!Y-m-d', '!d.m.y', '!d.m.Y') as $format) {
+		$date = DateTimeImmutable::createFromFormat($format, $value);
+		if ($date && $date->format(substr($format, 1)) === $value) {
+			return $date->format('d.m.y');
+		}
+	}
+	throw new UnexpectedValueException('Der Elternsprechtag muss als TT.MM.JJ oder TT.MM.JJJJ angegeben werden.');
+}
+
+/**
+ * Validiert einen 0/1-Schalter.
+ */
+function flzest_validate_flag(string $value, string $message): string
+{
+	if (!in_array($value, array('0', '1'), true)) {
+		throw new UnexpectedValueException($message);
+	}
+	return $value;
+}
+
+/**
+ * Validiert einen nicht leeren, per wp_kses_post bereinigten Text.
+ */
+function flzest_validate_nonempty_kses(string $value, string $message): string
+{
+	$value = wp_kses_post($value);
+	if ('' === $value) {
+		throw new UnexpectedValueException($message);
+	}
+	return $value;
+}
+
+/**
+ * Validiert eine Mailvorlage (Betreff oder Text) inkl. Platzhalter-Prüfung.
+ */
+function flzest_validate_mail_template(string $name, string $value): string
+{
+	if (str_ends_with($name, 'Subject')) {
+		$value = sanitize_text_field($value);
+	} else {
+		$value = wp_kses_post($value);
+	}
+	if ('' === $value) {
+		throw new UnexpectedValueException('Mailbetreff und Mailtext dürfen nicht leer sein.');
+	}
+	if (flzest_mail_template_has_unknown_placeholder($value)) {
+		throw new UnexpectedValueException('Die Mailvorlage enthält einen unbekannten Platzhalter.');
+	}
+	return $value;
 }
 
 /**
@@ -253,12 +281,7 @@ function flzest_setting_input_args(string $name, string $value): array
 				'description' => 'Datum auswählen.',
 			);
 		case 'SlotLength':
-			return array(
-				'type'  => 'number',
-				'value' => $value,
-				'min'   => 5,
-				'max'   => 120,
-			);
+			return flzest_number_input_args($value, 5, 120);
 		case 'ParentsDayBegin':
 		case 'ParentsDayEnd':
 			return array(
@@ -266,32 +289,13 @@ function flzest_setting_input_args(string $name, string $value): array
 				'value' => $value,
 			);
 		case 'TestMode':
-			return array(
-				'type'           => 'checkbox',
-				'checkbox_value' => '1',
-				'checked'        => '1' === $value,
-			);
 		case 'UnconfirmedBookingReleaseEnabled':
 		case 'WaitlistEnabled':
-			return array(
-				'type'           => 'checkbox',
-				'checkbox_value' => '1',
-				'checked'        => '1' === $value,
-			);
+			return flzest_checkbox_input_args($value);
 		case 'UnconfirmedBookingReleaseHours':
-			return array(
-				'type'  => 'number',
-				'value' => $value,
-				'min'   => 1,
-				'max'   => 720,
-			);
+			return flzest_number_input_args($value, 1, 720);
 		case 'UnconfirmedBookingWarningHours':
-			return array(
-				'type'  => 'number',
-				'value' => $value,
-				'min'   => 0,
-				'max'   => 719,
-			);
+			return flzest_number_input_args($value, 0, 719);
 		case 'MailFrom':
 			return array(
 				'type'         => 'email',
@@ -306,20 +310,10 @@ function flzest_setting_input_args(string $name, string $value): array
 			);
 		case 'MailTeacherBody':
 		case 'MailParentBody':
-			return array(
-				'type'        => 'textarea',
-				'value'       => $value,
-				'rows'        => 10,
-				'input_class' => 'large-text code',
-			);
+			return flzest_textarea_input_args($value, 10, 'large-text code');
 		case 'BookingConfirmationNotice':
 		case 'ActivationConfirmationMessage':
-			return array(
-				'type'        => 'textarea',
-				'value'       => $value,
-				'rows'        => 4,
-				'input_class' => 'large-text',
-			);
+			return flzest_textarea_input_args($value, 4, 'large-text');
 		case 'ActivationRedirectTarget':
 			return array(
 				'type'    => 'select',
@@ -335,6 +329,44 @@ function flzest_setting_input_args(string $name, string $value): array
 				'value' => $value,
 			);
 	}
+}
+
+/**
+ * Checkbox-Feldvertrag für 0/1-Einstellungen.
+ */
+function flzest_checkbox_input_args(string $value): array
+{
+	return array(
+		'type'           => 'checkbox',
+		'checkbox_value' => '1',
+		'checked'        => '1' === $value,
+	);
+}
+
+/**
+ * Nummern-Feldvertrag mit Min-/Max-Grenzen.
+ */
+function flzest_number_input_args(string $value, int $min, int $max): array
+{
+	return array(
+		'type'  => 'number',
+		'value' => $value,
+		'min'   => $min,
+		'max'   => $max,
+	);
+}
+
+/**
+ * Textarea-Feldvertrag.
+ */
+function flzest_textarea_input_args(string $value, int $rows, string $input_class): array
+{
+	return array(
+		'type'        => 'textarea',
+		'value'       => $value,
+		'rows'        => $rows,
+		'input_class' => $input_class,
+	);
 }
 
 function flzest_setting_label( string $name ): string

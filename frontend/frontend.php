@@ -4,132 +4,164 @@
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 defined( 'ABSPATH' ) || exit;
+// Alle POST-Pfade laufen durch die zentrale Nonce-Prüfung in flzest_handle_booking_post(); der Sniff erkennt sie nicht.
+// phpcs:disable WordPress.Security.NonceVerification.Missing
 use JetBrains\PhpStorm\NoReturn;
 
 /**
  * @throws ReflectionException
  */
-function flzest_probeunterricht_form( $atts ): false|string {
-	$frontend_notice = '';
-	try {
-		$flzest_nextEST = FlzestSetting::get_value_by_name( 'NextParentsDay' );
-		if ( isset( $_GET['flzest_cancel'], $_GET['appointment_id'], $_GET['token'] ) ) {
-			$cancel_result = flzest_cancel_appointment(
-				absint( wp_unslash( $_GET['appointment_id'] ) ),
-				sanitize_text_field( wp_unslash( $_GET['token'] ) )
-			);
-			if ( $cancel_result['cancelled'] && $cancel_result['promoted'] instanceof FlzestAppointment ) {
-				try {
-					flzest_send_mails( $cancel_result['promoted'] );
-				} catch ( Throwable $mail_error ) {
-					flzest_log_error( $mail_error, 'Versenden der Mails nach Wartelisten-Beförderung' );
-				}
-			}
-
-			return flzest_render_cancellation_confirmation( $cancel_result['cancelled'] );
+/**
+ * Verarbeitet die Absage per GET-Link und rendert die Bestätigung.
+ */
+function flzest_handle_cancel_request(): ?string {
+	if ( ! isset( $_GET['flzest_cancel'], $_GET['appointment_id'], $_GET['token'] ) ) {
+		return null;
+	}
+	$cancel_result = flzest_cancel_appointment(
+		absint( wp_unslash( $_GET['appointment_id'] ) ),
+		sanitize_text_field( wp_unslash( $_GET['token'] ) )
+	);
+	if ( $cancel_result['cancelled'] && $cancel_result['promoted'] instanceof FlzestAppointment ) {
+		try {
+			flzest_send_mails( $cancel_result['promoted'] );
+		} catch ( Throwable $mail_error ) {
+			flzest_log_error( $mail_error, 'Versenden der Mails nach Wartelisten-Beförderung' );
 		}
-		if ( isset( $_GET['appointment_id'] ) || isset( $_GET['token'] ) ) {
-			$activation_success = false;
-			if ( isset( $_GET['appointment_id'], $_GET['token'] ) ) {
-				$appointment = FlzestAppointment::get_by_id( absint( wp_unslash( $_GET['appointment_id'] ) ) );
-				$token = sanitize_text_field( wp_unslash( $_GET['token'] ) );
-				if ( $appointment instanceof FlzestAppointment ) {
-					$activation_success = $appointment->activate_if_valid( $token );
-				}
-			}
-
-			return flzest_render_activation_confirmation( $activation_success );
-		}
-
-		$request_method = isset( $_SERVER['REQUEST_METHOD'] )
-			? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) )
-			: '';
-		if ( 'post' === $request_method ) {
-			if (
-				! isset( $_POST['flzest_nonce'] )
-				|| ! wp_verify_nonce(
-					sanitize_text_field( wp_unslash( $_POST['flzest_nonce'] ) ),
-					'flzest_book_appointment'
-				)
-			) {
-				throw new RuntimeException( 'Die Nonce-Prüfung der Elternsprechtagsbuchung ist fehlgeschlagen.' );
-			}
-		}
-
-		$selected_id = isset( $_POST['selected'] ) ? absint( wp_unslash( $_POST['selected'] ) ) : 0;
-		$flzest_selected = $selected_id > 0
-			? FlzestAppointment::get_by_id( $selected_id )
-			: new FlzestAppointment( array() );
-		if ( ! $flzest_selected instanceof FlzestAppointment ) {
-			throw new UnexpectedValueException( 'Der ausgewählte Elternsprechtagstermin wurde nicht gefunden.' );
-		}
-
-		if ( isset( $_POST['teacher'] ) ) {
-			$teacher = FlzestTeacher::get_by_id( absint( wp_unslash( $_POST['teacher'] ) ) );
-			if ( ! $teacher instanceof FlzestTeacher ) {
-				throw new UnexpectedValueException( 'Die ausgewählte Lehrkraft wurde nicht gefunden.' );
-			}
-			$flzest_selected->teacher = $teacher;
-		}
-
-		if ( isset( $_POST['appointment'] ) ) {
-			$flzest_selected = flzest_set_appointment( $flzest_selected, absint( wp_unslash( $_POST['appointment'] ) ) );
-		}
-		if ( isset( $_POST['parent'] ) ) {
-			$parent_data = map_deep( wp_unslash( $_POST['parent'] ), 'sanitize_text_field' );
-			if ( ! is_array( $parent_data ) ) {
-				throw new UnexpectedValueException( 'Die Elternangaben besitzen kein gültiges Array-Format.' );
-			}
-			$flzest_selected = flzest_set_parent( $flzest_selected, $parent_data );
-		}
-
-		if ( empty( $flzest_selected->errors() ) ) {
-			$flzest_selected->confirmationToken = wp_generate_password( 48, false, false );
-			$flzest_selected->issue_cancel_token();
-			$flzest_selected->confirmationExpiration = time() + flzest_unconfirmed_booking_release_hours() * HOUR_IN_SECONDS;
-			$flzest_selected->confirmationWarningSentAt = 0;
-			flzest_persist_booking( $flzest_selected );
-
-			try {
-				flzest_send_mails( $flzest_selected );
-				flzest_redirect_to_thank_you_page( $atts );
-			} catch ( Throwable $mail_error ) {
-				flzest_log_error( $mail_error, 'Versenden der Buchungs-E-Mails nach gespeicherter Terminbuchung' );
-				return '<p class="flz-est-error">Der Termin wurde gespeichert, aber mindestens eine E-Mail konnte nicht versendet werden. Bitte kontaktieren Sie die Schule.</p>';
-			}
-		}
-	} catch ( Throwable $error ) {
-		if ( flzest_has_appointment_unavailable_cause( $error ) ) {
-			if (
-				flzest_waitlist_enabled()
-				&& $flzest_selected->teacher instanceof FlzestTeacher
-				&& $flzest_selected->parent instanceof FlzestParent
-				&& empty( $flzest_selected->parent->errors() )
-			) {
-				try {
-					if ( flzest_join_waitlist( (int) $flzest_selected->teacher->id, $flzest_selected->parent ) ) {
-						flzest_send_waitlist_mail( $flzest_selected->teacher, $flzest_selected->parent );
-
-						return '<p class="flz-est-notice">' . esc_html__( 'Dieser Termin ist bereits belegt. Sie wurden auf die Warteliste gesetzt und erhalten automatisch eine Buchungsmail, sobald ein Termin frei wird.', 'flz-elternsprechtag' ) . '</p>';
-					}
-
-					return '<p class="flz-est-notice">' . esc_html__( 'Sie stehen bereits auf der Warteliste für diese Lehrkraft.', 'flz-elternsprechtag' ) . '</p>';
-				} catch ( Throwable $waitlist_error ) {
-					flzest_log_error( $waitlist_error, 'Anlegen eines Wartelisteneintrags' );
-				}
-			}
-
-			return '<p class="flz-est-error">Dieser Termin wurde zwischenzeitlich gebucht. Bitte wählen Sie einen anderen Termin.</p>';
-		}
-		flzest_log_error( $error, 'Verarbeiten der öffentlichen Elternsprechtagsseite' );
-		return '<p class="flz-est-error">Die Anfrage konnte wegen eines technischen Fehlers nicht verarbeitet werden. Bitte später erneut versuchen.</p>';
 	}
 
-	ob_start();
-	echo wp_kses_post( $frontend_notice );
-	include plugin_dir_path( __FILE__ ) . '../templates/frontend-form.php';
+	return flzest_render_cancellation_confirmation( $cancel_result['cancelled'] );
+}
 
-	return (string) ob_get_clean();
+/**
+ * Verarbeitet die Aktivierung per GET-Link und rendert die Bestätigung.
+ */
+function flzest_handle_activation_request(): ?string {
+	if ( ! isset( $_GET['appointment_id'] ) && ! isset( $_GET['token'] ) ) {
+		return null;
+	}
+	$activation_success = false;
+	if ( isset( $_GET['appointment_id'], $_GET['token'] ) ) {
+		$appointment = FlzestAppointment::get_by_id( absint( wp_unslash( $_GET['appointment_id'] ) ) );
+		$token = sanitize_text_field( wp_unslash( $_GET['token'] ) );
+		if ( $appointment instanceof FlzestAppointment ) {
+			$activation_success = $appointment->activate_if_valid( $token );
+		}
+	}
+
+	return flzest_render_activation_confirmation( $activation_success );
+}
+
+/**
+ * Verarbeitet die Buchung per POST; null bedeutet „ reguläres Formular rendern“.
+ *
+ * @param array<string,mixed> $atts Shortcode-Attribute.
+ */
+function flzest_handle_booking_post( array $atts ): ?string {
+	$request_method = isset( $_SERVER['REQUEST_METHOD'] )
+		? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) )
+		: '';
+	if ( 'post' !== $request_method ) {
+		return null;
+	}
+	if (
+		! isset( $_POST['flzest_nonce'] )
+		|| ! wp_verify_nonce(
+			sanitize_text_field( wp_unslash( $_POST['flzest_nonce'] ) ),
+			'flzest_book_appointment'
+		)
+	) {
+		throw new RuntimeException( 'Die Nonce-Prüfung der Elternsprechtagsbuchung ist fehlgeschlagen.' );
+	}
+
+	$flzest_selected = flzest_read_booking_post();
+	// Für den Wartelisten-Fallback im Catch-Block der aufrufenden Funktion.
+	$GLOBALS['flzest_selected'] = $flzest_selected;
+
+	if ( empty( $flzest_selected->errors() ) ) {
+		$flzest_selected->confirmationToken = wp_generate_password( 48, false, false );
+		$flzest_selected->issue_cancel_token();
+		$flzest_selected->confirmationExpiration = time() + flzest_unconfirmed_booking_release_hours() * HOUR_IN_SECONDS;
+		$flzest_selected->confirmationWarningSentAt = 0;
+		flzest_persist_booking( $flzest_selected );
+
+		try {
+			flzest_send_mails( $flzest_selected );
+			flzest_redirect_to_thank_you_page( $atts );
+		} catch ( Throwable $mail_error ) {
+			flzest_log_error( $mail_error, 'Versenden der Buchungs-E-Mails nach gespeicherter Terminbuchung' );
+			return '<p class="flz-est-error">Der Termin wurde gespeichert, aber mindestens eine E-Mail konnte nicht versendet werden. Bitte kontaktieren Sie die Schule.</p>';
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Liest und validiert die POST-Daten der Terminbuchung.
+ */
+function flzest_read_booking_post(): FlzestAppointment {
+	$selected_id = isset( $_POST['selected'] ) ? absint( wp_unslash( $_POST['selected'] ) ) : 0;
+	$flzest_selected = $selected_id > 0
+		? FlzestAppointment::get_by_id( $selected_id )
+		: new FlzestAppointment( array() );
+	if ( ! $flzest_selected instanceof FlzestAppointment ) {
+		throw new UnexpectedValueException( 'Der ausgewählte Elternsprechtagstermin wurde nicht gefunden.' );
+	}
+
+	if ( isset( $_POST['teacher'] ) ) {
+		$teacher = FlzestTeacher::get_by_id( absint( wp_unslash( $_POST['teacher'] ) ) );
+		if ( ! $teacher instanceof FlzestTeacher ) {
+			throw new UnexpectedValueException( 'Die ausgewählte Lehrkraft wurde nicht gefunden.' );
+		}
+		$flzest_selected->teacher = $teacher;
+	}
+
+	if ( isset( $_POST['appointment'] ) ) {
+		$flzest_selected = flzest_set_appointment( $flzest_selected, absint( wp_unslash( $_POST['appointment'] ) ) );
+	}
+	if ( isset( $_POST['parent'] ) ) {
+		$parent_data = map_deep( wp_unslash( $_POST['parent'] ), 'sanitize_text_field' );
+		if ( ! is_array( $parent_data ) ) {
+			throw new UnexpectedValueException( 'Die Elternangaben besitzen kein gültiges Array-Format.' );
+		}
+		$flzest_selected = flzest_set_parent( $flzest_selected, $parent_data );
+	}
+
+	return $flzest_selected;
+}
+
+/**
+ * Rendert die Fehlerseite einer Buchung inkl. Wartelisten-Fallback.
+ */
+function flzest_render_booking_failure( Throwable $error ): string {
+	$flzest_selected = $GLOBALS['flzest_selected'] ?? null;
+	if ( flzest_has_appointment_unavailable_cause( $error ) ) {
+		if (
+			flzest_waitlist_enabled()
+			&& $flzest_selected instanceof FlzestAppointment
+			&& $flzest_selected->teacher instanceof FlzestTeacher
+			&& $flzest_selected->parent instanceof FlzestParent
+			&& empty( $flzest_selected->parent->errors() )
+		) {
+			try {
+				if ( flzest_join_waitlist( (int) $flzest_selected->teacher->id, $flzest_selected->parent ) ) {
+					flzest_send_waitlist_mail( $flzest_selected->teacher, $flzest_selected->parent );
+
+					return '<p class="flz-est-notice">' . esc_html__( 'Dieser Termin ist bereits belegt. Sie wurden auf die Warteliste gesetzt und erhalten automatisch eine Buchungsmail, sobald ein Termin frei wird.', 'flz-elternsprechtag' ) . '</p>';
+				}
+
+				return '<p class="flz-est-notice">' . esc_html__( 'Sie stehen bereits auf der Warteliste für diese Lehrkraft.', 'flz-elternsprechtag' ) . '</p>';
+			} catch ( Throwable $waitlist_error ) {
+				flzest_log_error( $waitlist_error, 'Anlegen eines Wartelisteneintrags' );
+			}
+		}
+
+		return '<p class="flz-est-error">Dieser Termin wurde zwischenzeitlich gebucht. Bitte wählen Sie einen anderen Termin.</p>';
+	}
+	flzest_log_error( $error, 'Verarbeiten der öffentlichen Elternsprechtagsseite' );
+
+	return '<p class="flz-est-error">Die Anfrage konnte wegen eines technischen Fehlers nicht verarbeitet werden. Bitte später erneut versuchen.</p>';
 }
 
 /**
@@ -490,4 +522,32 @@ function flzest_maybe_enqueue_frontend_ui_assets(): void
 	) {
 		flzlib_ui_components_enqueue_assets();
 	}
+}
+
+function flzest_probeunterricht_form( $atts ): false|string {
+	try {
+		$flzest_nextEST = FlzestSetting::get_value_by_name( 'NextParentsDay' );
+
+		$cancel_html = flzest_handle_cancel_request();
+		if ( null !== $cancel_html ) {
+			return $cancel_html;
+		}
+
+		$activation_html = flzest_handle_activation_request();
+		if ( null !== $activation_html ) {
+			return $activation_html;
+		}
+
+		$booking_html = flzest_handle_booking_post( $atts );
+		if ( null !== $booking_html ) {
+			return $booking_html;
+		}
+	} catch ( Throwable $error ) {
+		return flzest_render_booking_failure( $error );
+	}
+
+	ob_start();
+	include plugin_dir_path( __FILE__ ) . '../templates/frontend-form.php';
+
+	return (string) ob_get_clean();
 }

@@ -6,6 +6,8 @@
 // Test-Exceptions werden ausschließlich von der CLI ausgewertet.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 $root = dirname( __DIR__ );
+require_once __DIR__ . '/flzlib-stubs.php';
+
 $source = file_get_contents( $root . '/flz_elternsprechtag.php' );
 $readme = file_get_contents( $root . '/readme.txt' );
 $vendored_db = $root . '/lib/flz_db_objects/flz_db_objects.php';
@@ -21,8 +23,8 @@ $checks = array(
 	array( ! str_contains( $readme, 'Requires Plugins' ), 'readme.txt enthält noch "Requires Plugins".' ),
 	array( str_contains( $source, "require_once __DIR__ . '/lib/loader.php'" ), 'Der vendored Loader lib/loader.php wird nicht geladen.' ),
 	array( str_contains( $source, "add_action( 'plugins_loaded'" ), 'Der Bootstrap wartet nicht auf plugins_loaded.' ),
-	array( str_contains( $source, 'FLZLIB_DB_OBJECTS_VERSION' ), 'Die DB-Mindestversion wird nicht geprüft.' ),
-	array( str_contains( $source, 'FLZLIB_UI_COMPONENTS_VERSION' ), 'Die UI-Mindestversion wird nicht geprüft.' ),
+	array( str_contains( $source, 'FLZEST_MIN_DB_OBJECTS_VERSION' ) && str_contains( $source, 'flzlib_dependencies_available' ), 'Die DB-Mindestversion wird nicht geprüft.' ),
+	array( str_contains( $source, 'FLZEST_MIN_UI_COMPONENTS_VERSION' ), 'Die UI-Mindestversion wird nicht geprüft.' ),
 	array( is_file( $root . '/lib/flz_db_objects/flz_db_objects.php' ), 'Vendored Kopie lib/flz_db_objects/flz_db_objects.php fehlt.' ),
 	array( is_file( $root . '/lib/flz_ui_components/flz_ui_components.php' ), 'Vendored Kopie lib/flz_ui_components/flz_ui_components.php fehlt.' ),
 	array( is_file( $root . '/lib/SYNC-MANIFEST.tsv' ), 'Sync-Manifest lib/SYNC-MANIFEST.tsv fehlt.' ),

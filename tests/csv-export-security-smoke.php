@@ -6,6 +6,9 @@ declare(strict_types=1);
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 define( 'ABSPATH', __DIR__ . '/' );
+require_once __DIR__ . '/flzlib-stubs.php';
+
+
 
 $GLOBALS['flzest_test_can_export'] = false;
 $GLOBALS['flzest_test_nonce_valid'] = false;

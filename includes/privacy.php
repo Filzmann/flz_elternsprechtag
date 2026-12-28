@@ -153,7 +153,7 @@ function flzest_anonymize_teacher(FlzestTeacher $teacher): void
 
 function flzest_retention_months(): int
 {
-	return max(1, min(120, absint(get_option('flzest_retention_months', 24))));
+	return flzlib_clamped_int_option('flzest_retention_months', 24, 1, 120);
 }
 
 function flzest_retention_cutoff(): int

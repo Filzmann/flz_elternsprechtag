@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
  */
 function flzest_log_error(Throwable $error, string $context): void
 {
-	flzlib_db_objects\FlzlibDbObjectsException::log_error($error, 'flz_elternsprechtag', $context);
+	flzlib_log_error($error, 'flz_elternsprechtag', $context);
 }
 
 /**
@@ -60,10 +60,7 @@ function flzest_csv_import_error_message( Throwable $error, string $csv_label ):
  */
 function flzest_render_admin_error(Throwable $error, string $context): void
 {
-	flzest_log_error($error, $context);
-	echo '<div class="notice notice-error"><p>'
-		. esc_html__('Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll.', 'flz-elternsprechtag')
-		. '</p></div>';
+	flzlib_ui_render_admin_error($error, 'flz_elternsprechtag', $context, 'flz-elternsprechtag');
 }
 
 /**
@@ -71,11 +68,7 @@ function flzest_render_admin_error(Throwable $error, string $context): void
  */
 function flzest_operation_error(Throwable $error, string $operation): flzlib_db_objects\FlzlibDbObjectsException
 {
-	return flzlib_db_objects\FlzlibDbObjectsException::operation(
-		$operation,
-		'Plugin flz_elternsprechtag',
-		$error
-	);
+	return flzlib_operation_error($error, $operation, 'flz_elternsprechtag');
 }
 
 /**
@@ -83,16 +76,7 @@ function flzest_operation_error(Throwable $error, string $operation): flzlib_db_
  */
 function flzest_assert_admin_request(): void
 {
-	if ( ! current_user_can( 'flzest' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-elternsprechtag' ) );
-	}
-
-	$request_method = isset( $_SERVER['REQUEST_METHOD'] )
-		? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) )
-		: '';
-	if ( 'post' === $request_method ) {
-		check_admin_referer( 'flzest_admin_action' );
-	}
+	flzlib_ui_assert_admin_request('flzest', 'flz-elternsprechtag', 'flzest_admin_action');
 }
 
 /**
@@ -100,9 +84,5 @@ function flzest_assert_admin_request(): void
  */
 function flzest_assert_csv_export_request( string $nonce_action ): void
 {
-	if ( ! current_user_can( 'flzest' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-elternsprechtag' ) );
-	}
-
-	check_admin_referer( $nonce_action );
+	flzlib_ui_assert_csv_export_request('flzest', 'flz-elternsprechtag', $nonce_action);
 }

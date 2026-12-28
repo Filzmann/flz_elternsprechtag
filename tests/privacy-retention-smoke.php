@@ -9,6 +9,8 @@ if (PHP_SAPI !== 'cli') {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $root = dirname(__DIR__);
+require_once __DIR__ . '/flzlib-stubs.php';
+
 $privacy_file = $root . '/includes/privacy.php';
 $bootstrap = file_get_contents($root . '/flz_elternsprechtag.php');
 $activation = file_get_contents($root . '/activate-deactivate.php');
@@ -22,7 +24,7 @@ $privacy = file_get_contents($privacy_file);
 foreach (
 	array(
 		"get_option('flzest_retention_enabled', 0)" => $privacy,
-		"get_option('flzest_retention_months', 24)" => $privacy,
+		"flzlib_clamped_int_option('flzest_retention_months', 24" => $privacy,
 		'wp_privacy_personal_data_exporters' => $privacy,
 		'wp_privacy_personal_data_erasers' => $privacy,
 		'FlzlibDbTransaction::run' => $privacy,

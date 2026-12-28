@@ -1,18 +1,11 @@
 <?php
 
 defined( 'ABSPATH' ) || exit;
-use flzlib_db_objects\FlzlibDbObject;
+use flzlib_db_objects\FlzlibKeyValueSetting;
 
-class FlzestSetting extends FlzlibDbObject {
+class FlzestSetting extends FlzlibKeyValueSetting {
 
-	public string $name;
-	public string $value;
 
-	public function __construct(array $data ) {
-		parent::__construct($data['id']??null);
-		$this->name  = $data['name'];
-		$this->value = $data['value'];
-	}
 
 	protected static function get_table_schema(): string {
 		return "(id INT(11) NOT NULL AUTO_INCREMENT,
@@ -60,16 +53,5 @@ class FlzestSetting extends FlzlibDbObject {
 			'Anlegen fehlender Elternsprechtags-Standardeinstellungen'
 		);
 	}
-	public static function get_value_by_name( string $name ): string {
-		$setting = static::get_by_fields( [ 'name' => sanitize_text_field( $name ) ] );
 
-		return $setting === null ? '' : (string) $setting->value;
-	}
-
-	protected function prepareDataForSaving(): array {
-		return [
-			'name' => $this->name,
-			'value' => $this->value,
-		];
-	}
 }
