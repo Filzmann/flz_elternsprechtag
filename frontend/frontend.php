@@ -546,6 +546,7 @@ function flzest_probeunterricht_form( $atts ): false|string {
 		return flzest_render_booking_failure( $error );
 	}
 
+	$flzest_selected = $GLOBALS['flzest_selected'] ?? new FlzestAppointment( array() );
 	ob_start();
 	include plugin_dir_path( __FILE__ ) . '../templates/frontend-form.php';
 

@@ -29,6 +29,7 @@ verwenden. Pro Fall genau ein Ergebnis markieren und Abweichungen begründen.
 | PHP-Line-Coverage / Baseline / Ziel 85 % | | |
 | Shared-Provider-/Consumer-Verträge | | |
 | Reproduzierbarkeit und Archivinhalt | | |
+| Acceptance-Prüffälle (alle Fälle, automatisiert via DDEV) | `bash scripts/check-acceptance --only flz_elternsprechtag` aus dem Workspace tagore-plugins (DDEV: ../tagore-local) | alle Fälle bestanden; vollständige Falliste in `docs/acceptance-cases.md` |
 
 ### Technischer Release-Nachweis vom 20. Oktober 2026
 
