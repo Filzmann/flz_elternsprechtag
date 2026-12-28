@@ -206,3 +206,23 @@ MariaDB 10.11), `WP_DEBUG=true`, Plugin per Symlink aus dem Repo.
 Offen bleibt die Clean-Install-Prüfung im wordpress.org-Pipeline-Container
 (Stage PHPCS + Clean Install + PCP) — dort ist die Aktivierung auf frischer
 WP-Installation mit WP_DEBUG=true bereits als Pipeline-Schritt verankert.
+
+## WP-Min-Max-Matrix 2026-12-28 — Version 1.2.8 (Requires at least 6.5 / Tested up to 7.2)
+
+Artefakt: `build/pub-ready-20261226/flz_elternsprechtag/first/flz_elternsprechtag-1.2.8.zip`,
+SHA-256 `f18cb253478cc1e1239107282ab2fa4074200c643be10772bb5f8943a003d689`,
+installiert als Hyphen-Slug `flz-elternsprechtag` in einer temporären DDEV-Instanz
+(`tagore-minmax`, PHP 8.3, MariaDB 10.11, WP_DEBUG + WP_DEBUG_DISPLAY an; Instanz danach
+per `ddev delete` entfernt). Pro Version: `wp core download --version=<v> --force`,
+Aktivierung des ZIP, Schema-/Seiten-/Log-Prüfung, dann Deaktivieren + Löschen des Plugins.
+
+| WP-Version | Aktivierung | Tabellen / DB-Version | Seite `[flzest]` | debug.log (flzest/flzlib) |
+|---|---|---|---|---|
+| 6.5 (min) | OK, keine Ausgabe (`output_len=0`), kein WP_Error | 5 Tabellen, `flzest_db_version=2.8.0` | HTTP 200, flzest-Markup vorhanden | keine Einträge |
+| 6.8 | OK, keine Ausgabe | 5 Tabellen, 2.8.0 | HTTP 200 | keine Einträge |
+| 7.0 | OK, keine Ausgabe | 5 Tabellen, 2.8.0 | HTTP 200 | keine Einträge |
+| 7.1 | OK, keine Ausgabe | 5 Tabellen, 2.8.0 | HTTP 200 | keine Einträge |
+| 7.2 (max) | OK, keine Ausgabe | 5 Tabellen, 2.8.0 | HTTP 200 | keine Einträge |
+
+Ergebnis: EST 1.2.8 aktiviert und rendert auf allen WP-Versionen von 6.5 bis 7.2
+ohne Fatal, Notice oder Plugin-eigene Logeinträge.
