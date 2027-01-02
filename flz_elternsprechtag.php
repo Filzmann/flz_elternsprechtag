@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: FLZ Elternsprechtag
-Description: Schulunabhängige Terminverwaltung für Elternsprechtage mit synthetischen Demodaten
+Description: Schulunabhängige Terminverwaltung für Elternsprechtage: öffentliche Buchung, Bestätigungs-Mails, rollenbasiertes Backoffice.
 Version: 1.2.8
 Author: Filzmann
 License: GPLv2 or later
