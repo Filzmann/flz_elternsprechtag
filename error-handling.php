@@ -60,7 +60,7 @@ function flzest_csv_import_error_message( Throwable $error, string $csv_label ):
  */
 function flzest_render_admin_error(Throwable $error, string $context): void
 {
-	flzlib_ui_render_admin_error($error, 'flz_elternsprechtag', $context, 'flz-elternsprechtag');
+	flzlib_ui_render_admin_error($error, 'flz_elternsprechtag', $context);
 }
 
 /**
@@ -76,7 +76,7 @@ function flzest_operation_error(Throwable $error, string $operation): flzlib_db_
  */
 function flzest_assert_admin_request(): void
 {
-	flzlib_ui_assert_admin_request('flzest', 'flz-elternsprechtag', 'flzest_admin_action');
+	flzlib_ui_assert_admin_request('flzest', 'flzest_admin_action');
 }
 
 /**
@@ -84,5 +84,5 @@ function flzest_assert_admin_request(): void
  */
 function flzest_assert_csv_export_request( string $nonce_action ): void
 {
-	flzlib_ui_assert_csv_export_request('flzest', 'flz-elternsprechtag', $nonce_action);
+	flzlib_ui_assert_csv_export_request('flzest', $nonce_action);
 }
